@@ -446,7 +446,10 @@ class _FanMenuPage extends StatelessWidget {
       item: item,
       height: _pillHeight,
       onTap: () {
-        Navigator.of(context).pop();
+        // Removed, not popped: an action that opens a dialog would otherwise
+        // show the pills fading out beside it.
+        final ModalRoute<Object?>? route = ModalRoute.of(context);
+        if (route != null) Navigator.of(context).removeRoute(route);
         item.onTap();
       },
     );

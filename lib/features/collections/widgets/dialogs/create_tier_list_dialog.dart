@@ -11,7 +11,7 @@ class CreateTierListDialog {
       text: initialName ?? '',
     );
     final S l = S.of(context);
-    final Future<String?> result = showDialog<String>(
+    final Future<String?> result = showGlassDialog<String>(
       context: context,
       builder: (BuildContext ctx) => GlassAlertDialog(
         title: Text(l.tierListCreateFromCollection),

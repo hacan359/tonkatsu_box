@@ -14,7 +14,7 @@ class CreateProfileDialog extends StatefulWidget {
   const CreateProfileDialog({super.key});
 
   static Future<({String name, String color})?> show(BuildContext context) {
-    return showDialog<({String name, String color})>(
+    return showGlassDialog<({String name, String color})>(
       context: context,
       builder: (BuildContext context) => const CreateProfileDialog(),
     );

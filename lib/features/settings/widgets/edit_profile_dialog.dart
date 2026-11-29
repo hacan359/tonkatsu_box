@@ -43,7 +43,7 @@ class EditProfileDialog extends StatefulWidget {
     required Profile profile,
     required bool canDelete,
   }) {
-    return showDialog<EditProfileResult>(
+    return showGlassDialog<EditProfileResult>(
       context: context,
       builder: (BuildContext context) =>
           EditProfileDialog(profile: profile, canDelete: canDelete),

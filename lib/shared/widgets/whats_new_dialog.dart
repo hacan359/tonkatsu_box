@@ -9,7 +9,7 @@ import 'glass_dialog.dart';
 
 /// Shows the "What's new" dialog; resolves when the user closes it.
 Future<void> showWhatsNewDialog(BuildContext context, WhatsNewContent content) {
-  return showDialog<void>(
+  return showGlassDialog<void>(
     context: context,
     builder: (BuildContext context) => WhatsNewDialog(content: content),
   );

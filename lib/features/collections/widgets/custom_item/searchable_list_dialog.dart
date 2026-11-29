@@ -28,7 +28,7 @@ class SearchableListDialog extends StatefulWidget {
     required bool allowCustom,
     String? currentValue,
   }) {
-    return showDialog<String>(
+    return showGlassDialog<String>(
       context: context,
       builder: (BuildContext ctx) => SearchableListDialog(
         title: title,

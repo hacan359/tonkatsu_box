@@ -68,6 +68,10 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
     );
     _localeName = Localizations.localeOf(context).toLanguageTag();
     final AsyncValue<ReleasesCalendarData> async = ref.watch(releasesProvider);
+    final String query = ref
+        .watch(releasesSearchQueryProvider)
+        .trim()
+        .toLowerCase();
 
     return async.when(
       loading: () => const ShimmerList(),
@@ -78,13 +82,22 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
           color: AppColors.textTertiary,
         ),
       ),
-      data: (ReleasesCalendarData data) {
-        if (data.trackedCount == 0) {
+      data: (ReleasesCalendarData all) {
+        if (all.trackedCount == 0) {
           return ReleasesEmptyState(
             title: l.releasesEmpty,
             hint: l.releasesEmptyHint,
           );
         }
+        final ReleasesCalendarData data = query.isEmpty
+            ? all
+            : ReleasesCalendarData(
+                trackedCount: all.trackedCount,
+                events: <ReleaseEvent>[
+                  for (final ReleaseEvent e in all.events)
+                    if (e.showTitle.toLowerCase().contains(query)) e,
+                ],
+              );
         _scheduleSync(l, data.events);
         return FrameStrip(
           strip: <Widget>[_toolbar(l)],

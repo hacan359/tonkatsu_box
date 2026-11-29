@@ -20,6 +20,7 @@ import '../../../core/services/collection_hero_service.dart';
 import '../../../core/services/import_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/extensions/snackbar_extension.dart';
+import '../../../shared/widgets/glass_dialog.dart';
 import '../widgets/create_custom_item_dialog.dart';
 import '../../../shared/keyboard/keyboard_shortcuts.dart';
 import '../../../data/repositories/collection_repository.dart';
@@ -843,7 +844,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
       }
     }();
 
-    await showDialog<bool>(
+    await showGlassDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) =>
@@ -948,7 +949,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
           return result;
         });
 
-    await showDialog<bool>(
+    await showGlassDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) =>

@@ -118,17 +118,12 @@ class ReleaseCard extends StatelessWidget {
                       ),
                     ],
                     Expanded(
-                      child: description == null || description.isEmpty
-                          ? const SizedBox.shrink()
-                          : _FittedDescription(text: description),
-                    ),
-                    if (item.genres.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: AppSpacing.xs),
-                      _GenreChips(
+                      child: _Tail(
+                        description: description,
                         genres: item.genres.take(_maxGenres).toList(),
                         accent: accent,
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ),
@@ -237,6 +232,50 @@ class _Cover extends StatelessWidget {
   }
 }
 
+/// The height the fixed lines leave: genres only if they fit whole. Mixed
+/// scripts run taller than their style says, so no place is promised.
+class _Tail extends StatelessWidget {
+  const _Tail({
+    required this.description,
+    required this.genres,
+    required this.accent,
+  });
+
+  final String? description;
+  final List<String> genres;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? description = this.description;
+    final double chipsHeight = GenreChip.heightFor(context).ceilToDouble();
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final bool showGenres =
+            genres.isNotEmpty &&
+            constraints.maxHeight >= chipsHeight + AppSpacing.xs;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(
+              child: description == null || description.isEmpty
+                  ? const SizedBox.shrink()
+                  : _FittedDescription(text: description),
+            ),
+            if (showGenres) ...<Widget>[
+              const SizedBox(height: AppSpacing.xs),
+              SizedBox(
+                height: chipsHeight,
+                child: _GenreChips(genres: genres, accent: accent),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// As many lines as the leftover height fits, so the card never overflows
 /// and never leaves an awkward half-line.
 class _FittedDescription extends StatelessWidget {
@@ -249,9 +288,8 @@ class _FittedDescription extends StatelessWidget {
     final TextStyle style = AppTypography.caption.copyWith(
       color: AppColors.textTertiary,
     );
-    final double lineHeight = MediaQuery.textScalerOf(
-      context,
-    ).scale((style.fontSize ?? 12) * (style.height ?? 1.3));
+    final double lineHeight = MediaQuery.textScalerOf(context)
+        .scale((style.fontSize ?? 12) * (style.height ?? 1.3));
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final int lines = (constraints.maxHeight / lineHeight).floor();

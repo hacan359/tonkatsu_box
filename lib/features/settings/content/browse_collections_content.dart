@@ -261,7 +261,7 @@ class _BrowseCollectionsContentState
     required List<_PickerItem> items,
     required String? current,
   }) async {
-    final String? result = await showDialog<String>(
+    final String? result = await showGlassDialog<String>(
       context: context,
       builder: (BuildContext context) => _SearchablePickerDialog(
         title: title,
@@ -311,7 +311,7 @@ class _BrowseCollectionsContentState
   Future<void> _download(S l, RemoteCollection collection) async {
     if (_downloadingIds.contains(collection.id)) return;
 
-    final _ImportTarget? target = await showDialog<_ImportTarget>(
+    final _ImportTarget? target = await showGlassDialog<_ImportTarget>(
       context: context,
       builder: (BuildContext context) =>
           _ImportTargetDialog(collectionName: collection.name),

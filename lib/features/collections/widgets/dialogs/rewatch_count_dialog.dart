@@ -16,7 +16,7 @@ class RewatchCountDialog extends StatefulWidget {
     BuildContext context, {
     int? initialCount,
   }) {
-    return showDialog<({int? count})>(
+    return showGlassDialog<({int? count})>(
       context: context,
       builder: (BuildContext context) =>
           RewatchCountDialog(initialCount: initialCount),

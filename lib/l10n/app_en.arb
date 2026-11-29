@@ -871,6 +871,7 @@
   "customItemUseCustom": "Use custom value",
   "customItemExternalUrl": "External URL",
   "customItemErrorEmptyTitle": "Title is required",
+  "customItemDuplicateTitle": "A card with this title already exists",
   "customItemCreated": "Custom item created",
   "customItemUpdated": "Custom item updated",
   "tagLabel": "Tag",
@@ -1882,6 +1883,17 @@
   "collectionListSortCreatedDate": "Date Created",
   "collectionListSortAlphabeticalAZ": "A to Z",
   "collectionListSortAlphabeticalZA": "Z to A",
+  "boardListSortType": "Type",
+  "boardListSortTierListsFirst": "Tier lists first",
+  "boardListSortMoodGridsFirst": "Mood grids first",
+  "boardListSortedBy": "Sorted by: {label}",
+  "@boardListSortedBy": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "collectionListViewGrid": "Grid view",
   "collectionListViewList": "List view",
   "collectionListViewTable": "Table view",

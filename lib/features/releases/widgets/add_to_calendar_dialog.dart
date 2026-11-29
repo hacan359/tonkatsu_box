@@ -22,7 +22,7 @@ Future<AddToCalendarResult?> showAddToCalendarDialog(
   BuildContext context, {
   required DateTime initialDate,
 }) {
-  return showDialog<AddToCalendarResult>(
+  return showGlassDialog<AddToCalendarResult>(
     context: context,
     builder: (BuildContext context) =>
         _AddToCalendarDialog(initialDate: initialDate),

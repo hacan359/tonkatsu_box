@@ -126,6 +126,9 @@ class _CreateCustomItemDialogState
   List<String> _allGenres = <String>[];
   bool _refsLoaded = false;
 
+  Set<String> _existingTitles = const <String>{};
+  bool _titleTaken = false;
+
   bool get _isEditing => widget.existing != null;
 
   @override
@@ -159,6 +162,11 @@ class _CreateCustomItemDialogState
     _selectedFormat = e?.format;
     _loadReferences();
     if (_isEditing) _loadCachedCover();
+    // A duplicate keeps its source's title on purpose — warn on new cards only.
+    if (widget.existing == null && widget.prefill == null) {
+      _titleController.addListener(_checkTitleTaken);
+      _loadExistingTitles();
+    }
   }
 
   String get _cachedCoverId => customCoverImageId(
@@ -188,6 +196,31 @@ class _CreateCustomItemDialogState
     if (await file.exists() && mounted) {
       setState(() => _cachedCoverUri = Uri.file(path));
     }
+  }
+
+  Future<void> _loadExistingTitles() async {
+    try {
+      final List<CustomMedia> cards = await ref
+          .read(databaseServiceProvider)
+          .customMediaDao
+          .getAll();
+      _existingTitles = <String>{
+        for (final CustomMedia card in cards) _titleKey(card.title),
+      };
+    } on Exception {
+      // The check is advisory; without the list the form just stays quiet.
+      return;
+    }
+    if (mounted) _checkTitleTaken();
+  }
+
+  static String _titleKey(String title) => title.trim().toLowerCase();
+
+  void _checkTitleTaken() {
+    final bool taken = _existingTitles.contains(
+      _titleKey(_titleController.text),
+    );
+    if (taken != _titleTaken) setState(() => _titleTaken = taken);
   }
 
   Future<void> _loadReferences() async {
@@ -514,6 +547,10 @@ class _CreateCustomItemDialogState
                 decoration: InputDecoration(
                   hintText: l.customItemTitleHint,
                   errorText: _titleError,
+                  helperText: _titleTaken ? l.customItemDuplicateTitle : null,
+                  helperStyle: AppTypography.caption.copyWith(
+                    color: AppColors.warning,
+                  ),
                   border: InputBorder.none,
                   focusedBorder: InputBorder.none,
                   enabledBorder: InputBorder.none,

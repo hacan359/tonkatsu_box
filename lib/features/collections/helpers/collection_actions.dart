@@ -368,7 +368,7 @@ class CollectionActions {
 
   static Future<({ExportFormat format, bool includeUserData})?>
   _showExportFormatDialog(BuildContext context) {
-    return showDialog<({ExportFormat format, bool includeUserData})>(
+    return showGlassDialog<({ExportFormat format, bool includeUserData})>(
       context: context,
       builder: (BuildContext dialogContext) {
         final S dl = S.of(dialogContext);

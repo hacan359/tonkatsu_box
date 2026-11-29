@@ -32,7 +32,7 @@ Future<RaLinkResult?> showRaLinkDialog(
   required String gameName,
   required int? platformId,
 }) {
-  return showDialog<RaLinkResult>(
+  return showGlassDialog<RaLinkResult>(
     context: context,
     builder: (BuildContext context) =>
         _RaLinkDialog(gameName: gameName, platformId: platformId),

@@ -30,7 +30,7 @@ Future<void> showErrorDetailsDialog(
   String? detail,
   String? title,
 }) {
-  return showDialog<void>(
+  return showGlassDialog<void>(
     context: context,
     builder: (BuildContext dialogContext) {
       final S l = S.of(dialogContext);

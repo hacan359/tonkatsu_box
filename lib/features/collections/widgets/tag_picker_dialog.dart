@@ -37,7 +37,7 @@ class TagPickerDialog extends ConsumerStatefulWidget {
     String? title,
     String? confirmLabel,
   }) {
-    return showDialog<Set<int>>(
+    return showGlassDialog<Set<int>>(
       context: context,
       builder: (BuildContext context) => TagPickerDialog(
         initialSelection: initialSelection,

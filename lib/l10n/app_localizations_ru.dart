@@ -2069,6 +2069,9 @@ class SRu extends S {
   String get customItemErrorEmptyTitle => 'Название обязательно';
 
   @override
+  String get customItemDuplicateTitle => 'Карточка с таким названием уже есть';
+
+  @override
   String get customItemCreated => 'Тайтл создан';
 
   @override
@@ -4442,6 +4445,20 @@ class SRu extends S {
 
   @override
   String get collectionListSortAlphabeticalZA => 'Я → А';
+
+  @override
+  String get boardListSortType => 'Тип';
+
+  @override
+  String get boardListSortTierListsFirst => 'Сначала тир-листы';
+
+  @override
+  String get boardListSortMoodGridsFirst => 'Сначала mood-сетки';
+
+  @override
+  String boardListSortedBy(String label) {
+    return 'Сортировка: $label';
+  }
 
   @override
   String get collectionListViewGrid => 'Сетка';

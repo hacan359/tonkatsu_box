@@ -233,7 +233,7 @@ class _StorageLocationSectionState
     S l10n,
   ) {
     bool includeImages = false;
-    return showDialog<({bool includeImages})>(
+    return showGlassDialog<({bool includeImages})>(
       context: context,
       builder: (BuildContext context) {
         return StatefulBuilder(

@@ -55,7 +55,7 @@ Future<CollectionChoice?> showCollectionPickerDialog({
       .where((Collection c) => c.isEditable && c.id != excludeCollectionId)
       .toList();
 
-  return showDialog<CollectionChoice>(
+  return showGlassDialog<CollectionChoice>(
     context: context,
     builder: (BuildContext context) => GlassDialogFrame(
       child: _CollectionPickerContent(

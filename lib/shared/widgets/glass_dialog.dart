@@ -1,7 +1,51 @@
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
+    show GlassDefaults, GlassMaterializeTransition;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_spacing.dart';
+import '../theme/app_surface.dart';
 import 'glass_panel.dart';
+
+/// [showDialog] for a dialog on a [GlassPanel]. Liquid glass cannot sit under
+/// the stock route's fade: its backdrop pass flashes a dark block while fading.
+Future<T?> showGlassDialog<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool barrierDismissible = true,
+  bool useRootNavigator = true,
+  RouteSettings? routeSettings,
+}) {
+  if (!AppSurface.liquidGlass) {
+    return showDialog<T>(
+      context: context,
+      builder: builder,
+      barrierDismissible: barrierDismissible,
+      useRootNavigator: useRootNavigator,
+      routeSettings: routeSettings,
+    );
+  }
+  final CapturedThemes themes = InheritedTheme.capture(
+    from: context,
+    to: Navigator.of(context, rootNavigator: useRootNavigator).context,
+  );
+  return showGeneralDialog<T>(
+    context: context,
+    barrierDismissible: barrierDismissible,
+    barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    barrierColor: AppSurface.barrier(),
+    useRootNavigator: useRootNavigator,
+    routeSettings: routeSettings,
+    transitionDuration: GlassDefaults.materializeDuration,
+    pageBuilder: (BuildContext context, _, _) =>
+        SafeArea(child: themes.wrap(Builder(builder: builder))),
+    transitionBuilder: (
+      BuildContext context,
+      Animation<double> animation,
+      _,
+      Widget child,
+    ) => GlassMaterializeTransition(animation: animation, child: child),
+  );
+}
 
 /// A dialog body on a [GlassPanel]: the route's own Material stays clear
 /// and the panel blurs the page under the barrier.

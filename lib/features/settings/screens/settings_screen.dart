@@ -963,7 +963,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     required String Function(T value) label,
     required void Function(T value) onSelected,
   }) {
-    showDialog<void>(
+    showGlassDialog<void>(
       context: context,
       builder: (BuildContext dialogContext) => GlassDialog(
         title: title,
@@ -1067,7 +1067,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   void _showWallpaperOptions(SettingsState settings) {
     final S l = S.of(context);
-    showDialog<void>(
+    showGlassDialog<void>(
       context: context,
       builder: (BuildContext dialogContext) => GlassDialog(
         title: l.settingsWallpaper,
@@ -1207,7 +1207,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   void _showUpdateWarning(S l, String releaseUrl) {
-    showDialog<void>(
+    showGlassDialog<void>(
       context: context,
       builder: (BuildContext ctx) => GlassAlertDialog(
         title: Row(
@@ -1292,7 +1292,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     // 3. Confirmation dialog.
     if (!context.mounted) return;
-    final _RestoreOptions? options = await showDialog<_RestoreOptions>(
+    final _RestoreOptions? options = await showGlassDialog<_RestoreOptions>(
       context: context,
       builder: (BuildContext dialogContext) {
         bool restoreWishlist = true;
@@ -1370,7 +1370,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     // Modal blocking dialog runs concurrently with the await below.
     final NavigatorState navigator = Navigator.of(context, rootNavigator: true);
     unawaited(
-      showDialog<void>(
+      showGlassDialog<void>(
         context: context,
         barrierDismissible: false,
         useRootNavigator: true,

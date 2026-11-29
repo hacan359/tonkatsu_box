@@ -6,6 +6,7 @@ import '../../../shared/extensions/snackbar_extension.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/filter_segments.dart';
+import '../../../shared/widgets/glass_dialog.dart';
 import '../models/common_filter.dart';
 import '../models/search_source.dart';
 import '../providers/browse_provider.dart';
@@ -263,7 +264,7 @@ class _FilterChevronState extends ConsumerState<FilterChevron>
         isFirst: false,
         isLast: widget.isLast,
         onTap: () async {
-          final Object? result = await showDialog<Object>(
+          final Object? result = await showGlassDialog<Object>(
             context: context,
             builder: (BuildContext _) => SearchableFilterDialog(
               title: widget.filter.placeholder(l),

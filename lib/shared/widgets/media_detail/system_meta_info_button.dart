@@ -18,7 +18,7 @@ class SystemMetaInfoButton extends StatelessWidget {
       icon: Icon(Icons.info_outline, size: 16, color: AppColors.textTertiary),
       visualDensity: VisualDensity.compact,
       tooltip: text,
-      onPressed: () => showDialog<void>(
+      onPressed: () => showGlassDialog<void>(
         context: context,
         builder: (BuildContext ctx) => GlassAlertDialog(
           title: Text(S.of(ctx).activityDatesTitle),

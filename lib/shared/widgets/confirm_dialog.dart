@@ -34,7 +34,7 @@ class ConfirmDialog extends StatelessWidget {
     String? cancelLabel,
     bool destructive = true,
   }) async {
-    final bool? result = await showDialog<bool>(
+    final bool? result = await showGlassDialog<bool>(
       context: context,
       builder: (BuildContext context) => ConfirmDialog(
         title: title,

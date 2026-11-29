@@ -179,6 +179,24 @@ void main() {
       expect(find.byIcon(Icons.tune), findsNothing);
     });
 
+    testWidgets('should drop the menu at once when an item is picked',
+        (WidgetTester tester) async {
+      await _pumpFab(
+        tester,
+        items: <DraggableFabItem>[
+          DraggableFabItem(icon: Icons.tune, label: 'item', onTap: () {}),
+        ],
+      );
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.tune));
+      await tester.pump();
+
+      expect(find.byIcon(Icons.tune), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('should render nothing without actions or menu',
         (WidgetTester tester) async {
       await _pumpFab(tester);

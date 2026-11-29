@@ -1,3 +1,4 @@
+import 'package:core/models/board_list_sort_mode.dart';
 import 'package:core/models/mood_grid.dart';
 import 'package:core/models/tier_list.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/constants/board_list_sort_mode_ui.dart';
 import '../../../shared/constants/platform_features.dart';
 import '../../../shared/keyboard/keyboard_shortcuts.dart';
 import '../../../shared/navigation/frame_inset.dart';
@@ -14,10 +16,12 @@ import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/draggable_fab.dart';
+import '../../../shared/widgets/list_sort_dialog.dart';
 import '../../../shared/widgets/shimmer_loading.dart';
 import '../../mood_grids/providers/mood_grids_provider.dart';
 import '../../mood_grids/screens/mood_grid_detail_screen.dart';
 import '../../mood_grids/widgets/create_mood_grid_dialog.dart';
+import '../providers/board_list_sort_provider.dart';
 import '../providers/tier_lists_provider.dart';
 import '../widgets/create_tier_list_dialog.dart';
 import 'tier_list_detail_screen.dart';
@@ -63,6 +67,12 @@ class _TierListsScreenState extends ConsumerState<TierListsScreen> {
         : null;
 
     final String searchQuery = ref.watch(tierListsSearchQueryProvider);
+    final BoardListSort saved = ref.watch(boardListSortProvider);
+    // A collection's own list holds tier lists only: nothing to tell apart.
+    final BoardListSort sort =
+        collectionId != null && saved.mode == BoardListSortMode.type
+        ? kDefaultBoardListSort
+        : saved;
 
     return wrapWithScreenShortcuts(
       bindings: kIsMobile
@@ -106,6 +116,7 @@ class _TierListsScreenState extends ConsumerState<TierListsScreen> {
                       tierLists,
                       grids,
                       searchQuery,
+                      sort,
                     );
                     if (merged.isEmpty) {
                       return Center(
@@ -142,11 +153,17 @@ class _TierListsScreenState extends ConsumerState<TierListsScreen> {
                     }
                     return ListView.separated(
                       padding: const EdgeInsets.all(AppSpacing.md) + bars,
-                      itemCount: merged.length,
+                      itemCount: merged.length + 1,
                       separatorBuilder: (BuildContext context, int index) =>
                           const SizedBox(height: AppSpacing.sm),
                       itemBuilder: (BuildContext context, int index) {
-                        final _BoardEntry entry = merged[index];
+                        if (index == 0) {
+                          return _SortBar(
+                            sort: sort,
+                            onTap: () => _showSortDialog(context, sort),
+                          );
+                        }
+                        final _BoardEntry entry = merged[index - 1];
                         final TierList? tl = entry.tierList;
                         if (tl != null) {
                           return _TierListCard(
@@ -178,6 +195,11 @@ class _TierListsScreenState extends ConsumerState<TierListsScreen> {
                   label: l.moodGridCreate,
                   onTap: () => _showCreateMoodGridDialog(context),
                 ),
+              DraggableFabItem(
+                icon: Icons.sort,
+                label: l.sort,
+                onTap: () => _showSortDialog(context, sort),
+              ),
             ],
           ),
         ],
@@ -185,8 +207,33 @@ class _TierListsScreenState extends ConsumerState<TierListsScreen> {
     );
   }
 
+  Future<void> _showSortDialog(BuildContext context, BoardListSort sort) async {
+    final S l = S.of(context);
+    final ListSortChoice<BoardListSortMode>? choice =
+        await ListSortDialog.show<BoardListSortMode>(
+          context,
+          options: <ListSortOption<BoardListSortMode>>[
+            for (final BoardListSortMode mode in BoardListSortMode.values)
+              if (mode != BoardListSortMode.type || widget.collectionId == null)
+                ListSortOption<BoardListSortMode>(
+                  value: mode,
+                  label: mode.localizedDisplayLabel(l),
+                  ascending: mode.localizedDescription(l, descending: false),
+                  descending: mode.localizedDescription(l, descending: true),
+                ),
+          ],
+          initialMode: sort.mode,
+          initialDescending: sort.descending,
+        );
+    if (choice == null) return;
+    ref.read(boardListSortProvider.notifier).setSort((
+      mode: choice.mode,
+      descending: choice.descending,
+    ));
+  }
+
   Future<void> _showCreateDialog(BuildContext context) async {
-    final TierList? result = await showDialog<TierList>(
+    final TierList? result = await showGlassDialog<TierList>(
       context: context,
       builder: (BuildContext context) =>
           CreateTierListDialog(preselectedCollectionId: widget.collectionId),
@@ -202,7 +249,7 @@ class _TierListsScreenState extends ConsumerState<TierListsScreen> {
   }
 
   Future<void> _showCreateMoodGridDialog(BuildContext context) async {
-    final MoodGrid? grid = await showDialog<MoodGrid>(
+    final MoodGrid? grid = await showGlassDialog<MoodGrid>(
       context: context,
       builder: (BuildContext context) => const CreateMoodGridDialog(),
     );
@@ -221,7 +268,7 @@ class _TierListsScreenState extends ConsumerState<TierListsScreen> {
     final TextEditingController controller = TextEditingController(
       text: tierList.name,
     );
-    final String? newName = await showDialog<String>(
+    final String? newName = await showGlassDialog<String>(
       context: context,
       builder: (BuildContext ctx) => GlassAlertDialog(
         title: Text(l.rename),
@@ -417,7 +464,7 @@ class _TierListCard extends ConsumerWidget {
     final TextEditingController controller = TextEditingController(
       text: tierList.name,
     );
-    final String? newName = await showDialog<String>(
+    final String? newName = await showGlassDialog<String>(
       context: context,
       builder: (BuildContext ctx) => GlassAlertDialog(
         title: Text(l.rename),
@@ -481,20 +528,35 @@ class _BoardEntry {
   DateTime get createdAt => tierList?.createdAt ?? moodGrid!.createdAt;
 
   String get name => tierList?.name ?? moodGrid!.name;
+
+  int get typeRank => tierList != null ? 0 : 1;
 }
 
 List<_BoardEntry> _mergeAndSort(
   List<TierList> tierLists,
   List<MoodGrid> grids,
   String searchQuery,
+  BoardListSort sort,
 ) {
   final List<_BoardEntry> entries = <_BoardEntry>[
     ...tierLists.map(_BoardEntry.tier),
     ...grids.map(_BoardEntry.grid),
   ];
-  entries.sort(
-    (_BoardEntry a, _BoardEntry b) => b.createdAt.compareTo(a.createdAt),
-  );
+  entries.sort((_BoardEntry a, _BoardEntry b) {
+    final int newestFirst = b.createdAt.compareTo(a.createdAt);
+    final int order = switch (sort.mode) {
+      // Not descending means newest first, as the collections list persists it.
+      BoardListSortMode.createdDate => newestFirst,
+      BoardListSortMode.alphabetical => a.name.toLowerCase().compareTo(
+        b.name.toLowerCase(),
+      ),
+      BoardListSortMode.type => a.typeRank.compareTo(b.typeRank),
+    };
+    if (order != 0) return sort.descending ? -order : order;
+    // Ties keep newest first whatever the direction, so a flip of "type"
+    // reorders the groups and not the lists inside them.
+    return newestFirst;
+  });
 
   if (searchQuery.isEmpty) return entries;
   final String query = searchQuery.toLowerCase();
@@ -502,6 +564,55 @@ List<_BoardEntry> _mergeAndSort(
       .where((_BoardEntry e) => e.name.toLowerCase().contains(query))
       .toList();
 }
+
+class _SortBar extends StatelessWidget {
+  const _SortBar({required this.sort, required this.onTap});
+
+  final BoardListSort sort;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final S l = S.of(context);
+    final String label =
+        '${sort.mode.localizedDisplayLabel(l)}, '
+        '${sort.mode.localizedDescription(l, descending: sort.descending)}';
+    final BorderRadius radius = BorderRadius.circular(AppSpacing.radiusMd);
+    return Material(
+      color: AppColors.brand.withAlpha(_sortBarFillAlpha),
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: AppColors.brand),
+      ),
+      child: InkWell(
+        borderRadius: radius,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          child: Row(
+            children: <Widget>[
+              Icon(Icons.sort, color: AppColors.brand, size: 20),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  l.boardListSortedBy(label),
+                  style: AppTypography.body,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+const int _sortBarFillAlpha = 24;
 
 class _MoodGridCard extends ConsumerWidget {
   const _MoodGridCard({required this.grid});
@@ -627,7 +738,7 @@ class _MoodGridCard extends ConsumerWidget {
     final TextEditingController controller = TextEditingController(
       text: grid.name,
     );
-    final String? newName = await showDialog<String>(
+    final String? newName = await showGlassDialog<String>(
       context: context,
       builder: (BuildContext ctx) => GlassAlertDialog(
         title: Text(l.rename),

@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../constants/platform_features.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_surface.dart';
 import '../theme/app_typography.dart';
 import '../constants/item_status_ui.dart';
 import 'chip_tile.dart';
@@ -536,7 +537,9 @@ class _ArrowedMenuRoute<T extends Object> extends PopupRoute<T> {
   bool get barrierDismissible => true;
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 150);
+  Duration get transitionDuration => AppSurface.liquidGlass
+      ? Duration.zero
+      : const Duration(milliseconds: 150);
 
   @override
   Widget buildTransitions(
@@ -545,6 +548,8 @@ class _ArrowedMenuRoute<T extends Object> extends PopupRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
+    // Liquid glass pops in late under a fade of its layer, so it shows at once.
+    if (AppSurface.liquidGlass) return child;
     return FadeTransition(
       opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
       child: child,

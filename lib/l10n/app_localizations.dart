@@ -3638,6 +3638,12 @@ abstract class S {
   /// **'Title is required'**
   String get customItemErrorEmptyTitle;
 
+  /// No description provided for @customItemDuplicateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A card with this title already exists'**
+  String get customItemDuplicateTitle;
+
   /// No description provided for @customItemCreated.
   ///
   /// In en, this message translates to:
@@ -7819,6 +7825,30 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Z to A'**
   String get collectionListSortAlphabeticalZA;
+
+  /// No description provided for @boardListSortType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get boardListSortType;
+
+  /// No description provided for @boardListSortTierListsFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier lists first'**
+  String get boardListSortTierListsFirst;
+
+  /// No description provided for @boardListSortMoodGridsFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood grids first'**
+  String get boardListSortMoodGridsFirst;
+
+  /// No description provided for @boardListSortedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorted by: {label}'**
+  String boardListSortedBy(String label);
 
   /// No description provided for @collectionListViewGrid.
   ///

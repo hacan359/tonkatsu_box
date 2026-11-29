@@ -48,7 +48,7 @@ Future<CoverPickResult?> pickCustomCoverImage(
   List<CoverPickSource> extraSources = const <CoverPickSource>[],
 }) async {
   final S l = S.of(context);
-  final Object? choice = await showDialog<Object>(
+  final Object? choice = await showGlassDialog<Object>(
     context: context,
     builder: (BuildContext ctx) => GlassDialog(
       title: l.customItemCoverSource,
@@ -109,7 +109,7 @@ Future<CoverPickResult?> pickCustomCoverImage(
 
   if (choice == 'url') {
     if (!context.mounted) return null;
-    final String? url = await showDialog<String>(
+    final String? url = await showGlassDialog<String>(
       context: context,
       builder: (BuildContext ctx) => _CoverUrlDialog(initialUrl: currentUrl),
     );

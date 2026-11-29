@@ -15,7 +15,7 @@ class WishlistDialogs {
   static Future<String?> promptBulkTag(BuildContext context, int count) async {
     final S l = S.of(context);
     final TextEditingController controller = TextEditingController();
-    final String? input = await showDialog<String>(
+    final String? input = await showGlassDialog<String>(
       context: context,
       builder: (BuildContext context) => GlassAlertDialog(
         title: Text(l.wishlistBulkApplyTag),
@@ -60,7 +60,7 @@ class WishlistDialogs {
       text: currentTag ?? '',
     );
 
-    final String? newTag = await showDialog<String>(
+    final String? newTag = await showGlassDialog<String>(
       context: context,
       builder: (BuildContext context) => GlassAlertDialog(
         title: Text(l.tagRename),

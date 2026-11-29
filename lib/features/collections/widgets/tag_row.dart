@@ -120,7 +120,7 @@ abstract final class TagEditActions {
     WidgetRef ref,
     Tag tag,
   ) async {
-    final String? newName = await showDialog<String>(
+    final String? newName = await showGlassDialog<String>(
       context: context,
       builder: (BuildContext ctx) => _RenameTagDialog(initialName: tag.name),
     );

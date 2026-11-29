@@ -60,7 +60,7 @@ Future<DualDateResult?> showDualDatePickerResult({
   bool allowClear = false,
   bool allowBoth = false,
 }) {
-  return showDialog<DualDateResult>(
+  return showGlassDialog<DualDateResult>(
     context: context,
     builder: (BuildContext ctx) => DualDatePickerDialog(
       initialDate: initialDate,

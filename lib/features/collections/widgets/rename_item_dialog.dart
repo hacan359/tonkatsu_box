@@ -37,7 +37,7 @@ class RenameItemDialog extends StatefulWidget {
     required String originalName,
     List<RenameSuggestion> suggestions = const <RenameSuggestion>[],
   }) {
-    return showDialog<String>(
+    return showGlassDialog<String>(
       context: context,
       builder: (_) => RenameItemDialog(
         currentOverride: currentOverride,

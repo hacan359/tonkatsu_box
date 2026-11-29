@@ -24,7 +24,7 @@ class AddImageDialog extends StatefulWidget {
     BuildContext context, {
     String? initialUrl,
   }) {
-    return showDialog<Map<String, dynamic>>(
+    return showGlassDialog<Map<String, dynamic>>(
       context: context,
       builder: (BuildContext context) {
         return AddImageDialog(initialUrl: initialUrl);

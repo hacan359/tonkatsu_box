@@ -28,6 +28,8 @@ class PersonalizationHubScreen extends StatelessWidget {
     final S l = S.of(context);
     final bool wide = MediaQuery.sizeOf(context).width >= _wideBreakpoint;
     return FramePage(
+      // The cards only lead on; a section that filters brings the field back.
+      showSearch: false,
       child: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(

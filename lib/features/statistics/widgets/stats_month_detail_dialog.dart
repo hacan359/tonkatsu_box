@@ -22,7 +22,7 @@ Future<void> showStatsMonthDetailDialog(
   required int month,
   required int episodesWatched,
 }) {
-  return showDialog<void>(
+  return showGlassDialog<void>(
     context: context,
     builder: (BuildContext _) => StatsMonthDetailDialog(
       year: year,

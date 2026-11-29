@@ -20,7 +20,7 @@ Future<void> showBulkPosterExportDialog({
   required List<CollectionItem> items,
   String? collectionName,
 }) {
-  return showDialog<void>(
+  return showGlassDialog<void>(
     context: context,
     builder: (BuildContext ctx) =>
         _BulkPosterExportDialog(items: items, collectionName: collectionName),

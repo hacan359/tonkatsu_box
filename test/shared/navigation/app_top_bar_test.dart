@@ -49,6 +49,97 @@ void main() {
       );
     }
 
+    group('split by the frame', () {
+      late ValueNotifier<bool> busy;
+      late int expands;
+
+      setUp(() {
+        busy = ValueNotifier<bool>(false);
+        expands = 0;
+      });
+      tearDown(() => busy.dispose());
+
+      Future<void> pumpSplit(WidgetTester tester, {bool split = true}) {
+        return tester.pumpApp(
+          Center(
+            child: SizedBox(
+              width: 400,
+              child: FrameChromeScope(
+                controller: chrome,
+                child: FrameTopSplit(
+                  split: split,
+                  searchBusy: busy,
+                  onExpand: () => expands++,
+                  child: AppTopBar(
+                    activeTab: NavTab.home,
+                    onSettingsTap: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+          overrides: <Override>[
+            updateCheckProvider.overrideWith((Ref ref) async => null),
+          ],
+        );
+      }
+
+      testWidgets('should trade the field for a magnifier', (
+        WidgetTester tester,
+      ) async {
+        await pumpSplit(tester);
+
+        expect(find.byType(TextField), findsNothing);
+        expect(find.byIcon(Icons.search), findsOneWidget);
+        expect(find.byIcon(Icons.settings_outlined), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('should ask the frame to expand on the magnifier', (
+        WidgetTester tester,
+      ) async {
+        await pumpSplit(tester);
+
+        await tester.tap(find.byIcon(Icons.search));
+        await tester.pump();
+
+        expect(expands, 1);
+      });
+
+      testWidgets('should keep back and actions on a screen without search', (
+        WidgetTester tester,
+      ) async {
+        int backs = 0;
+        chrome.set(
+          const Object(),
+          FrameChrome(
+            onBack: () => backs++,
+            showSearch: false,
+            actions: const <Widget>[Icon(Icons.favorite)],
+          ),
+        );
+        await pumpSplit(tester);
+
+        await tester.tap(find.byIcon(Icons.arrow_back));
+
+        expect(backs, 1);
+        expect(find.byIcon(Icons.search), findsNothing);
+        expect(find.byIcon(Icons.favorite), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('should raise busy while the field holds text', (
+        WidgetTester tester,
+      ) async {
+        await pumpSplit(tester, split: false);
+
+        await tester.enterText(find.byType(TextField), 'abc');
+        await tester.pump();
+
+        expect(busy.value, isTrue);
+      });
+    });
+
     testWidgets('should show the search field when there is room', (
       WidgetTester tester,
     ) async {

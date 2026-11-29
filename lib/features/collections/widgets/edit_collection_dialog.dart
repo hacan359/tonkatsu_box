@@ -20,7 +20,7 @@ class EditCollectionDialog extends ConsumerStatefulWidget {
   final Collection collection;
 
   static Future<bool> show(BuildContext context, Collection collection) async {
-    final bool? result = await showDialog<bool>(
+    final bool? result = await showGlassDialog<bool>(
       context: context,
       builder: (BuildContext context) =>
           EditCollectionDialog(collection: collection),

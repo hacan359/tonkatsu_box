@@ -328,7 +328,7 @@ class _MoodGridDetailScreenState extends ConsumerState<MoodGridDetailScreen> {
       text: cell.label ?? '',
     );
     try {
-      final String? newLabel = await showDialog<String>(
+      final String? newLabel = await showGlassDialog<String>(
         context: context,
         builder: (BuildContext ctx) => GlassAlertDialog(
           title: Text(l.moodGridEditLabel),
@@ -383,7 +383,7 @@ class _MoodGridDetailScreenState extends ConsumerState<MoodGridDetailScreen> {
       text: current,
     );
     try {
-      final String? newName = await showDialog<String>(
+      final String? newName = await showGlassDialog<String>(
         context: context,
         builder: (BuildContext ctx) => GlassAlertDialog(
           title: Text(l.rename),
@@ -432,7 +432,7 @@ class _MoodGridDetailScreenState extends ConsumerState<MoodGridDetailScreen> {
     required Future<void> Function(String) save,
     required S l,
   }) async {
-    final String? result = await showDialog<String>(
+    final String? result = await showGlassDialog<String>(
       context: context,
       builder: (BuildContext ctx) => _CaptionTemplateDialog(
         title: title,

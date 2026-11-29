@@ -1,7 +1,10 @@
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
+    show GlassDefaults, GlassMaterializeTransition;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_surface.dart';
 import '../theme/app_typography.dart';
 import 'glass_panel.dart';
 
@@ -46,6 +49,11 @@ class GlassPopupMenuButton<T> extends StatelessWidget {
       icon: icon,
       iconSize: iconSize,
       onSelected: onSelected,
+      // Liquid glass flashes a dark block under the menu route's own fade,
+      // so the route appears at once and the body materializes itself.
+      popUpAnimationStyle: AppSurface.liquidGlass
+          ? AnimationStyle.noAnimation
+          : null,
       itemBuilder: (BuildContext ctx) => <PopupMenuEntry<T>>[
         _GlassMenuBody<T>(
           child: GlassPanel(
@@ -81,9 +89,24 @@ class _GlassMenuBody<T> extends PopupMenuEntry<T> {
   State<_GlassMenuBody<T>> createState() => _GlassMenuBodyState<T>();
 }
 
-class _GlassMenuBodyState<T> extends State<_GlassMenuBody<T>> {
+class _GlassMenuBodyState<T> extends State<_GlassMenuBody<T>>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _appear = AnimationController(
+    vsync: this,
+    duration: GlassDefaults.materializeDuration,
+  )..forward();
+
   @override
-  Widget build(BuildContext context) => widget.child;
+  void dispose() {
+    _appear.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!AppSurface.liquidGlass) return widget.child;
+    return GlassMaterializeTransition(animation: _appear, child: widget.child);
+  }
 }
 
 /// One row of a [GlassPopupMenuButton]; tapping pops the menu with [value]

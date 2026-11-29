@@ -2064,6 +2064,9 @@ class SFr extends S {
   String get customItemErrorEmptyTitle => 'Titre requis';
 
   @override
+  String get customItemDuplicateTitle => 'Une carte porte déjà ce titre';
+
+  @override
   String get customItemCreated => 'Titre personnalisé créé';
 
   @override
@@ -4444,6 +4447,20 @@ class SFr extends S {
 
   @override
   String get collectionListSortAlphabeticalZA => 'Z à A';
+
+  @override
+  String get boardListSortType => 'Type';
+
+  @override
+  String get boardListSortTierListsFirst => 'Tier lists d\'abord';
+
+  @override
+  String get boardListSortMoodGridsFirst => 'Grilles d\'humeur d\'abord';
+
+  @override
+  String boardListSortedBy(String label) {
+    return 'Tri : $label';
+  }
 
   @override
   String get collectionListViewGrid => 'Affichage grille';

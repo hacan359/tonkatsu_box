@@ -4,6 +4,7 @@ import 'package:logging/logging.dart';
 
 import '../../../../core/api/igdb_api.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/glass_dialog.dart';
 import 'cover_candidate_grid.dart';
 
 final Logger _log = Logger('IgdbCoverPicker');
@@ -17,7 +18,7 @@ Future<String?> pickIgdbCover(
   BuildContext context, {
   required int igdbGameId,
 }) {
-  return showDialog<String>(
+  return showGlassDialog<String>(
     context: context,
     builder: (BuildContext ctx) => IgdbCoverPicker(igdbGameId: igdbGameId),
   );

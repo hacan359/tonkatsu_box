@@ -18,7 +18,7 @@ class AddLinkDialog extends StatefulWidget {
     String? initialUrl,
     String? initialLabel,
   }) {
-    return showDialog<Map<String, dynamic>>(
+    return showGlassDialog<Map<String, dynamic>>(
       context: context,
       builder: (BuildContext context) {
         return AddLinkDialog(

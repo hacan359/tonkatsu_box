@@ -155,7 +155,7 @@ class _TierListDetailScreenState extends ConsumerState<TierListDetailScreen> {
   Future<void> _addTier(BuildContext context) async {
     final S l = S.of(context);
     final TextEditingController controller = TextEditingController();
-    final String? tierName = await showDialog<String>(
+    final String? tierName = await showGlassDialog<String>(
       context: context,
       builder: (BuildContext ctx) => GlassAlertDialog(
         title: Text(l.tierListAddTier),

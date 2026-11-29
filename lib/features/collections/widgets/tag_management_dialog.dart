@@ -18,7 +18,7 @@ class TagManagementDialog extends ConsumerStatefulWidget {
   const TagManagementDialog({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showDialog<void>(
+    return showGlassDialog<void>(
       context: context,
       builder: (BuildContext context) => const TagManagementDialog(),
     );

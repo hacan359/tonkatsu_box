@@ -19,7 +19,10 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
   width, lists scroll under the bars and a screen's filter strip sits in the
   top block. The strip folds away while the list scrolls down and comes back
   on the way up or when the list has nothing left to scroll; page-wide
-  backings line up with the edges of the bars.
+  backings line up with the edges of the bars. While the list scrolls down
+  the search row breaks into two panes: back and a magnifier on the left, the
+  screen's actions and settings on the right. A screen with neither search
+  nor title keeps the row split. The search field has no box of its own.
 
   * lib/shared/navigation/app_frame.dart (AppFrame, frameChromeHeight): New.
   * lib/shared/navigation/frame_chrome.dart (FrameChrome, FrameChromeController,
@@ -81,6 +84,14 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
     the floating bars and lend their filter strip to the top block.
   * lib/shared/widgets/draggable_fab.dart (DraggableFab): Stays above the
     floating menu.
+  * lib/shared/navigation/frame_chrome.dart (FrameTopSplit): New; tells the
+    top row to split and carries the search's busy state back to the frame.
+  * lib/shared/navigation/app_frame.dart (AppFrame): Fades the top panel out
+    while the page scrolls down or the row has neither search nor title.
+  * lib/shared/navigation/app_top_bar.dart (AppTopBar): Draws the two panes;
+    the magnifier brings the row back and focuses the field. The field loses
+    its fill and border.
+  * lib/shared/navigation/frame_metrics.dart (kFrameFloatingBlurSigma): New.
 
 - **Dialogs, sheets and menus on glass**
 
@@ -245,6 +256,45 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
   * lib/features/collections/widgets/collection_filter_sheet.dart
     (CollectionFilterSheet): Search field above the tag chips.
 
+- **Sorting for the list of tier lists and mood grids**
+
+  The list sorts by creation date, name or type, in either direction. A bar
+  above the list names the current order and opens the picker; the menu has
+  the same entry. The choice is saved per profile.
+
+  * packages/core/lib/models/board_list_sort_mode.dart (BoardListSortMode):
+    New.
+  * lib/shared/constants/board_list_sort_mode_ui.dart (BoardListSortModeUi):
+    New.
+  * lib/features/tier_lists/providers/board_list_sort_provider.dart
+    (boardListSortProvider, BoardListSortNotifier, kDefaultBoardListSort): New.
+  * lib/shared/widgets/list_sort_dialog.dart (ListSortDialog, ListSortOption,
+    ListSortChoice): New; the collections sort dialog, generic over the mode.
+  * lib/features/tier_lists/screens/tier_lists_screen.dart (TierListsScreen):
+    Sort bar, menu entry and the sorted merge.
+  * lib/features/collections/screens/home_screen.dart (HomeScreen): Uses
+    ListSortDialog.
+
+- **Duplicate title warning in the custom card form**
+
+  The form for a new custom card shows a note under the title when a card
+  with the same title exists. Case and outer spaces are ignored, and the
+  card can still be created.
+
+  * lib/features/collections/widgets/create_custom_item_dialog.dart
+    (CreateCustomItemDialog): Loads the titles of existing cards and checks
+    the field as it changes.
+
+- **Search on the Releases tab**
+
+  The top search field filters tracked releases by title, in the list and in
+  the calendar.
+
+  * lib/shared/navigation/search_providers.dart (releasesSearchQueryProvider,
+    searchContextFor): New query; every tab now has a search context.
+  * lib/features/releases/screens/releases_screen.dart (ReleasesScreen):
+    Filters events by the query.
+
 ### Changed
 
 - **Flutter 3.50, Dart 3.14 and current package versions**
@@ -329,6 +379,13 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
     (SeasonsListWidget): Centres the grid and holds the scroll position on a
     pick.
 
+- **Personalization landing has no search field**
+
+  The field returns on a section that filters.
+
+  * lib/features/personalization/screens/personalization_hub_screen.dart
+    (PersonalizationHubScreen): Opts out of the top-row search.
+
 ### Removed
 
 - **Old per-screen chrome**
@@ -341,6 +398,28 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
     Removed.
 
 ### Fixed
+
+- **Trakt ZIP import starts instead of failing with an isolate error**
+
+  * lib/core/import/sources/trakt/trakt_import_service.dart
+    (TraktImportService.import): Parses the archive through a static helper.
+
+- **Trakt import reads exports split into numbered files**
+
+  Watched movies and ratings stored as `watched-movies-1.json`,
+  `ratings-movies-1.json` and so on are counted and imported.
+
+  * lib/core/import/sources/trakt/trakt_import_service.dart
+    (TraktImportService.validateZip, TraktImportService.import): Merge the
+    numbered pages of a section.
+
+- **Release cards fit their height on narrow screens**
+
+  A card too short for its text leaves out the genre row.
+
+  * lib/features/showcase/widgets/release_card.dart (ReleaseCard): Genres
+    share the leftover height with the description.
+  * lib/shared/widgets/genre_chip.dart (GenreChip.heightFor): New.
 
 - **"Refresh from source" works for TMDB animated movies**
 

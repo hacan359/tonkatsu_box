@@ -213,7 +213,7 @@ void main() {
       expect(TickerMode.valuesOf(homeTab).enabled, isTrue);
     });
 
-    testWidgets('should disable the top-bar search field while open', (
+    testWidgets('should drop the top-bar search field on the hub landing', (
       WidgetTester tester,
     ) async {
       await pumpShell(tester);
@@ -224,11 +224,10 @@ void main() {
       );
       expect(tester.widget<TextField>(searchField).enabled, isTrue);
 
-      // Personalization has no search of its own, so the shared search field
-      // is disabled while it is open (drops focus / hides the keyboard).
+      // The landing only leads on to its sections: nothing to search.
       await tester.tap(find.byType(NavCenterButton));
       await tester.pumpAndSettle();
-      expect(tester.widget<TextField>(searchField).enabled, isFalse);
+      expect(searchField, findsNothing);
 
       // Leaving personalization restores the search field.
       await tester.tap(find.byType(NavIconButton).at(0));
@@ -247,17 +246,17 @@ void main() {
 
       await tester.tap(find.byType(NavCenterButton));
       await tester.pumpAndSettle();
-      expect(tester.widget<TextField>(searchField).enabled, isFalse);
+      expect(searchField, findsNothing);
 
       // The likes page is the one hub section that searches.
       await tester.tap(find.byType(HubSectionCard).at(3));
       await tester.pumpAndSettle();
       expect(tester.widget<TextField>(searchField).enabled, isTrue);
 
-      // Back to the landing: the field goes quiet again.
+      // Back to the landing: the field goes away again.
       await tester.tap(find.byType(NavCenterButton));
       await tester.pumpAndSettle();
-      expect(tester.widget<TextField>(searchField).enabled, isFalse);
+      expect(searchField, findsNothing);
     });
 
     testWidgets('should reopen the hub from the centre button', (

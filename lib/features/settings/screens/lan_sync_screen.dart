@@ -92,7 +92,7 @@ class _LanSyncScreenState extends ConsumerState<LanSyncScreen> {
     final S l10n = S.of(context);
     final bool canTransferSettings = manifest.supportsSettingsTransfer;
     bool includeSettings = true;
-    return showDialog<_ReceiveChoice>(
+    return showGlassDialog<_ReceiveChoice>(
       context: context,
       builder: (BuildContext context) {
         return StatefulBuilder(
@@ -330,7 +330,7 @@ class _LanSyncScreenState extends ConsumerState<LanSyncScreen> {
 
   void _showProgress(String message) {
     _progressText.value = message;
-    showDialog<void>(
+    showGlassDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) => GlassAlertDialog(

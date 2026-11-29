@@ -31,7 +31,7 @@ class CollectionImportSourceDialog extends StatelessWidget {
   static Future<CollectionImportChoice?> show(
     BuildContext context,
     List<CollectionImport> saved,
-  ) => showDialog<CollectionImportChoice>(
+  ) => showGlassDialog<CollectionImportChoice>(
     context: context,
     builder: (BuildContext _) => CollectionImportSourceDialog(saved: saved),
   );

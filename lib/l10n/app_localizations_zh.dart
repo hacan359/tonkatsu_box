@@ -1908,6 +1908,9 @@ class SZh extends S {
   String get customItemErrorEmptyTitle => '标题为必填项';
 
   @override
+  String get customItemDuplicateTitle => '已存在同名卡片';
+
+  @override
   String get customItemCreated => '自定义项目已创建';
 
   @override
@@ -4143,6 +4146,20 @@ class SZh extends S {
 
   @override
   String get collectionListSortAlphabeticalZA => 'Z 到 A';
+
+  @override
+  String get boardListSortType => '类型';
+
+  @override
+  String get boardListSortTierListsFirst => '等级列表优先';
+
+  @override
+  String get boardListSortMoodGridsFirst => '心情格优先';
+
+  @override
+  String boardListSortedBy(String label) {
+    return '排序：$label';
+  }
 
   @override
   String get collectionListViewGrid => '网格视图';

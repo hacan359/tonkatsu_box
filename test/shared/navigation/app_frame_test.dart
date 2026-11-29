@@ -341,6 +341,148 @@ void main() {
       });
     });
 
+    group('top zone split', () {
+      late FrameChromeController controller;
+      FrameTopSplit? seen;
+
+      setUp(() {
+        controller = FrameChromeController();
+        seen = null;
+      });
+
+      tearDown(() {
+        controller.dispose();
+        AppSurface.skin = AppSkin.glass;
+      });
+
+      Future<void> pumpPage(WidgetTester tester, {bool compact = true}) async {
+        await tester.pumpApp(
+          FrameChromeScope(
+            controller: controller,
+            child: AppFrame(
+              compact: compact,
+              topZone: Builder(
+                builder: (BuildContext context) {
+                  seen = FrameTopSplit.maybeOf(context);
+                  return const Text('top');
+                },
+              ),
+              menuZone: const Text('menu'),
+              child: ListView.builder(
+                itemCount: 100,
+                itemBuilder: (BuildContext context, int i) =>
+                    SizedBox(height: 60, child: Text('row $i')),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> scroll(WidgetTester tester, double dy) async {
+        await tester.drag(find.byType(ListView), Offset(0, dy));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('should keep the row whole at the top of the page', (
+        WidgetTester tester,
+      ) async {
+        await pumpPage(tester);
+
+        expect(seen?.split, isFalse);
+      });
+
+      testWidgets('should split when the page scrolls down', (
+        WidgetTester tester,
+      ) async {
+        await pumpPage(tester);
+
+        await scroll(tester, -400);
+
+        expect(seen?.split, isTrue);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('should join again when the page scrolls back up', (
+        WidgetTester tester,
+      ) async {
+        await pumpPage(tester);
+        await scroll(tester, -600);
+
+        await scroll(tester, 100);
+
+        expect(seen?.split, isFalse);
+      });
+
+      testWidgets('should stay whole while the search is busy', (
+        WidgetTester tester,
+      ) async {
+        await pumpPage(tester);
+        seen?.searchBusy.value = true;
+
+        await scroll(tester, -400);
+
+        expect(seen?.split, isFalse);
+      });
+
+      testWidgets('should join when the zone asks to expand', (
+        WidgetTester tester,
+      ) async {
+        await pumpPage(tester);
+        await scroll(tester, -400);
+
+        seen?.onExpand();
+        await tester.pumpAndSettle();
+
+        expect(seen?.split, isFalse);
+      });
+
+      testWidgets('should split a row with neither search nor title', (
+        WidgetTester tester,
+      ) async {
+        controller.set(Object(), FrameChrome(onBack: () {}, showSearch: false));
+
+        await pumpPage(tester);
+
+        expect(seen?.split, isTrue);
+      });
+
+      testWidgets('should keep a titled row whole', (
+        WidgetTester tester,
+      ) async {
+        controller.set(
+          Object(),
+          FrameChrome(title: 'Title', onBack: () {}, showSearch: false),
+        );
+
+        await pumpPage(tester);
+
+        expect(seen?.split, isFalse);
+      });
+
+      testWidgets('should never split on a wide window', (
+        WidgetTester tester,
+      ) async {
+        controller.set(Object(), FrameChrome(onBack: () {}, showSearch: false));
+
+        await pumpPage(tester, compact: false);
+        await scroll(tester, -400);
+
+        expect(seen, isNull);
+      });
+
+      testWidgets('should never split when the skin keeps bands', (
+        WidgetTester tester,
+      ) async {
+        AppSurface.skin = AppSkin.classic;
+
+        await pumpPage(tester);
+        await scroll(tester, -400);
+
+        expect(seen, isNull);
+      });
+    });
+
     group('frameChromeHeight', () {
       tearDown(() => AppSurface.skin = AppSkin.glass);
 

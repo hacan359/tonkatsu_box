@@ -2026,6 +2026,10 @@ class SEn extends S {
   String get customItemErrorEmptyTitle => 'Title is required';
 
   @override
+  String get customItemDuplicateTitle =>
+      'A card with this title already exists';
+
+  @override
   String get customItemCreated => 'Custom item created';
 
   @override
@@ -4375,6 +4379,20 @@ class SEn extends S {
 
   @override
   String get collectionListSortAlphabeticalZA => 'Z to A';
+
+  @override
+  String get boardListSortType => 'Type';
+
+  @override
+  String get boardListSortTierListsFirst => 'Tier lists first';
+
+  @override
+  String get boardListSortMoodGridsFirst => 'Mood grids first';
+
+  @override
+  String boardListSortedBy(String label) {
+    return 'Sorted by: $label';
+  }
 
   @override
   String get collectionListViewGrid => 'Grid view';

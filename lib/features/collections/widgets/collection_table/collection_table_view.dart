@@ -11,6 +11,7 @@ import 'package:trina_grid/trina_grid.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/app_spacing.dart';
+import '../../../../shared/widgets/glass_dialog.dart';
 import '../../../settings/providers/profile_provider.dart';
 import '../../../settings/providers/settings_provider.dart';
 import 'legacy_grid_scope.dart';
@@ -261,7 +262,7 @@ class _CollectionTableViewState extends ConsumerState<CollectionTableView> {
 
   Future<void> _openFilterDialog() async {
     final List<TableFilterRule>? result =
-        await showDialog<List<TableFilterRule>>(
+        await showGlassDialog<List<TableFilterRule>>(
           context: context,
           builder: (BuildContext ctx) => TableFilterDialog(
             rules: _filterRules,

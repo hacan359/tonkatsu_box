@@ -194,7 +194,7 @@ class _KodiScreenState extends ConsumerState<KodiScreen> {
 
   void _showIntervalPicker(KodiSettingsState settings) {
     const List<int> intervals = <int>[30, 60, 300, 900];
-    showDialog<void>(
+    showGlassDialog<void>(
       context: context,
       builder: (BuildContext dialogContext) => GlassDialog(
         title: S.of(context).kodiSyncInterval,
@@ -521,7 +521,7 @@ class _KodiScreenState extends ConsumerState<KodiScreen> {
     final List<Collection> collections =
         collectionsAsync.valueOrNull ?? <Collection>[];
 
-    final Object? result = await showDialog<Object>(
+    final Object? result = await showGlassDialog<Object>(
       context: context,
       builder: (BuildContext dialogContext) => GlassDialog(
         title: S.of(context).importTargetCollection,

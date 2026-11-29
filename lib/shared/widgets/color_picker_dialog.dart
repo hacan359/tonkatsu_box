@@ -66,7 +66,7 @@ class ColorPickerDialog extends StatefulWidget {
     List<Color> palette = kDefaultColorPalette,
     bool allowNoColor = false,
   }) {
-    return showDialog<Color>(
+    return showGlassDialog<Color>(
       context: context,
       builder: (BuildContext ctx) => ColorPickerDialog(
         palette: palette,

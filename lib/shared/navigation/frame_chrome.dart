@@ -178,6 +178,33 @@ class FrameChromeScope extends InheritedNotifier<FrameChromeController> {
       context.dependOnInheritedWidgetOfExactType<FrameChromeScope>()?.notifier;
 }
 
+/// Tells the top zone the frame dropped the panel behind it: the zone draws
+/// a left and a right pill and leaves the middle to the page.
+class FrameTopSplit extends InheritedWidget {
+  const FrameTopSplit({
+    required this.split,
+    required this.searchBusy,
+    required this.onExpand,
+    required super.child,
+    super.key,
+  });
+
+  final bool split;
+
+  /// Raised by the zone while its search holds focus or text; the frame
+  /// keeps the row whole then, whatever the page scrolls.
+  final ValueNotifier<bool> searchBusy;
+
+  final VoidCallback onExpand;
+
+  static FrameTopSplit? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FrameTopSplit>();
+
+  @override
+  bool updateShouldNotify(FrameTopSplit oldWidget) =>
+      split != oldWidget.split || searchBusy != oldWidget.searchBusy;
+}
+
 /// Lends [chrome] to the frame while this subtree is the visible route of
 /// the visible tab; renders [child] untouched.
 class FrameChromeBinding extends StatefulWidget {

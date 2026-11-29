@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tonkatsu_box/shared/theme/app_surface.dart';
 import 'package:tonkatsu_box/shared/widgets/glass_dialog.dart';
 import 'package:tonkatsu_box/shared/widgets/glass_panel.dart';
 
@@ -56,6 +57,65 @@ void main() {
         findsNothing,
       );
     });
+  });
+
+  group('showGlassDialog', () {
+    tearDown(() => AppSurface.skin = AppSkin.glass);
+
+    Future<Future<String?>> open(WidgetTester tester) async {
+      late Future<String?> result;
+      await tester.pumpApp(
+        Builder(
+          builder: (BuildContext context) => TextButton(
+            onPressed: () => result = showGlassDialog<String>(
+              context: context,
+              builder: (BuildContext ctx) => GlassAlertDialog(
+                actions: <Widget>[
+                  TextButton(
+                    onPressed: () => Navigator.of(ctx).pop('picked'),
+                    child: const Text('pick'),
+                  ),
+                ],
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      return result;
+    }
+
+    for (final AppSkin skin in <AppSkin>[AppSkin.glass, AppSkin.classic]) {
+      final String name = skin.liquidGlass ? 'glass' : 'classic';
+      testWidgets('should return the popped value on the $name skin', (
+        WidgetTester tester,
+      ) async {
+        AppSurface.skin = skin;
+        final Future<String?> result = await open(tester);
+
+        await tester.tap(find.text('pick'));
+        await tester.pumpAndSettle();
+
+        expect(await result, 'picked');
+        expect(find.text('pick'), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('should close on a barrier tap on the $name skin', (
+        WidgetTester tester,
+      ) async {
+        AppSurface.skin = skin;
+        final Future<String?> result = await open(tester);
+
+        await tester.tapAt(const Offset(5, 5));
+        await tester.pumpAndSettle();
+
+        expect(await result, isNull);
+        expect(find.text('pick'), findsNothing);
+      });
+    }
   });
 
   group('GlassDialogOption', () {

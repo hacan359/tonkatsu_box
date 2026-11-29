@@ -1,6 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
-    show GlassBackdropGroup;
+    show GlassBackdropGroup, GlassMaterialize;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_spacing.dart';
@@ -70,9 +70,6 @@ class _GlassPageTransitionsBuilder extends PageTransitionsBuilder {
   }
 }
 
-/// Stronger than a modal's: icons must read over any poster under a bar.
-const double _floatingBlurSigma = 14;
-
 /// Scroll travel in one direction before the lent strip folds or returns;
 /// a finger's jitter must not flap it.
 const double _stripToggleTravel = 24;
@@ -116,6 +113,29 @@ class _AppFrameState extends State<AppFrame> {
   bool _stripShown = true;
   double _travel = 0;
   Object? _stripOwner;
+  final ValueNotifier<bool> _searchBusy = ValueNotifier<bool>(false);
+
+  @override
+  void initState() {
+    super.initState();
+    _searchBusy.addListener(_onSearchBusy);
+  }
+
+  @override
+  void dispose() {
+    _searchBusy.dispose();
+    super.dispose();
+  }
+
+  void _onSearchBusy() {
+    if (mounted) setState(() {});
+  }
+
+  void _expandTop() {
+    _travel = 0;
+    _foldSource = null;
+    if (!_stripShown) setState(() => _stripShown = true);
+  }
 
   void _onStripSize(Size size) {
     if (!mounted || size.height == _stripHeight) return;
@@ -153,6 +173,7 @@ class _AppFrameState extends State<AppFrame> {
   }
 
   bool _onScroll(Notification note) {
+    if (!widget.compact || !AppSurface.floatingBars) return false;
     if (note is ScrollMetricsNotification) {
       // A list that shrank (a search narrowed it) scrolls no more, so no
       // update would ever bring a folded strip back.
@@ -197,7 +218,13 @@ class _AppFrameState extends State<AppFrame> {
   void _watchFoldSource() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _stripShown) return;
-      if (_foldSource?.mounted ?? false) return _watchFoldSource();
+      final BuildContext? source = _foldSource;
+      // A list on a tab left behind stays mounted but can never scroll back.
+      if (source != null &&
+          source.mounted &&
+          TickerMode.valuesOf(source).enabled) {
+        return _watchFoldSource();
+      }
       _travel = 0;
       _foldSource = null;
       setState(() => _stripShown = true);
@@ -224,6 +251,11 @@ class _AppFrameState extends State<AppFrame> {
     }
     final double topBlockHeight =
         kAppTopBarHeight + (lentStrip == null ? 0 : _stripHeight);
+    final FrameChrome? lent = chrome?.current;
+    // A row with neither search nor title is an empty bar between its ends.
+    final bool bareRow = lent != null && !lent.showSearch && lent.title == null;
+    final bool split =
+        floating && (bareRow || (!_stripShown && !_searchBusy.value));
 
     // The panel's bounds are the only inset a page sees; panels do not blur
     // themselves because the wallpaper under them is blurred once.
@@ -254,12 +286,10 @@ class _AppFrameState extends State<AppFrame> {
                   bottom: kAppBottomBarHeight + 2 * gap,
                 )
               : EdgeInsets.zero,
-          child: lentStrip == null
-              ? widget.child
-              : NotificationListener<Notification>(
-                  onNotification: _onScroll,
-                  child: widget.child,
-                ),
+          child: NotificationListener<Notification>(
+            onNotification: _onScroll,
+            child: widget.child,
+          ),
         ),
       ),
     );
@@ -347,28 +377,58 @@ class _AppFrameState extends State<AppFrame> {
                                 left: gap,
                                 right: gap,
                                 top: gap,
-                                child: GlassPanel(
-                                  key: const ValueKey<String>('frame-top'),
-                                  fill: AppSurface.floatingFill(),
-                                  blurSigma: _floatingBlurSigma,
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
+                                child: FrameTopSplit(
+                                  split: split,
+                                  searchBusy: _searchBusy,
+                                  onExpand: _expandTop,
+                                  child: Stack(
                                     children: <Widget>[
-                                      SizedBox(
-                                        height: kAppTopBarHeight,
-                                        child: Padding(
-                                          padding: zoneInset,
-                                          child: widget.topZone,
+                                      // Behind the row, not around it: the
+                                      // zone must not remount when it fades.
+                                      Positioned.fill(
+                                        child: IgnorePointer(
+                                          ignoring: split,
+                                          // Not an opacity fade: liquid
+                                          // glass under one flashes black.
+                                          child: GlassMaterialize(
+                                            visible: !split,
+                                            duration: _stripFold,
+                                            exitDuration: _stripFold,
+                                            scaleFrom: 1,
+                                            child: GlassPanel(
+                                              key: const ValueKey<String>(
+                                                'frame-top',
+                                              ),
+                                              fill: AppSurface.floatingFill(),
+                                              blurSigma:
+                                                  kFrameFloatingBlurSigma,
+                                              child: const SizedBox.expand(),
+                                            ),
+                                          ),
                                         ),
                                       ),
-                                      if (lentStrip != null)
-                                        _FoldingStrip(
-                                          shown: _stripShown,
-                                          onSize: _onStripSize,
-                                          child: lentStrip,
-                                        ),
+                                      Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: <Widget>[
+                                          SizedBox(
+                                            height: kAppTopBarHeight,
+                                            child: Padding(
+                                              padding: split
+                                                  ? EdgeInsets.zero
+                                                  : zoneInset,
+                                              child: widget.topZone,
+                                            ),
+                                          ),
+                                          if (lentStrip != null)
+                                            _FoldingStrip(
+                                              shown: _stripShown,
+                                              onSize: _onStripSize,
+                                              child: lentStrip,
+                                            ),
+                                        ],
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -381,7 +441,7 @@ class _AppFrameState extends State<AppFrame> {
                                   key: const ValueKey<String>('frame-bottom'),
                                   height: kAppBottomBarHeight,
                                   fill: AppSurface.floatingFill(),
-                                  blurSigma: _floatingBlurSigma,
+                                  blurSigma: kFrameFloatingBlurSigma,
                                   child: widget.menuZone,
                                 ),
                               ),

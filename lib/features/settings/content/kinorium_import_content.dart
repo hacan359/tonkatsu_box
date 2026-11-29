@@ -19,6 +19,7 @@ import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/collection_picker_field.dart';
+import '../../../shared/widgets/glass_dialog.dart';
 import '../../collections/providers/collection_covers_provider.dart';
 import '../../collections/providers/collection_imports_provider.dart';
 import '../../collections/providers/collections_provider.dart';
@@ -333,7 +334,7 @@ class _KinoriumImportContentState extends ConsumerState<KinoriumImportContent> {
       return result;
     });
 
-    await showDialog<bool>(
+    await showGlassDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) =>

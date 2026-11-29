@@ -83,7 +83,7 @@ class MarkdownToolbar extends StatelessWidget {
       textCtrl.text = controller.text.substring(selection.start, selection.end);
     }
 
-    final bool? confirmed = await showDialog<bool>(
+    final bool? confirmed = await showGlassDialog<bool>(
       context: context,
       builder: (BuildContext ctx) => GlassAlertDialog(
         title: Text(S.of(ctx).insertLink),

@@ -25,7 +25,7 @@ class AddTimeDialog extends StatefulWidget {
     int initialMinutes = 0,
     bool isEdit = false,
   }) {
-    return showDialog<int>(
+    return showGlassDialog<int>(
       context: context,
       builder: (BuildContext context) =>
           AddTimeDialog(initialMinutes: initialMinutes, isEdit: isEdit),

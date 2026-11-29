@@ -2069,6 +2069,10 @@ class SEs extends S {
   String get customItemErrorEmptyTitle => 'El título es obligatorio';
 
   @override
+  String get customItemDuplicateTitle =>
+      'Ya existe una tarjeta con este título';
+
+  @override
   String get customItemCreated => 'Elemento personalizado creado';
 
   @override
@@ -4437,6 +4441,20 @@ class SEs extends S {
 
   @override
   String get collectionListSortAlphabeticalZA => 'De la Z a la A';
+
+  @override
+  String get boardListSortType => 'Tipo';
+
+  @override
+  String get boardListSortTierListsFirst => 'Primero las tier lists';
+
+  @override
+  String get boardListSortMoodGridsFirst => 'Primero los Mood Grids';
+
+  @override
+  String boardListSortedBy(String label) {
+    return 'Orden: $label';
+  }
 
   @override
   String get collectionListViewGrid => 'Vista de cuadrícula';

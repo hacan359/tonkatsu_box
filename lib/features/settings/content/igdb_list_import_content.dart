@@ -23,6 +23,7 @@ import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/collection_picker_field.dart';
+import '../../../shared/widgets/glass_dialog.dart';
 import '../../collections/providers/canvas_provider.dart';
 import '../../collections/providers/collection_covers_provider.dart';
 import '../../collections/providers/collection_imports_provider.dart';
@@ -370,7 +371,7 @@ class _IgdbListImportContentState extends ConsumerState<IgdbListImportContent> {
         ),
     ];
 
-    final Object? result = await showDialog<Object>(
+    final Object? result = await showGlassDialog<Object>(
       context: context,
       builder: (BuildContext context) => SearchableFilterDialog(
         title: l.platform,
@@ -442,7 +443,7 @@ class _IgdbListImportContentState extends ConsumerState<IgdbListImportContent> {
       return result;
     });
 
-    await showDialog<bool>(
+    await showGlassDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) =>

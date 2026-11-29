@@ -49,7 +49,7 @@ class FolderPickerDialog extends StatefulWidget {
     required List<FolderPickerRoot> roots,
     required String title,
   }) {
-    return showDialog<String>(
+    return showGlassDialog<String>(
       context: context,
       builder: (BuildContext context) =>
           FolderPickerDialog(roots: roots, title: title),
@@ -298,7 +298,7 @@ class _FolderNameDialog extends StatefulWidget {
   const _FolderNameDialog();
 
   static Future<String?> show(BuildContext context) {
-    return showDialog<String>(
+    return showGlassDialog<String>(
       context: context,
       builder: (BuildContext context) => const _FolderNameDialog(),
     );

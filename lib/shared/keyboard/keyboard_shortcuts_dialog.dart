@@ -19,7 +19,7 @@ class KeyboardShortcutsDialog extends StatelessWidget {
     BuildContext context, {
     List<ShortcutGroup> screenGroups = const <ShortcutGroup>[],
   }) {
-    showDialog<void>(
+    showGlassDialog<void>(
       context: context,
       builder: (BuildContext context) =>
           KeyboardShortcutsDialog(screenGroups: screenGroups),

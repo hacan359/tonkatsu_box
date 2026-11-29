@@ -25,7 +25,7 @@ class MultiSelectGenreDialog extends StatefulWidget {
     required List<String> items,
     required Set<String> selected,
   }) {
-    return showDialog<Set<String>>(
+    return showGlassDialog<Set<String>>(
       context: context,
       builder: (BuildContext ctx) => MultiSelectGenreDialog(
         title: title,

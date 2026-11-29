@@ -137,7 +137,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
 
     if (!mounted) return;
-    final CollectedItemInfo? chosen = await showDialog<CollectedItemInfo>(
+    final CollectedItemInfo? chosen = await showGlassDialog<CollectedItemInfo>(
       context: context,
       builder: (BuildContext context) {
         final S l = S.of(context);

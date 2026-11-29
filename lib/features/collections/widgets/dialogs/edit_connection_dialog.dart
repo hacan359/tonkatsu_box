@@ -31,7 +31,7 @@ class EditConnectionDialog extends StatefulWidget {
     String? initialColor,
     ConnectionStyle? initialStyle,
   }) {
-    return showDialog<Map<String, dynamic>>(
+    return showGlassDialog<Map<String, dynamic>>(
       context: context,
       builder: (BuildContext context) {
         return EditConnectionDialog(

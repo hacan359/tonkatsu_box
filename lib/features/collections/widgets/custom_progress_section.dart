@@ -150,7 +150,7 @@ class CustomProgressSection extends ConsumerWidget {
     );
 
     try {
-      final String? result = await showDialog<String>(
+      final String? result = await showGlassDialog<String>(
         context: context,
         builder: (BuildContext ctx) => GlassAlertDialog(
           title: Text(label),

@@ -13,13 +13,22 @@ class GenreChip extends StatelessWidget {
   final String label;
   final Color? accent;
 
+  static const double _verticalPadding = 3;
+
+  /// What one chip stands tall, for a layout that must know before it builds.
+  static double heightFor(BuildContext context) {
+    final TextStyle style = AppTypography.caption;
+    final double line = (style.fontSize ?? 11) * (style.height ?? 1.2);
+    return MediaQuery.textScalerOf(context).scale(line) + 2 * _verticalPadding;
+  }
+
   @override
   Widget build(BuildContext context) {
     final Color? accent = this.accent;
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
-        vertical: 3,
+        vertical: _verticalPadding,
       ),
       decoration: BoxDecoration(
         color: glassChipColor(tint: accent, tintAlpha: 60),

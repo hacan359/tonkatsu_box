@@ -18,7 +18,7 @@ class AddTextDialog extends StatefulWidget {
     String? initialContent,
     double? initialFontSize,
   }) {
-    return showDialog<Map<String, dynamic>>(
+    return showGlassDialog<Map<String, dynamic>>(
       context: context,
       builder: (BuildContext context) {
         return AddTextDialog(

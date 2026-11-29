@@ -240,7 +240,7 @@ class _TierListViewState extends ConsumerState<TierListView> {
     final TextEditingController controller = TextEditingController(
       text: def.label,
     );
-    final String? newLabel = await showDialog<String>(
+    final String? newLabel = await showGlassDialog<String>(
       context: context,
       builder: (BuildContext ctx) => GlassAlertDialog(
         title: Text(S.of(context).tierListRename),

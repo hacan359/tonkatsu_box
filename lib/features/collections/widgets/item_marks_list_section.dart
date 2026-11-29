@@ -93,7 +93,7 @@ class ItemMarksListSection extends ConsumerWidget {
   }
 
   Future<void> _showAddForm(BuildContext context, WidgetRef ref) {
-    return showDialog<void>(
+    return showGlassDialog<void>(
       context: context,
       builder: (BuildContext ctx) =>
           _AddMarkDialog(itemId: itemId, unitPresets: unitPresets),

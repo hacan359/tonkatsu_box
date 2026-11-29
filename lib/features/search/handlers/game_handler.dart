@@ -168,7 +168,7 @@ class GameHandler implements MediaActionHandler {
     if (platformIds.length == 1) return platformIds.first;
 
     final Map<int, Platform> map = _platformMap();
-    return showDialog<int>(
+    return showGlassDialog<int>(
       context: context,
       builder: (BuildContext context) => GlassAlertDialog(
         scrollable: true,

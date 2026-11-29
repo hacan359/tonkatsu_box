@@ -41,7 +41,7 @@ Future<bool?> askEpisodeSync(
   if (!context.mounted) return null;
 
   final S l = S.of(context);
-  return showDialog<bool>(
+  return showGlassDialog<bool>(
     context: context,
     builder: (BuildContext ctx) => GlassAlertDialog(
       scrollable: true,

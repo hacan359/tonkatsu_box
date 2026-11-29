@@ -16,3 +16,6 @@ const double kFrameTitleMaxWidth = 260;
 
 /// Horizontal inset of the top zone's content from the panel edge.
 const double kFrameZoneInset = 10;
+
+/// Stronger than a modal's: icons must read over any poster under a bar.
+const double kFrameFloatingBlurSigma = 14;

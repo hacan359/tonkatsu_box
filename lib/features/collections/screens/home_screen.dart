@@ -36,6 +36,7 @@ import '../widgets/edit_collection_dialog.dart';
 import '../widgets/tag_management_dialog.dart';
 import 'collection_screen.dart';
 import '../../../shared/constants/collection_list_sort_mode_ui.dart';
+import '../../../shared/widgets/list_sort_dialog.dart';
 import '../../../shared/keyboard/shortcut_helper.dart';
 import '../../../shared/widgets/import_progress_dialog.dart';
 import '../../../shared/widgets/glass_dialog.dart';
@@ -601,11 +602,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     CollectionListSortMode currentMode,
     bool descending,
   ) async {
-    final _SortChoice? choice = await showDialog<_SortChoice>(
-      context: context,
-      builder: (BuildContext context) =>
-          _SortDialog(initialMode: currentMode, initialDescending: descending),
-    );
+    final S l = S.of(context);
+    final ListSortChoice<CollectionListSortMode>? choice =
+        await ListSortDialog.show<CollectionListSortMode>(
+          context,
+          options: <ListSortOption<CollectionListSortMode>>[
+            for (final CollectionListSortMode mode
+                in CollectionListSortMode.values)
+              ListSortOption<CollectionListSortMode>(
+                value: mode,
+                label: mode.localizedDisplayLabel(l),
+                ascending: mode.localizedDescription(l, descending: false),
+                descending: mode.localizedDescription(l, descending: true),
+              ),
+          ],
+          initialMode: currentMode,
+          initialDescending: descending,
+        );
     if (choice == null) return;
     await ref
         .read(collectionListSortProvider.notifier)
@@ -689,7 +702,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     if (!context.mounted) return;
 
-    final int? targetCollectionId = await showDialog<int>(
+    final int? targetCollectionId = await showGlassDialog<int>(
       context: context,
       builder: (BuildContext dialogContext) =>
           _ImportTargetDialog(collections: ref.read(collectionsProvider)),
@@ -719,7 +732,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           return result;
         });
 
-    final bool? dialogResult = await showDialog<bool>(
+    final bool? dialogResult = await showGlassDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) =>
@@ -775,100 +788,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     } else if (!result.isCancelled && result.error != null) {
       context.showErrorSnack(result.error!);
     }
-  }
-}
-
-/// Sort mode and direction picked in [_SortDialog].
-class _SortChoice {
-  const _SortChoice(this.mode, this.descending);
-
-  final CollectionListSortMode mode;
-  final bool descending;
-}
-
-/// Picks the collections-list sort mode and direction in one dialog, applied
-/// only when the user confirms. Returns a [_SortChoice] or null on cancel.
-class _SortDialog extends StatefulWidget {
-  const _SortDialog({
-    required this.initialMode,
-    required this.initialDescending,
-  });
-
-  final CollectionListSortMode initialMode;
-  final bool initialDescending;
-
-  @override
-  State<_SortDialog> createState() => _SortDialogState();
-}
-
-class _SortDialogState extends State<_SortDialog> {
-  late CollectionListSortMode _mode = widget.initialMode;
-  late bool _descending = widget.initialDescending;
-
-  @override
-  Widget build(BuildContext context) {
-    final S l = S.of(context);
-    return GlassAlertDialog(
-      title: Text(l.sort),
-      scrollable: true,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          RadioGroup<CollectionListSortMode>(
-            groupValue: _mode,
-            onChanged: (CollectionListSortMode? value) {
-              if (value != null) setState(() => _mode = value);
-            },
-            child: Column(
-              children: <Widget>[
-                for (final CollectionListSortMode mode
-                    in CollectionListSortMode.values)
-                  RadioListTile<CollectionListSortMode>(
-                    title: Text(mode.localizedDisplayLabel(l)),
-                    value: mode,
-                    contentPadding: EdgeInsets.zero,
-                    dense: true,
-                  ),
-              ],
-            ),
-          ),
-          const Divider(),
-          RadioGroup<bool>(
-            groupValue: _descending,
-            onChanged: (bool? value) {
-              if (value != null) setState(() => _descending = value);
-            },
-            child: Column(
-              children: <Widget>[
-                RadioListTile<bool>(
-                  title: Text(_mode.localizedDescription(l, descending: false)),
-                  value: false,
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                ),
-                RadioListTile<bool>(
-                  title: Text(_mode.localizedDescription(l, descending: true)),
-                  value: true,
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l.cancel),
-        ),
-        FilledButton(
-          onPressed: () =>
-              Navigator.of(context).pop(_SortChoice(_mode, _descending)),
-          child: Text(l.apply),
-        ),
-      ],
-    );
   }
 }
 

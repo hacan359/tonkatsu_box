@@ -106,7 +106,7 @@ class BookProgressSection extends ConsumerWidget {
     );
     final S l = S.of(context);
 
-    final String? result = await showDialog<String>(
+    final String? result = await showGlassDialog<String>(
       context: context,
       builder: (BuildContext ctx) => GlassAlertDialog(
         title: Text(_unitLabel(l)),

@@ -195,7 +195,7 @@ class _FilterDropdownState extends ConsumerState<FilterDropdown> {
   }
 
   Future<void> _showSearchableDialog(S l) async {
-    final Object? result = await showDialog<Object>(
+    final Object? result = await showGlassDialog<Object>(
       context: context,
       builder: (BuildContext context) => SearchableFilterDialog(
         title: widget.filter.placeholder(l),

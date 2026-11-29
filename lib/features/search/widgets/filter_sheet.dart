@@ -333,7 +333,7 @@ class _FilterRowState extends ConsumerState<_FilterRow>
     customPicker = widget.filter.openCustomPicker;
     final Object? result = customPicker != null
         ? await customPicker(context, ref, l, widget.value)
-        : await showDialog<Object>(
+        : await showGlassDialog<Object>(
             context: context,
             builder: (BuildContext ctx) => SearchableFilterDialog(
               title: widget.filter.placeholder(l),

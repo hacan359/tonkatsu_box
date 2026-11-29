@@ -13,6 +13,7 @@ import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/collection_picker_dialog.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
+import '../../../shared/widgets/glass_dialog.dart';
 import '../../../shared/widgets/import_progress_dialog.dart';
 import '../../home/providers/all_items_provider.dart';
 import '../helpers/bulk_operations.dart';
@@ -377,7 +378,7 @@ class BulkActionBar extends ConsumerWidget {
       onProgress: (ImportProgress p) => progress.value = p,
       cancellation: cancellation,
     );
-    await showDialog<bool>(
+    await showGlassDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext _) => ImportProgressDialog<BulkRefreshResult>(

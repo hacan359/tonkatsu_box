@@ -2057,6 +2057,9 @@ class SPt extends S {
   String get customItemErrorEmptyTitle => 'O título é obrigatório';
 
   @override
+  String get customItemDuplicateTitle => 'Já existe um cartão com este título';
+
+  @override
   String get customItemCreated => 'Item personalizado criado';
 
   @override
@@ -4421,6 +4424,20 @@ class SPt extends S {
 
   @override
   String get collectionListSortAlphabeticalZA => 'Z a A';
+
+  @override
+  String get boardListSortType => 'Tipo';
+
+  @override
+  String get boardListSortTierListsFirst => 'Tier lists primeiro';
+
+  @override
+  String get boardListSortMoodGridsFirst => 'Mood Grids primeiro';
+
+  @override
+  String boardListSortedBy(String label) {
+    return 'Ordenado por: $label';
+  }
 
   @override
   String get collectionListViewGrid => 'Visualização em grade';

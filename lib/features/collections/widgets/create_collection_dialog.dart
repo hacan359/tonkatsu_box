@@ -16,7 +16,7 @@ class CreateCollectionDialog extends StatefulWidget {
   const CreateCollectionDialog({super.key});
 
   static Future<CreateCollectionResult?> show(BuildContext context) {
-    return showDialog<CreateCollectionResult>(
+    return showGlassDialog<CreateCollectionResult>(
       context: context,
       builder: (BuildContext context) => const CreateCollectionDialog(),
     );
@@ -113,7 +113,7 @@ class RenameCollectionDialog extends StatefulWidget {
   final String currentName;
 
   static Future<String?> show(BuildContext context, String currentName) {
-    return showDialog<String>(
+    return showGlassDialog<String>(
       context: context,
       builder: (BuildContext context) =>
           RenameCollectionDialog(currentName: currentName),

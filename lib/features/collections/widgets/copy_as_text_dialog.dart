@@ -23,7 +23,7 @@ Future<bool?> showCopyAsTextDialog({
   required BuildContext context,
   required List<CollectionItem> items,
 }) {
-  return showDialog<bool>(
+  return showGlassDialog<bool>(
     context: context,
     builder: (BuildContext context) => _CopyAsTextDialog(items: items),
   );
