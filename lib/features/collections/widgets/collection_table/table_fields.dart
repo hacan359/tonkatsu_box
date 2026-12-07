@@ -14,6 +14,19 @@ abstract final class TableFields {
   static const String externalRating = 'externalRating';
   static const String year = 'year';
   static const String tags = 'tags';
+  static const String started = 'started';
+  static const String finished = 'finished';
+  static const String timeSpent = 'timeSpent';
+  static const String replays = 'replays';
+
+  /// Hidden until the user enables them, so a layout saved before these
+  /// columns existed keeps its look.
+  static const Set<String> hiddenByDefault = <String>{
+    started,
+    finished,
+    timeSpent,
+    replays,
+  };
 }
 
 /// Single ordered source of user-facing column labels for the columns menu
@@ -29,4 +42,8 @@ Map<String, String> tableColumnLabels(S l) => <String, String>{
   TableFields.externalRating: l.collectionTableExternalRating,
   TableFields.year: l.year,
   TableFields.tags: l.tagLabel,
+  TableFields.started: l.activityDatesStarted,
+  TableFields.finished: l.activityDatesCompleted,
+  TableFields.timeSpent: l.timeSpentTitle,
+  TableFields.replays: l.likesSectionRewatch,
 };

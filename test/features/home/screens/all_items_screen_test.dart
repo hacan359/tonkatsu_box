@@ -502,6 +502,28 @@ void main() {
     });
   });
 
+  group('AllItemsScreen random pick', () {
+    testWidgets('should report an empty pool and stay on the screen', (
+      WidgetTester tester,
+    ) async {
+      when(
+        () => mockRepo.getAllItemsWithData(mediaType: any(named: 'mediaType')),
+      ).thenAnswer(
+        (_) async => <CollectionItem>[testItems[0], testItems[1]],
+      );
+
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+      await tester.tap(_tile('Random'));
+      await tester.pump();
+
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.byType(AllItemsScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpAndSettle(const Duration(seconds: 2));
+    });
+  });
+
   group('AllItemsScreen платформенный фильтр', () {
     testWidgets('при выборе Games показывает мини-чипы платформ', (
       WidgetTester tester,

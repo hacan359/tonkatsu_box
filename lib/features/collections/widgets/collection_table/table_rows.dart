@@ -47,10 +47,19 @@ List<TrinaRow<dynamic>> buildCollectionTableRows({
               .map((Tag t) => t.name)
               .join(', '),
         ),
+        TableFields.started: TrinaCell(value: _isoDate(item.startedAt)),
+        TableFields.finished: TrinaCell(value: _isoDate(item.completedAt)),
+        TableFields.timeSpent: TrinaCell(value: item.timeSpentMinutes),
+        TableFields.replays: TrinaCell(value: item.rewatchCount ?? 0),
       },
     );
   }).toList();
 }
+
+/// ISO keeps a text cell chronologically sortable whatever date format the
+/// renderer shows.
+String _isoDate(DateTime? date) =>
+    date == null ? '' : date.toIso8601String().substring(0, 10);
 
 String _platformLabel(CollectionItem item) {
   if (item.mediaType != MediaType.game) return '';

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tonkatsu_box/shared/widgets/glass_tab_bar.dart';
 
@@ -70,5 +71,54 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('should give a long label its whole width beside short ones', (
+      WidgetTester tester,
+    ) async {
+      const String long = 'A much longer label';
+      await tester.pumpApp(
+        const Center(
+          child: SizedBox(
+            width: 420,
+            child: GlassTabBar<int>(
+              options: <GlassTabOption<int>>[
+                GlassTabOption<int>(value: 0, label: 'A', icon: Icons.add),
+                GlassTabOption<int>(value: 1, label: 'B', icon: Icons.add),
+                GlassTabOption<int>(value: 2, label: long, icon: Icons.add),
+              ],
+              selected: 2,
+              onChanged: _ignore,
+            ),
+          ),
+        ),
+      );
+
+      final RenderParagraph label = tester.renderObject<RenderParagraph>(
+        find.text(long),
+      );
+      expect(label.didExceedMaxLines, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('should squeeze without overflow when labels do not fit', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpApp(
+        const Center(
+          child: SizedBox(
+            width: 160,
+            child: GlassTabBar<int>(
+              options: options,
+              selected: 1,
+              onChanged: _ignore,
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+    });
   });
 }
+
+void _ignore(int _) {}

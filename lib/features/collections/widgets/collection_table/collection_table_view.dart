@@ -11,6 +11,7 @@ import 'package:trina_grid/trina_grid.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/app_spacing.dart';
+import '../../../../shared/utils/date_format_preset.dart';
 import '../../../../shared/widgets/glass_dialog.dart';
 import '../../../settings/providers/profile_provider.dart';
 import '../../../settings/providers/settings_provider.dart';
@@ -172,6 +173,7 @@ class _CollectionTableViewState extends ConsumerState<CollectionTableView> {
             selectable: selectable,
             layout: _layout,
             view: () => widget,
+            formatDate: _formatDate,
           ),
           rows: _buildRows(),
           configuration: collectionTableConfiguration(isRu: isRu),
@@ -239,7 +241,7 @@ class _CollectionTableViewState extends ConsumerState<CollectionTableView> {
   bool _isColumnHidden(String field) {
     final TrinaColumn? column = _columnByField(field);
     if (column != null) return column.hide;
-    return _layout?.hidden.contains(field) ?? false;
+    return isTableColumnHidden(_layout, field);
   }
 
   void _toggleColumnHidden(String field) {
@@ -302,6 +304,11 @@ class _CollectionTableViewState extends ConsumerState<CollectionTableView> {
     sm.setFilterWithFilterRows(filterRows);
   }
 
+
+  // Reads the setting per call: columns are built once per grid lifetime.
+  String _formatDate(DateTime date) => DateFormatPreset.fromId(
+    ref.read(settingsNotifierProvider).dateFormat,
+  ).format(date, locale: Localizations.localeOf(context).toLanguageTag());
 
   List<TrinaRow<dynamic>> _buildRows() => buildCollectionTableRows(
     items: widget.items,

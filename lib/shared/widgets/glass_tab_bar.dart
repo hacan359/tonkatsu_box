@@ -44,6 +44,9 @@ class _GlassTabBarState<T> extends State<GlassTabBar<T>>
     with SingleTickerProviderStateMixin {
   static const double _kHeight = 44;
   static const double _kInset = 4;
+  static const double _kBorder = 1;
+  static const double _kIconSize = 16;
+  static const double _kIconGap = 6;
 
   late final AnimationController _controller;
   late int _from;
@@ -90,14 +93,25 @@ class _GlassTabBarState<T> extends State<GlassTabBar<T>>
       height: _kHeight,
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
-          final double cellWidth =
-              (constraints.maxWidth - _kInset * 2) / widget.options.length;
+          final List<double> widths = _cellWidths(
+            context,
+            constraints.maxWidth - (_kInset + _kBorder) * 2,
+          );
+          final List<double> lefts = <double>[];
+          double offset = 0;
+          for (final double w in widths) {
+            lefts.add(offset);
+            offset += w;
+          }
           return Container(
             padding: const EdgeInsets.all(_kInset),
             decoration: BoxDecoration(
               color: glassChipColor(),
               borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-              border: Border.all(color: AppColors.surfaceBorder),
+              border: Border.all(
+                color: AppColors.surfaceBorder,
+                width: _kBorder,
+              ),
             ),
             // Expand + stretch: a loose Row would take the text's height and
             // sit at the top, leaving the labels off the pill's centre.
@@ -109,17 +123,20 @@ class _GlassTabBarState<T> extends State<GlassTabBar<T>>
                     animation: _controller,
                     from: _from < 0 ? _to : _from,
                     to: _to,
-                    cellWidth: cellWidth,
+                    lefts: lefts,
+                    widths: widths,
                   ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    for (final GlassTabOption<T> option in widget.options)
-                      Expanded(
+                    for (int i = 0; i < widget.options.length; i++)
+                      SizedBox(
+                        width: widths[i],
                         child: _TabCell<T>(
-                          option: option,
-                          active: option.value == widget.selected,
-                          onTap: () => widget.onChanged(option.value),
+                          option: widget.options[i],
+                          active: widget.options[i].value == widget.selected,
+                          onTap: () =>
+                              widget.onChanged(widget.options[i].value),
                         ),
                       ),
                   ],
@@ -131,20 +148,65 @@ class _GlassTabBarState<T> extends State<GlassTabBar<T>>
       ),
     );
   }
+
+  // Equal cells clip a long label ("О приложении") while short ones have
+  // room to spare, so each cell gets its label's width plus an equal share.
+  List<double> _cellWidths(BuildContext context, double available) {
+    final TextScaler scaler = MediaQuery.textScalerOf(context);
+    final TextDirection direction = Directionality.of(context);
+    final TextStyle style = DefaultTextStyle.of(context).style
+        .merge(_labelStyle);
+    final List<double> natural = <double>[
+      for (final GlassTabOption<T> option in widget.options)
+        _labelWidth(option.label, style, scaler, direction) +
+            _kIconSize +
+            _kIconGap +
+            AppSpacing.sm * 2,
+    ];
+    final double total = natural.fold(0, (double a, double b) => a + b);
+    if (total <= 0) return natural;
+    if (total > available) {
+      return <double>[for (final double w in natural) w * available / total];
+    }
+    final double extra = (available - total) / natural.length;
+    return <double>[for (final double w in natural) w + extra];
+  }
+
+  static double _labelWidth(
+    String label,
+    TextStyle style,
+    TextScaler scaler,
+    TextDirection direction,
+  ) {
+    final TextPainter painter = TextPainter(
+      text: TextSpan(text: label, style: style),
+      maxLines: 1,
+      textScaler: scaler,
+      textDirection: direction,
+    )..layout();
+    final double width = painter.width.ceilToDouble();
+    painter.dispose();
+    return width;
+  }
 }
+
+TextStyle get _labelStyle =>
+    AppTypography.bodySmall.copyWith(fontWeight: FontWeight.w600);
 
 class _SlidingPill extends StatelessWidget {
   const _SlidingPill({
     required this.animation,
     required this.from,
     required this.to,
-    required this.cellWidth,
+    required this.lefts,
+    required this.widths,
   });
 
   final Animation<double> animation;
   final int from;
   final int to;
-  final double cellWidth;
+  final List<double> lefts;
+  final List<double> widths;
 
   @override
   Widget build(BuildContext context) {
@@ -155,7 +217,8 @@ class _SlidingPill extends StatelessWidget {
       builder: (BuildContext context, Widget? child) {
         final double t = animation.value;
         final double posT = Curves.easeInOutCubic.transform(t);
-        final double left = cellWidth * (from + (to - from) * posT);
+        final double left = lefts[from] + (lefts[to] - lefts[from]) * posT;
+        final double width = widths[from] + (widths[to] - widths[from]) * posT;
 
         // Stretches along the travel and relaxes back with a slight
         // overshoot, so it reads as liquid rather than a sliding box.
@@ -170,7 +233,7 @@ class _SlidingPill extends StatelessWidget {
           left: left,
           top: 0,
           bottom: 0,
-          width: cellWidth,
+          width: width,
           child: Transform.scale(
             scaleX: 1 + stretch,
             scaleY: 1 - stretch * 0.5,
@@ -217,19 +280,16 @@ class _TabCell<T> extends StatelessWidget {
           children: <Widget>[
             Icon(
               active ? option.selectedIcon : option.icon,
-              size: 16,
+              size: _GlassTabBarState._kIconSize,
               color: fg,
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: _GlassTabBarState._kIconGap),
             Flexible(
               child: Text(
                 option.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySmall.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: fg,
-                ),
+                style: _labelStyle.copyWith(color: fg),
               ),
             ),
           ],

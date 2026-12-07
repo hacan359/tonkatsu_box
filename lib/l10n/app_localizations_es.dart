@@ -339,6 +339,15 @@ class SEs extends S {
   String get favorite => 'Favorito';
 
   @override
+  String get randomPick => 'Aleatorio';
+
+  @override
+  String get randomPickEmpty => 'No hay de dónde elegir';
+
+  @override
+  String get newYearGreeting => '¡Feliz Año Nuevo!';
+
+  @override
   String get addToFavorites => 'Añadir a favoritos';
 
   @override

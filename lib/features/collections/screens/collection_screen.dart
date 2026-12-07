@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/models/collection.dart';
 import 'package:core/models/collection_import.dart';
 import 'package:core/models/collection_item.dart';
@@ -25,6 +27,7 @@ import '../widgets/create_custom_item_dialog.dart';
 import '../../../shared/keyboard/keyboard_shortcuts.dart';
 import '../../../data/repositories/collection_repository.dart';
 import '../../../shared/theme/app_colors.dart';
+import '../../../shared/utils/random_item_pick.dart';
 import '../../../shared/navigation/frame_inset.dart';
 import '../../../shared/navigation/search_providers.dart';
 import '../../../shared/widgets/shimmer_loading.dart';
@@ -228,7 +231,18 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
             FrameStrip(
               strip: <Widget>[
                 if (!_isCanvasMode)
-                  _buildFilterBar(itemsAsync, statsAsync, searchQuery, tags),
+                  _buildFilterBar(
+                    itemsAsync,
+                    statsAsync,
+                    searchQuery,
+                    tags,
+                    onRandom: () => _openRandomItem(
+                      itemsAsync,
+                      activeFilters,
+                      tags,
+                      itemTags,
+                    ),
+                  ),
                 if (_canEdit && !_isCanvasMode)
                   CollectionBulkActionBar(
                     collectionId: widget.collectionId,
@@ -359,8 +373,9 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
     AsyncValue<List<CollectionItem>> itemsAsync,
     AsyncValue<CollectionStats> statsAsync,
     String searchQuery,
-    List<Tag> tags,
-  ) {
+    List<Tag> tags, {
+    required VoidCallback onRandom,
+  }) {
     if ((statsAsync.valueOrNull?.total ?? 0) == 0) {
       return const SizedBox.shrink();
     }
@@ -383,6 +398,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
       onFavoriteToggled: () =>
           setState(() => _filterFavoriteOnly = !_filterFavoriteOnly),
       onGroupToggled: _handleGroupToggled,
+      onRandom: onRandom,
       onTypeToggled: (MediaType? type) {
         setState(() {
           if (type == null) {
@@ -444,6 +460,30 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
         setState(() => _filterStatuses = statuses);
       },
     );
+  }
+
+  void _openRandomItem(
+    AsyncValue<List<CollectionItem>> itemsAsync,
+    CollectionFilters filters,
+    List<Tag> tags,
+    Map<int, List<int>> itemTags,
+  ) {
+    final CollectionItem? picked = pickRandomItem(
+      filters.apply(
+        itemsAsync.valueOrNull ?? const <CollectionItem>[],
+        tags,
+        itemTags,
+        animeMangaTitleLanguage: ref
+            .read(sharedPreferencesProvider)
+            .animeMangaTitleLanguage,
+      ),
+      statusFiltered: _filterStatuses.isNotEmpty,
+    );
+    if (picked == null) {
+      context.showSnack(S.of(context).randomPickEmpty);
+      return;
+    }
+    unawaited(_showItemDetails(picked));
   }
 
   void _handleGroupToggled() {

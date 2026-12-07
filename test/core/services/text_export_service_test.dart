@@ -422,8 +422,85 @@ void main() {
           containsAll(<String>[
             'name', 'year', 'rating', 'myRating', 'platform',
             'status', 'genres', 'tags', 'notes', 'type', 'link', '#',
+            'started', 'finished', 'time', 'replays',
           ]),
         );
+      });
+    });
+
+    group('activity tokens', () {
+      final CollectionItem tracked = _gameItem().copyWith(
+        startedAt: DateTime(2024, 3, 5),
+        completedAt: DateTime(2024, 4, 20),
+        timeSpentMinutes: 88,
+        rewatchCount: 2,
+      );
+
+      test('should fall back to ISO dates and h/m time', () {
+        final String result = _service().formatItem(
+          '{started}|{finished}|{time}|{replays}',
+          tracked,
+          1,
+        );
+        expect(result, equals('2024-03-05|2024-04-20|1h 28m|2'));
+      });
+
+      test('should format whole hours and bare minutes', () {
+        expect(
+          _service().formatItem(
+            '{time}',
+            _gameItem().copyWith(timeSpentMinutes: 120),
+            1,
+          ),
+          equals('2h'),
+        );
+        expect(
+          _service().formatItem(
+            '{time}',
+            _gameItem().copyWith(timeSpentMinutes: 45),
+            1,
+          ),
+          equals('45m'),
+        );
+      });
+
+      test('should use the supplied formatters', () {
+        final String result = _service().formatItem(
+          '{started} / {finished} / {time}',
+          tracked,
+          1,
+          formatDate: (DateTime d) => 'D${d.day}',
+          formatTime: (int minutes) => 'T$minutes',
+        );
+        expect(result, equals('D5 / D20 / T88'));
+      });
+
+      test('should pass the formatters through applyTemplate', () {
+        final String result = _service().applyTemplate(
+          '{name}: {started}, {time}',
+          <CollectionItem>[tracked],
+          formatDate: (DateTime d) => 'D${d.day}',
+          formatTime: (int minutes) => 'T$minutes',
+        );
+        expect(result, equals('Elden Ring: D5, T88'));
+      });
+
+      test('should strip the tokens when nothing is tracked', () {
+        final String result = _service().formatItem(
+          '{name} ({started}) [{finished}] - {time}, {replays}',
+          _gameItem(name: 'Hades'),
+          1,
+        );
+        expect(result, equals('Hades'));
+      });
+
+      test('should treat zero replays as empty', () {
+        final String result = _service().formatItem(
+          '{name} ({replays})',
+          _gameItem(name: 'Hades').copyWith(rewatchCount: 0),
+          1,
+        );
+        expect(result, equals('Hades'));
       });
     });
   });

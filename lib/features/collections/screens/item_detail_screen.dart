@@ -762,6 +762,9 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
     };
   }
 
+  static String _barTitle(String name, int? year) =>
+      year == null ? name : '$name ($year)';
+
   Widget _buildContent(CollectionItem item) {
     final String displayName = ref.displayNameOf(item);
     _currentItemName = displayName;
@@ -828,6 +831,11 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
     return wrapWithScreenShortcuts(
       bindings: _buildScreenShortcuts(item),
       child: FramePage(
+        // A wide top bar is otherwise empty past the back button; a phone
+        // has no room there and shows the title in the card itself.
+        title: isCompactScreen(context)
+            ? null
+            : _barTitle(displayName, item.releaseYear),
         onBack: () => Navigator.of(context).pop(),
         actions: actions,
         showSearch: false,

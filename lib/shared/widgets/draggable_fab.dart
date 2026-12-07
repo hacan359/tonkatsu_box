@@ -255,11 +255,17 @@ class _DraggableFabState extends State<DraggableFab> {
     // Anchor the popup to the ⋮ button (top-right of the block), not the larger
     // main FAB below it, so pills line up with the menu trigger.
     final RenderBox box = context.findRenderObject()! as RenderBox;
-    final Offset blockPos = box.localToGlobal(Offset.zero);
+    final NavigatorState navigator = Navigator.of(context, rootNavigator: true);
+    // Measured in the navigator's own space: under interface zoom it differs
+    // from screen pixels, and the route lays out in the former.
+    final Offset blockPos = box.localToGlobal(
+      Offset.zero,
+      ancestor: navigator.context.findRenderObject(),
+    );
     final double menuLeft =
         blockPos.dx + _blockWidth - _menuInset - _menuFabSize;
 
-    Navigator.of(context, rootNavigator: true).push(
+    navigator.push(
       _FanMenuRoute(
         primaryItems: widget.primaryItems,
         items: widget.items,
@@ -333,7 +339,7 @@ class _FanMenuPage extends StatelessWidget {
   static const double _dividerGap = 14;
   static const double _fabGap = 12;
   static const double _edgeMargin = 8;
-  static const double _pillMaxWidth = 220;
+  static const double _pillMaxWidth = 320;
 
   @override
   Widget build(BuildContext context) {
@@ -402,7 +408,12 @@ class _FanMenuPage extends StatelessWidget {
     final Widget scrollable = ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: maxHeight,
-        maxWidth: _pillMaxWidth,
+        // Wide enough for "Copy as text…" in full, yet never past the
+        // screen's left edge on a phone.
+        maxWidth: (screen.width - fabRight - _edgeMargin).clamp(
+          0,
+          _pillMaxWidth,
+        ),
       ),
       child: SingleChildScrollView(
         reverse: goUp,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/models/collection_item.dart';
 import 'package:core/models/item_status.dart';
 import 'package:core/models/media_type.dart';
@@ -15,12 +17,14 @@ import '../../../shared/constants/platform_features.dart';
 import '../../../shared/navigation/frame_chrome.dart';
 import '../../../shared/navigation/frame_inset.dart';
 import '../../../shared/navigation/search_providers.dart';
+import '../../../shared/extensions/snackbar_extension.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/utils/item_card_progress.dart';
 import '../../../shared/utils/media_format.dart';
 import '../../../shared/utils/poster_grid_delegate.dart';
+import '../../../shared/utils/random_item_pick.dart';
 import '../../../shared/utils/url_launch.dart';
 import '../../../shared/widgets/filter_segments.dart';
 import '../../../shared/widgets/filter_subfilter_bar.dart';
@@ -101,6 +105,11 @@ class _AllItemsScreenState extends ConsumerState<AllItemsScreen> {
           filterStatuses,
           favoriteOnly,
           search,
+          onRandom: () => _openRandomItem(
+            visibleItems,
+            collectionNames,
+            statusFiltered: filterStatuses.isNotEmpty,
+          ),
         ),
       ),
       Column(
@@ -196,8 +205,9 @@ class _AllItemsScreenState extends ConsumerState<AllItemsScreen> {
     AsyncValue<List<CollectionItem>> itemsAsync,
     Set<ItemStatus> filterStatuses,
     bool favoriteOnly,
-    ItemSearch search,
-  ) {
+    ItemSearch search, {
+    required VoidCallback onRandom,
+  }) {
     final List<CollectionItem>? items = itemsAsync.valueOrNull;
     final Map<MediaType, int> counts = _countByMediaType(
       items,
@@ -307,6 +317,13 @@ class _AllItemsScreenState extends ConsumerState<AllItemsScreen> {
           accent: AppColors.favorite,
           selected: favoriteOnly,
           onTap: () => ref.read(homeFavoriteFilterProvider.notifier).toggle(),
+        ),
+        MediaTypeIconTile(
+          label: l.randomPick,
+          icon: Icons.casino,
+          accent: AppColors.brand,
+          selected: false,
+          onTap: onRandom,
         ),
       ],
     );
@@ -839,6 +856,22 @@ class _AllItemsScreenState extends ConsumerState<AllItemsScreen> {
             CollectionScreen(collectionId: collectionId),
       ),
     );
+  }
+
+  void _openRandomItem(
+    List<CollectionItem> visibleItems,
+    Map<int, String> collectionNames, {
+    required bool statusFiltered,
+  }) {
+    final CollectionItem? picked = pickRandomItem(
+      visibleItems,
+      statusFiltered: statusFiltered,
+    );
+    if (picked == null) {
+      context.showSnack(S.of(context).randomPickEmpty);
+      return;
+    }
+    unawaited(_showItemDetails(picked, collectionNames));
   }
 
   Future<void> _showItemDetails(

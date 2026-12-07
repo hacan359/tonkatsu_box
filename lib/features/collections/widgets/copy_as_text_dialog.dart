@@ -10,6 +10,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/theme/app_typography.dart';
+import '../../../shared/utils/date_format_preset.dart';
+import '../../../shared/utils/duration_formatter.dart';
 import '../../../shared/widgets/focusable_surface.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../providers/global_tags_provider.dart';
@@ -126,6 +128,24 @@ class _CopyAsTextDialogState extends ConsumerState<_CopyAsTextDialog> {
     };
   }
 
+  String _render(String template, List<CollectionItem> items) {
+    final S l = S.of(context);
+    final DateFormatPreset preset = DateFormatPreset.fromId(
+      ref.read(settingsNotifierProvider).dateFormat,
+    );
+    final String locale = Localizations.localeOf(context).toLanguageTag();
+    return _service.applyTemplate(
+      template,
+      items,
+      animeMangaTitleLanguage: ref
+          .read(sharedPreferencesProvider)
+          .animeMangaTitleLanguage,
+      tagsByItemId: _tagsByItemId(items),
+      formatDate: (DateTime d) => preset.format(d, locale: locale),
+      formatTime: (int minutes) => formatMinutes(minutes, l),
+    );
+  }
+
   String get _preview {
     final String template = _templateController.text;
     if (template.isEmpty) return '';
@@ -133,14 +153,7 @@ class _CopyAsTextDialogState extends ConsumerState<_CopyAsTextDialog> {
     final List<CollectionItem> previewItems = items.length > _previewMaxLines
         ? items.sublist(0, _previewMaxLines)
         : items;
-    final String result = _service.applyTemplate(
-      template,
-      previewItems,
-      animeMangaTitleLanguage: ref
-          .read(sharedPreferencesProvider)
-          .animeMangaTitleLanguage,
-      tagsByItemId: _tagsByItemId(previewItems),
-    );
+    final String result = _render(template, previewItems);
     if (items.length > _previewMaxLines) {
       return '$result\n…';
     }
@@ -172,15 +185,7 @@ class _CopyAsTextDialogState extends ConsumerState<_CopyAsTextDialog> {
   Future<void> _copy() async {
     final String template = _templateController.text;
     if (template.isEmpty) return;
-    final List<CollectionItem> items = _sortedItems;
-    final String text = _service.applyTemplate(
-      template,
-      items,
-      animeMangaTitleLanguage: ref
-          .read(sharedPreferencesProvider)
-          .animeMangaTitleLanguage,
-      tagsByItemId: _tagsByItemId(items),
-    );
+    final String text = _render(template, _sortedItems);
     await Clipboard.setData(ClipboardData(text: text));
     await _saveTemplate(template);
     if (mounted) {

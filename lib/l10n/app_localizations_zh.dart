@@ -338,6 +338,15 @@ class SZh extends S {
   String get favorite => '收藏';
 
   @override
+  String get randomPick => '随机';
+
+  @override
+  String get randomPickEmpty => '没有可选的条目';
+
+  @override
+  String get newYearGreeting => '新年快乐！';
+
+  @override
   String get addToFavorites => '添加到收藏';
 
   @override

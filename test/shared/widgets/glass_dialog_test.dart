@@ -164,5 +164,25 @@ void main() {
       expect(find.text('title'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('should keep a filled action in one row with a text one', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpApp(
+        GlassAlertDialog(
+          title: const Text('title'),
+          actions: <Widget>[
+            TextButton(onPressed: () {}, child: const Text('Cancel')),
+            FilledButton(onPressed: () {}, child: const Text('Apply')),
+          ],
+        ),
+      );
+
+      expect(
+        tester.getCenter(find.text('Cancel')).dy,
+        closeTo(tester.getCenter(find.text('Apply')).dy, 1),
+      );
+      expect(tester.takeException(), isNull);
+    });
   });
 }

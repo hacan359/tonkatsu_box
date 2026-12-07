@@ -339,6 +339,15 @@ class SPt extends S {
   String get favorite => 'Favorito';
 
   @override
+  String get randomPick => 'Aleatório';
+
+  @override
+  String get randomPickEmpty => 'Nada para escolher';
+
+  @override
+  String get newYearGreeting => 'Feliz Ano Novo!';
+
+  @override
   String get addToFavorites => 'Adicionar aos favoritos';
 
   @override

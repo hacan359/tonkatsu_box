@@ -339,6 +339,15 @@ class SEn extends S {
   String get favorite => 'Favorite';
 
   @override
+  String get randomPick => 'Random';
+
+  @override
+  String get randomPickEmpty => 'Nothing to pick from';
+
+  @override
+  String get newYearGreeting => 'Happy New Year!';
+
+  @override
   String get addToFavorites => 'Add to favorites';
 
   @override

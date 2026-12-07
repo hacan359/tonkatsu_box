@@ -171,6 +171,28 @@ void main() {
       });
     });
 
+    group('activity columns', () {
+      final CollectionItem tracked = gameAlpha.copyWith(
+        startedAt: DateTime(2024, 3, 5),
+        timeSpentMinutes: 88,
+      );
+
+      testWidgets('stay hidden until enabled from the columns menu',
+          (WidgetTester tester) async {
+        await pumpTableView(tester, items: <CollectionItem>[tracked]);
+        expect(find.text('Mar 5, 2024'), findsNothing);
+        expect(find.text('1h 28m'), findsNothing);
+
+        await tester.tap(find.text('Columns'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Started'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Mar 5, 2024'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    });
+
     group('onItemTap', () {
       testWidgets('tapping the item name opens it',
           (WidgetTester tester) async {

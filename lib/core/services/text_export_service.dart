@@ -2,6 +2,7 @@ import 'package:core/models/collection_item.dart';
 import 'package:core/utils/anime_manga_title_language.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../shared/utils/date_format_preset.dart';
 
 /// Template-based text exporter; empty tokens and their surrounding
 /// separators are stripped automatically — see [_removeTokenWithContext].
@@ -20,6 +21,10 @@ class TextExportService {
     'notes',
     'type',
     'link',
+    'started',
+    'finished',
+    'time',
+    'replays',
     '#',
   ];
 
@@ -28,6 +33,8 @@ class TextExportService {
     List<CollectionItem> items, {
     String animeMangaTitleLanguage = AnimeMangaTitleLanguage.defaultId,
     Map<int, String> tagsByItemId = const <int, String>{},
+    String Function(DateTime date)? formatDate,
+    String Function(int minutes)? formatTime,
   }) {
     final StringBuffer buffer = StringBuffer();
     for (int i = 0; i < items.length; i++) {
@@ -38,6 +45,8 @@ class TextExportService {
         i + 1,
         animeMangaTitleLanguage: animeMangaTitleLanguage,
         tagsByItemId: tagsByItemId,
+        formatDate: formatDate,
+        formatTime: formatTime,
       ));
     }
     return buffer.toString();
@@ -51,7 +60,15 @@ class TextExportService {
     int index, {
     String animeMangaTitleLanguage = AnimeMangaTitleLanguage.defaultId,
     Map<int, String> tagsByItemId = const <int, String>{},
+    String Function(DateTime date)? formatDate,
+    String Function(int minutes)? formatTime,
   }) {
+    final String Function(DateTime) date =
+        formatDate ?? DateFormatPreset.iso.format;
+    final String Function(int) time = formatTime ?? _hoursMinutes;
+    final DateTime? startedAt = item.startedAt;
+    final DateTime? completedAt = item.completedAt;
+    final int replays = item.rewatchCount ?? 0;
     String line = template;
     final Map<String, String?> values = <String, String?>{
       'name': item.displayName(animeMangaTitleLanguage),
@@ -65,6 +82,10 @@ class TextExportService {
       'notes': item.userComment,
       'type': item.displayMediaType.displayLabel,
       'link': item.externalUrl,
+      'started': startedAt != null ? date(startedAt) : null,
+      'finished': completedAt != null ? date(completedAt) : null,
+      'time': item.timeSpentMinutes > 0 ? time(item.timeSpentMinutes) : null,
+      'replays': replays > 0 ? replays.toString() : null,
       '#': index.toString(),
     };
 
@@ -125,6 +146,15 @@ class TextExportService {
     }
     return rating.toStringAsFixed(1);
   }
+
+  static String _hoursMinutes(int minutes) {
+    final int hours = minutes ~/ _minutesPerHour;
+    final int rest = minutes % _minutesPerHour;
+    if (hours > 0 && rest > 0) return '${hours}h ${rest}m';
+    return hours > 0 ? '${hours}h' : '${rest}m';
+  }
+
+  static const int _minutesPerHour = 60;
 
   String? _platformOrNull(CollectionItem item) {
     if (item.platform == null) return null;

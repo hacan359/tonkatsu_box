@@ -129,7 +129,7 @@ class SRu extends S {
   }
 
   @override
-  String get rewatchCountEdit => 'Счётчик повторов';
+  String get rewatchCountEdit => 'Повторы';
 
   @override
   String get rewatchCountHint => 'Пусто = не отслеживается';
@@ -337,6 +337,15 @@ class SRu extends S {
 
   @override
   String get favorite => 'Избранное';
+
+  @override
+  String get randomPick => 'Случайное';
+
+  @override
+  String get randomPickEmpty => 'Не из чего выбирать';
+
+  @override
+  String get newYearGreeting => 'С Новым годом!';
 
   @override
   String get addToFavorites => 'В избранное';

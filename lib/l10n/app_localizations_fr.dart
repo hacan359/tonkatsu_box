@@ -339,6 +339,15 @@ class SFr extends S {
   String get favorite => 'Favori';
 
   @override
+  String get randomPick => 'Aléatoire';
+
+  @override
+  String get randomPickEmpty => 'Rien à choisir';
+
+  @override
+  String get newYearGreeting => 'Bonne année !';
+
+  @override
   String get addToFavorites => 'Ajouter aux favoris';
 
   @override

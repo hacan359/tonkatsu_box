@@ -209,6 +209,7 @@ Widget _buildFilterBar({
   ValueChanged<int?>? onTagToggled,
   ValueChanged<Set<ItemStatus>>? onStatusChanged,
   VoidCallback? onFavoriteToggled,
+  VoidCallback? onRandom,
   Set<ItemStatus> filterStatuses = const <ItemStatus>{},
   bool filterFavoriteOnly = false,
 }) {
@@ -233,6 +234,7 @@ Widget _buildFilterBar({
     onStatusChanged: onStatusChanged ?? (_) {},
     onFavoriteToggled: onFavoriteToggled ?? () {},
     onGroupToggled: () {},
+    onRandom: onRandom ?? () {},
   );
 }
 
@@ -607,6 +609,26 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(_tileWithCount(1), findsOneWidget);
+      });
+    });
+
+    group('random pick', () {
+      testWidgets('should call onRandom when the tile is tapped', (
+        WidgetTester tester,
+      ) async {
+        int calls = 0;
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            overrides: _defaultOverrides(),
+            child: _buildFilterBar(onRandom: () => calls++),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(_tile('Random'));
+        await tester.pumpAndSettle();
+
+        expect(calls, 1);
       });
     });
 

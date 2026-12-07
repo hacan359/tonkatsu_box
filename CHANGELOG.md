@@ -9,6 +9,49 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
 
 ### Added
 
+- **Start date, finish date, time spent and replay count in the table view and in Copy as Text**
+
+  The collection table has four more columns: Started, Completed, Time Spent
+  and Replays. They start hidden and the Columns menu turns them on. Copy as
+  Text takes the `{started}`, `{finished}`, `{time}` and `{replays}` tokens.
+  Dates follow the date format from Settings.
+
+  * lib/features/collections/widgets/collection_table/table_fields.dart
+    (TableFields.started, TableFields.finished, TableFields.timeSpent,
+    TableFields.replays, TableFields.hiddenByDefault, tableColumnLabels): New
+    fields and their labels.
+  * lib/features/collections/widgets/collection_table/table_columns.dart
+    (buildCollectionTableColumns, isTableColumnHidden): Four columns; a
+    column missing from a saved layout takes its default visibility.
+  * lib/features/collections/widgets/collection_table/table_rows.dart
+    (buildCollectionTableRows): Cell values for the four columns.
+  * lib/features/collections/widgets/collection_table/collection_table_view.dart
+    (CollectionTableView): Passes the date format to the columns.
+  * lib/core/services/text_export_service.dart
+    (TextExportService.availableTokens, TextExportService.formatItem,
+    TextExportService.applyTemplate): Four tokens; `formatDate` and
+    `formatTime` parameters.
+  * lib/features/collections/widgets/copy_as_text_dialog.dart: Formats dates
+    and time with the app's settings and language.
+
+- **Random pick button on the home screen and in a collection**
+
+  A dice tile in the filter strip opens a random title out of the list on
+  screen. With no status filter it picks among Not Started and Planned titles;
+  with one it picks among the filtered titles. An empty pool shows a message.
+
+  * lib/shared/utils/random_item_pick.dart (pickRandomItem,
+    kRandomPickStatuses): New.
+  * lib/features/home/screens/all_items_screen.dart: The tile and the pick
+    over the visible items.
+  * lib/features/collections/widgets/collection_filter_bar.dart
+    (CollectionFilterBar.onRandom): The tile.
+  * lib/features/collections/screens/collection_screen.dart: Picks over the
+    filtered items of the collection.
+  * lib/l10n/app_en.arb, lib/l10n/app_ru.arb, lib/l10n/app_es.arb,
+    lib/l10n/app_fr.arb, lib/l10n/app_pt.arb, lib/l10n/app_zh.arb (randomPick,
+    randomPickEmpty): New strings.
+
 - **Glass app frame**
 
   The app is laid out as glass panels over a wallpaper: a search row on top,
@@ -297,6 +340,18 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
 
 ### Changed
 
+- **Card title and year in the top row on wide windows**
+
+  On a window 600 px or wider the top row of a title card shows the title and
+  the release year next to the back button.
+
+  * lib/features/collections/screens/item_detail_screen.dart: Lends the title
+    to the top row on wide windows.
+
+- **Russian label «Счётчик повторов» shortened to «Повторы»**
+
+  * lib/l10n/app_ru.arb (rewatchCountEdit): New text.
+
 - **Flutter 3.50, Dart 3.14 and current package versions**
 
   The app builds on Flutter 3.50 with Material widgets from the `material_ui`
@@ -309,6 +364,8 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
     `cached_network_image` to 4, `xml` to 7, `trina_grid` to 2.4 and
     `shadcn_ui` to 0.57.
   * packages/core/pubspec.yaml, server/pubspec.yaml: Dart `^3.14.0`.
+  * lib/l10n/app_localizations.dart (S.localizationsDelegates): Regenerated
+    with Flutter 3.50.2; the list holds `GlobalMaterialLocalizations.delegates`.
   * Dockerfile: The web stage builds on Flutter's stable branch and follows
     its head on every rebuild.
   * android/settings.gradle.kts, android/gradle/wrapper/gradle-wrapper.properties,
@@ -398,6 +455,27 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
     Removed.
 
 ### Fixed
+
+- **Floating button menu opens next to its button at any interface scale**
+
+  * lib/shared/widgets/draggable_fab.dart: The menu takes the button's
+    position in the navigator's coordinates.
+
+- **Long labels show in full**
+
+  * lib/shared/widgets/glass_tab_bar.dart: Each settings tab takes its
+    label's width, so "О приложении" fits.
+  * lib/shared/widgets/draggable_fab.dart: Floating-menu items grow to 320 px,
+    capped by the screen width.
+  * lib/features/personalization/widgets/hub_stats_preview.dart: The
+    statistics card shows only the metrics that fit whole.
+  * lib/features/wishlist/widgets/wishlist_tile.dart: On phones the three
+    row buttons fold into one menu button.
+
+- **Dialog buttons sit in one row**
+
+  * lib/shared/widgets/glass_dialog.dart: Filled and outlined actions drop
+    the theme's infinite minimum width, which stacked them vertically.
 
 - **Trakt ZIP import starts instead of failing with an isolate error**
 

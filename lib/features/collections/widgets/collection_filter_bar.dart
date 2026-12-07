@@ -49,6 +49,7 @@ class CollectionFilterBar extends ConsumerStatefulWidget {
     required this.onStatusChanged,
     required this.onFavoriteToggled,
     required this.onGroupToggled,
+    required this.onRandom,
     this.groupByTags = false,
     super.key,
   });
@@ -101,6 +102,8 @@ class CollectionFilterBar extends ConsumerStatefulWidget {
   final VoidCallback onFavoriteToggled;
 
   final VoidCallback onGroupToggled;
+
+  final VoidCallback onRandom;
 
   final bool groupByTags;
 
@@ -249,6 +252,13 @@ class _CollectionFilterBarState extends ConsumerState<CollectionFilterBar> {
           accent: AppColors.favorite,
           selected: widget.filterFavoriteOnly,
           onTap: widget.onFavoriteToggled,
+        ),
+        MediaTypeIconTile(
+          label: l.randomPick,
+          icon: Icons.casino,
+          accent: AppColors.brand,
+          selected: false,
+          onTap: widget.onRandom,
         ),
         if (useTagSheetButton)
           _buildTagSheetButton(context)

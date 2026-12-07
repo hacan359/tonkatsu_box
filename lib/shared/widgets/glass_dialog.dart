@@ -183,6 +183,24 @@ class GlassAlertDialog extends StatelessWidget {
     AppSpacing.md,
   );
 
+  // The app theme gives buttons an infinite minimum width, which never fits
+  // an OverflowBar row and stacks every action vertically.
+  static ThemeData _rowButtonTheme(ThemeData theme) => theme.copyWith(
+    filledButtonTheme: FilledButtonThemeData(
+      style: _rowSized(theme.filledButtonTheme.style),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: _rowSized(theme.outlinedButtonTheme.style),
+    ),
+  );
+
+  static ButtonStyle _rowSized(ButtonStyle? style) =>
+      (style ?? const ButtonStyle()).copyWith(
+        minimumSize: const WidgetStatePropertyAll<Size>(
+          Size(0, AppSpacing.buttonHeight),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final DialogThemeData dialogTheme = Theme.of(context).dialogTheme;
@@ -240,10 +258,13 @@ class GlassAlertDialog extends StatelessWidget {
               if (actions != null && actions.isNotEmpty)
                 Padding(
                   padding: actionsPadding ?? _actionsDefault,
-                  child: OverflowBar(
-                    alignment: actionsAlignment,
-                    spacing: AppSpacing.sm,
-                    children: actions,
+                  child: Theme(
+                    data: _rowButtonTheme(Theme.of(context)),
+                    child: OverflowBar(
+                      alignment: actionsAlignment,
+                      spacing: AppSpacing.sm,
+                      children: actions,
+                    ),
                   ),
                 ),
             ],

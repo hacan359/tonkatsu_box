@@ -878,9 +878,12 @@ void main() {
       expect(find.text('TV Show'), findsOneWidget);
     });
 
-    testWidgets('keeps the title out of the floating bar',
+    testWidgets('lends the title and year to the top bar on a wide screen',
         (WidgetTester tester) async {
-      final TvShow tvShow = createTestTvShow(title: 'Floating Bar Show');
+      final TvShow tvShow = createTestTvShow(
+        title: 'Wide Bar Show',
+        firstAirYear: 2020,
+      );
       final CollectionItem item = createTvShowItem(tvShow: tvShow);
 
       await tester.pumpWidget(createTestWidget(
@@ -891,7 +894,29 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Floating Bar Show'), findsOneWidget);
+      final Finder barTitle = find.text('Wide Bar Show (2020)');
+      expect(barTitle, findsOneWidget);
+      expect(
+        tester.getTopLeft(barTitle).dy,
+        lessThan(kFrameTitleRowHeight),
+      );
+      expect(find.text('Wide Bar Show'), findsOneWidget);
+    });
+
+    testWidgets('lends the bare title when the year is unknown',
+        (WidgetTester tester) async {
+      final TvShow tvShow = createTestTvShow(title: 'Yearless Show');
+      final CollectionItem item = createTvShowItem(tvShow: tvShow);
+
+      await tester.pumpWidget(createTestWidget(
+        collectionId: 1,
+        itemId: 1,
+        isEditable: true,
+        items: <CollectionItem>[item],
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Yearless Show'), findsNWidgets(2));
     });
 
     testWidgets('shows the title above the cover at phone width',

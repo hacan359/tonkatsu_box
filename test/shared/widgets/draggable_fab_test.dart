@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tonkatsu_box/shared/theme/app_surface.dart';
+import 'package:tonkatsu_box/shared/theme/app_theme.dart';
 import 'package:tonkatsu_box/shared/widgets/draggable_fab.dart';
 import 'package:tonkatsu_box/shared/widgets/glass_panel.dart';
+import 'package:tonkatsu_box/shared/widgets/legacy_material_bridge.dart';
 
 import '../../helpers/test_helpers.dart';
 
@@ -177,6 +179,67 @@ void main() {
 
       expect(itemTaps, 1);
       expect(find.byIcon(Icons.tune), findsNothing);
+    });
+
+    testWidgets('should open the menu beside the anchor under interface zoom',
+        (WidgetTester tester) async {
+      const double scale = 0.5;
+      // pumpApp has no builder hook, and the zoom has to wrap the navigator
+      // the menu route is pushed on.
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.darkTheme,
+          builder: (BuildContext context, Widget? child) {
+            final Size real = MediaQuery.sizeOf(context);
+            final Size virtual = real / scale;
+            return LegacyMaterialBridge(
+              child: OverflowBox(
+                alignment: Alignment.topLeft,
+                minWidth: 0,
+                minHeight: 0,
+                maxWidth: double.infinity,
+                maxHeight: double.infinity,
+                child: Transform.scale(
+                  scale: scale,
+                  alignment: Alignment.topLeft,
+                  child: SizedBox.fromSize(
+                    size: virtual,
+                    child: MediaQuery(
+                      data: MediaQuery.of(context).copyWith(size: virtual),
+                      child: child ?? const SizedBox.shrink(),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+          home: Scaffold(
+            body: Stack(
+              children: <Widget>[
+                DraggableFab(
+                  items: <DraggableFabItem>[
+                    DraggableFabItem(
+                      icon: Icons.tune,
+                      label: 'item',
+                      onTap: () {},
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+
+      final Rect anchor = tester.getRect(find.byIcon(Icons.more_vert));
+      final Rect pill = tester.getRect(find.byIcon(Icons.tune));
+      const double reach = 100;
+      expect((pill.center.dx - anchor.center.dx).abs(), lessThan(reach));
+      expect((pill.center.dy - anchor.center.dy).abs(), lessThan(reach));
     });
 
     testWidgets('should drop the menu at once when an item is picked',

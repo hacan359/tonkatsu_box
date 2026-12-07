@@ -49,7 +49,7 @@
       "count": {"type": "int"}
     }
   },
-  "rewatchCountEdit": "Счётчик повторов",
+  "rewatchCountEdit": "Повторы",
   "rewatchCountHint": "Пусто = не отслеживается",
   "statusReplaying": "Перепрохожу",
   "statusRewatching": "Пересматриваю",
@@ -119,6 +119,9 @@
   "moveToTop": "В начало списка",
   "moveToBottom": "В конец списка",
   "favorite": "Избранное",
+  "randomPick": "Случайное",
+  "randomPickEmpty": "Не из чего выбирать",
+  "newYearGreeting": "С Новым годом!",
   "addToFavorites": "В избранное",
   "removeFromFavorites": "Убрать из избранного",
   "bulkSelected": "{count, plural, =1{Выбран 1} few{Выбрано {count}} many{Выбрано {count}} other{Выбрано {count}}}",

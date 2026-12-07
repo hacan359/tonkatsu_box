@@ -40,9 +40,6 @@ class _Metrics extends StatelessWidget {
 
   final LibraryStats stats;
 
-  /// Width of the fade that hides the cut at the right edge.
-  static const double _fadeWidth = 32;
-
   @override
   Widget build(BuildContext context) {
     final List<StatsHeroMetric> metrics = statsHeroMetrics(context, stats);
@@ -59,36 +56,71 @@ class _Metrics extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.lg),
         Expanded(
-          // One line that fades out instead of wrapping: the card is a
-          // glance, the screen behind it has the full grid.
-          child: ShaderMask(
-            shaderCallback: (Rect bounds) => LinearGradient(
-              colors: <Color>[
-                Colors.white,
-                Colors.white,
-                Colors.white.withAlpha(0),
-              ],
-              stops: <double>[
-                0,
-                (1 - _fadeWidth / bounds.width).clamp(0.0, 1.0),
-                1,
-              ],
-            ).createShader(bounds),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              physics: const NeverScrollableScrollPhysics(),
-              child: Row(
+          // One line of whole metrics: the card is a glance, the screen
+          // behind it has the full grid, so the ones that don't fit drop.
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final List<StatsHeroMetric> shown = _fitting(
+                context,
+                metrics,
+                constraints.maxWidth,
+              );
+              return Row(
                 children: <Widget>[
-                  for (int i = 0; i < metrics.length; i++) ...<Widget>[
+                  for (int i = 0; i < shown.length; i++) ...<Widget>[
                     if (i > 0) const SizedBox(width: AppSpacing.lg),
-                    StatsHeroMetricTile(metric: metrics[i]),
+                    Flexible(child: StatsHeroMetricTile(metric: shown[i])),
                   ],
                 ],
-              ),
-            ),
+              );
+            },
           ),
         ),
       ],
     );
+  }
+
+  static List<StatsHeroMetric> _fitting(
+    BuildContext context,
+    List<StatsHeroMetric> metrics,
+    double available,
+  ) {
+    final TextScaler scaler = MediaQuery.textScalerOf(context);
+    final TextDirection direction = Directionality.of(context);
+    final TextStyle base = DefaultTextStyle.of(context).style;
+    final List<StatsHeroMetric> shown = <StatsHeroMetric>[];
+    double used = 0;
+    for (final StatsHeroMetric metric in metrics) {
+      final double width = _metricWidth(metric, base, scaler, direction);
+      final double next = used + (shown.isEmpty ? 0 : AppSpacing.lg) + width;
+      // The first one always shows; ellipsis covers a very narrow card.
+      if (shown.isNotEmpty && next > available) break;
+      shown.add(metric);
+      used = next;
+    }
+    return shown;
+  }
+
+  static double _metricWidth(
+    StatsHeroMetric metric,
+    TextStyle base,
+    TextScaler scaler,
+    TextDirection direction,
+  ) {
+    double measure(String text, TextStyle style) {
+      final TextPainter painter = TextPainter(
+        text: TextSpan(text: text, style: base.merge(style)),
+        maxLines: 1,
+        textScaler: scaler,
+        textDirection: direction,
+      )..layout();
+      final double width = painter.width.ceilToDouble();
+      painter.dispose();
+      return width;
+    }
+
+    final double value = measure(metric.value, StatsHeroMetricTile.valueStyle);
+    final double label = measure(metric.label, StatsHeroMetricTile.labelStyle);
+    return value > label ? value : label;
   }
 }

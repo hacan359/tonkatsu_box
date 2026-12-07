@@ -9,6 +9,7 @@ import '../../core/services/whats_new_service.dart';
 import '../../features/collections/screens/collection_screen.dart';
 import '../../features/collections/screens/home_screen.dart';
 import '../../features/home/screens/all_items_screen.dart';
+import '../../features/new_year/new_year_greeting.dart';
 import '../../features/personalization/screens/personalization_screen.dart';
 import '../../features/collections/screens/item_detail_screen.dart';
 import '../../features/releases/screens/releases_screen.dart';
@@ -95,6 +96,29 @@ class _AppShellState extends ConsumerState<AppShell> {
   final List<FramePageObserver> _pageObservers =
       List<FramePageObserver>.generate(_tabCount, (_) => FramePageObserver());
 
+  /// Release notes wait for it, so the two never stack in the wrong order.
+  late final Future<void> _newYearGreeting;
+
+  Future<void> _greetNewYear() async {
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    await maybeShowNewYearGreeting(context, ref);
+  }
+
+  Future<void> _showWhatsNew(WhatsNewContent content) async {
+    await _newYearGreeting;
+    if (!mounted) return;
+    await showWhatsNewDialog(context, content);
+    if (!mounted) return;
+    await ref.read(whatsNewServiceProvider).markSeen(content.version);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _newYearGreeting = _greetNewYear();
+  }
+
   @override
   void dispose() {
     _frameChrome.dispose();
@@ -138,17 +162,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     ) {
       final WhatsNewContent? content = next.valueOrNull;
       if (content == null) return;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        unawaited(
-          showWhatsNewDialog(context, content).then((_) {
-            if (!mounted) return;
-            unawaited(
-              ref.read(whatsNewServiceProvider).markSeen(content.version),
-            );
-          }),
-        );
-      });
+      unawaited(_showWhatsNew(content));
     });
     return PopScope(
       canPop: false,
