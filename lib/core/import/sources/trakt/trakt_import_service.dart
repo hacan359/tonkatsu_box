@@ -196,13 +196,11 @@ final Provider<TraktImportService> traktImportServiceProvider =
 /// marked directly and titles without TMDB data fall to the text wishlist.
 class TraktImportService implements ImportSource {
   TraktImportService({
-    required TmdbApi tmdbApi,
+    required this._tmdbApi,
     required CollectionRepository repository,
-    required DatabaseService database,
+    required this._database,
     required WishlistRepository wishlistRepository,
-  })  : _tmdbApi = tmdbApi,
-        _database = database,
-        _writer = ImportWriter(
+  })  : _writer = ImportWriter(
           collections: repository,
           wishlist: wishlistRepository,
         );
@@ -318,16 +316,7 @@ class TraktImportService implements ImportSource {
         message: 'Reading ZIP archive...',
       ));
 
-      // Parsed on a background isolate — done inline it freezes the progress
-      // dialog for seconds (web has no isolates, so inline there).
-      _TraktParsedArchive parse() => _readAndParseArchive(
-            zipBytes: options.bytes,
-            importWatched: options.importWatched,
-            importRatings: options.importRatings,
-            importWatchlist: options.importWatchlist,
-          );
-      final _TraktParsedArchive parsed =
-          kIsWebBuild ? parse() : await Isolate.run(parse);
+      final _TraktParsedArchive parsed = await _parseArchive(options);
       if (parsed.hasNoJsonFiles) {
         return const UniversalImportResult.failure(
           sourceName: 'Trakt',
@@ -731,6 +720,25 @@ class TraktImportService implements ImportSource {
     );
   }
 
+  // Static on purpose: a closure built inside `import` shares its context
+  // with `onProgress`, which drags unsendable widget state into the isolate.
+  static Future<_TraktParsedArchive> _parseArchive(TraktImportOptions options) {
+    final Uint8List zipBytes = options.bytes;
+    final bool importWatched = options.importWatched;
+    final bool importRatings = options.importRatings;
+    final bool importWatchlist = options.importWatchlist;
+    _TraktParsedArchive parse() => _readAndParseArchive(
+          zipBytes: zipBytes,
+          importWatched: importWatched,
+          importRatings: importRatings,
+          importWatchlist: importWatchlist,
+        );
+    // Inline it freezes the progress dialog for seconds; web has no isolates.
+    return kIsWebBuild
+        ? Future<_TraktParsedArchive>.sync(parse)
+        : Isolate.run(parse);
+  }
+
   /// Static and pure so it can run via [Isolate.run] without capturing
   /// `this` (the service holds non-sendable handles: API client, database).
   static _TraktParsedArchive _readAndParseArchive({
@@ -819,9 +827,26 @@ class TraktImportService implements ImportSource {
     return (files: files, username: username);
   }
 
-  /// Tries both old (nested) and new (flat) key layouts.
-  static String? _getFile(Map<String, String> files, String oldKey, String newKey) {
-    return files[oldKey] ?? files[newKey];
+  /// Tries the old (nested) and new (flat) layouts, then the numbered pages
+  /// (`watched-movies-1.json`, …) a large flat export is split into.
+  static String? _getFile(
+    Map<String, String> files,
+    String oldKey,
+    String newKey,
+  ) {
+    final String? whole = files[oldKey] ?? files[newKey];
+    if (whole != null) return whole;
+
+    final String stem = newKey.substring(0, newKey.length - '.json'.length);
+    final List<dynamic> merged = <dynamic>[];
+    int page = 1;
+    String? part = files['$stem-$page.json'];
+    while (part != null) {
+      merged.addAll(jsonDecode(part) as List<dynamic>);
+      page++;
+      part = files['$stem-$page.json'];
+    }
+    return merged.isEmpty ? null : jsonEncode(merged);
   }
 
   static List<_TraktMovie> _parseWatchedMovies(String? json) {

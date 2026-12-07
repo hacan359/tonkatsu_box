@@ -1,7 +1,7 @@
 import 'package:core/models/collection_item.dart';
 import 'package:core/models/item_status.dart';
 import 'package:core/models/tag.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:trina_grid/trina_grid.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -9,6 +9,7 @@ import '../../../../shared/constants/media_type_theme.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_spacing.dart';
 import '../../../../shared/theme/app_typography.dart';
+import '../../../../shared/utils/duration_formatter.dart';
 import 'cells/favorite_cell.dart';
 import 'cells/name_cell.dart';
 import 'cells/rating_cell.dart';
@@ -28,6 +29,7 @@ List<TrinaColumn> buildCollectionTableColumns({
   required bool selectable,
   required TableColumnLayout? layout,
   required CollectionTableView Function() view,
+  required String Function(DateTime date) formatDate,
 }) {
   final bool sortable = !isReorderable;
   final List<TrinaColumn> columns = <TrinaColumn>[
@@ -167,7 +169,7 @@ List<TrinaColumn> buildCollectionTableColumns({
         return Center(
           child: StatusCell(
             status: item.status,
-            mediaType: item.mediaType,
+            mediaType: item.displayMediaType,
             onStatusChanged: view().onStatusChanged != null
                 ? (ItemStatus s) =>
                       view().onStatusChanged!(item.id, s, item.mediaType)
@@ -303,25 +305,108 @@ List<TrinaColumn> buildCollectionTableColumns({
         );
       },
     ),
+    _captionColumn(
+      title: l.activityDatesStarted,
+      field: TableFields.started,
+      type: TrinaColumnType.text(),
+      width: 120,
+      sortable: sortable,
+      text: (CollectionItem item) {
+        final DateTime? started = item.startedAt;
+        return started == null ? '' : formatDate(started);
+      },
+    ),
+    _captionColumn(
+      title: l.activityDatesCompleted,
+      field: TableFields.finished,
+      type: TrinaColumnType.text(),
+      width: 120,
+      sortable: sortable,
+      text: (CollectionItem item) {
+        final DateTime? finished = item.completedAt;
+        return finished == null ? '' : formatDate(finished);
+      },
+    ),
+    _captionColumn(
+      title: l.timeSpentTitle,
+      field: TableFields.timeSpent,
+      type: TrinaColumnType.number(),
+      width: 110,
+      sortable: sortable,
+      text: (CollectionItem item) => item.timeSpentMinutes > 0
+          ? formatMinutes(item.timeSpentMinutes, l)
+          : '',
+    ),
+    _captionColumn(
+      title: l.likesSectionRewatch,
+      field: TableFields.replays,
+      type: TrinaColumnType.number(),
+      width: 96,
+      sortable: sortable,
+      text: (CollectionItem item) {
+        final int count = item.rewatchCount ?? 0;
+        return count > 0 ? count.toString() : '';
+      },
+    ),
   ];
   _applyLayout(columns, layout);
   return columns;
 }
 
+/// Read-only centered text column: the display string comes from the row
+/// item, the cell value stays the raw sort/filter key.
+TrinaColumn _captionColumn({
+  required String title,
+  required String field,
+  required TrinaColumnType type,
+  required double width,
+  required bool sortable,
+  required String Function(CollectionItem item) text,
+}) {
+  return TrinaColumn(
+    title: title.toUpperCase(),
+    field: field,
+    type: type,
+    width: width,
+    minWidth: 64,
+    readOnly: true,
+    enableEditingMode: false,
+    enableContextMenu: false,
+    enableSorting: sortable,
+    titleTextAlign: TrinaColumnTextAlign.center,
+    renderer: (TrinaColumnRendererContext ctx) => Center(
+      child: Text(
+        text(ctx.row.data as CollectionItem),
+        style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    ),
+  );
+}
+
+/// A layout saved before a column existed has no opinion on it, so the
+/// column's own default decides.
+bool isTableColumnHidden(TableColumnLayout? layout, String field) {
+  if (layout == null || !layout.order.contains(field)) {
+    return TableFields.hiddenByDefault.contains(field);
+  }
+  return layout.hidden.contains(field);
+}
+
 /// Applies the persisted per-collection order, widths and hidden columns.
 void _applyLayout(List<TrinaColumn> columns, TableColumnLayout? layout) {
-  if (layout == null) return;
   for (final TrinaColumn column in columns) {
-    final double? width = layout.widths[column.field];
+    final double? width = layout?.widths[column.field];
     if (width != null && width >= column.minWidth) {
       column.width = width;
     }
     // Never restore the thumbnail column as hidden — it's not toggleable.
     if (column.field != TableFields.thumb) {
-      column.hide = layout.hidden.contains(column.field);
+      column.hide = isTableColumnHidden(layout, column.field);
     }
   }
-  if (layout.order.isEmpty) return;
+  if (layout == null || layout.order.isEmpty) return;
   // Fields missing from the saved order keep their relative position at the
   // end (List.sort is not stable, so encode the fallback explicitly).
   final Map<String, int> savedIndex = <String, int>{

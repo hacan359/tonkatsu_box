@@ -61,6 +61,15 @@ List<int> createTestZip({
   return ZipEncoder().encode(archive);
 }
 
+/// The flat layout Trakt exports now: no user folder, files at the root.
+List<int> createFlatZip(Map<String, String> files) {
+  final Archive archive = Archive();
+  files.forEach((String name, String content) {
+    archive.addFile(ArchiveFile.string(name, content));
+  });
+  return ZipEncoder().encode(archive);
+}
+
 String watchedMovieJson({
   String title = 'Test Movie',
   int? tmdbId = 100,
@@ -280,6 +289,22 @@ void main() {
 
   group('TraktImportService', () {
     group('validateZip', () {
+      test('should count movies split across numbered pages', () async {
+        writeZip(createFlatZip(<String, String>{
+          'watched-movies-1.json': watchedMovieJson(tmdbId: 100),
+          'watched-movies-2.json': watchedMovieJson(tmdbId: 200),
+          'ratings-movies-1.json': ratingsJson(type: 'movie'),
+          'watched-shows.json': watchedShowJson(),
+        }));
+
+        final TraktZipInfo info = await sut.validateZip(zipBytes);
+
+        expect(info.isValid, isTrue);
+        expect(info.watchedMovieCount, equals(2));
+        expect(info.ratedMovieCount, equals(1));
+        expect(info.watchedShowCount, equals(1));
+      });
+
       test('should return valid для правильного ZIP со всеми файлами',
           () async {
         writeZip(createTestZip(
@@ -1174,6 +1199,49 @@ void main() {
         expect(stages, contains(ImportStage.creatingCollection));
         expect(stages, contains(ImportStage.addingItems));
         expect(stages, contains(ImportStage.completed));
+      });
+
+      test('should import movies from every numbered page', () async {
+        setupDefaultMocks();
+        when(() => mockTmdb.getMovie(100))
+            .thenAnswer((_) async => const Movie(tmdbId: 100, title: 'A'));
+        when(() => mockTmdb.getMovie(200))
+            .thenAnswer((_) async => const Movie(tmdbId: 200, title: 'B'));
+
+        writeZip(createFlatZip(<String, String>{
+          'watched-movies-1.json': watchedMovieJson(tmdbId: 100),
+          'watched-movies-2.json': watchedMovieJson(tmdbId: 200),
+        }));
+
+        final UniversalImportResult result =
+            await sut.import(TraktImportOptions(bytes: zipBytes));
+
+        expect(result.success, isTrue);
+        verify(() => mockTmdb.getMovie(100)).called(1);
+        verify(() => mockTmdb.getMovie(200)).called(1);
+      });
+
+      test('should parse when the progress callback holds an unsendable object',
+          () async {
+        setupDefaultMocks();
+        when(() => mockTmdb.getMovie(100))
+            .thenAnswer((_) async => const Movie(tmdbId: 100, title: 'M'));
+
+        writeZip(createTestZip(
+          watchedMoviesJson: watchedMovieJson(),
+        ));
+
+        // A Future cannot cross an isolate boundary, like the widget state a
+        // real progress callback reaches.
+        final Future<void> unsendable = Future<void>.value();
+        final UniversalImportResult result = await sut.import(
+          TraktImportOptions(bytes: zipBytes),
+          onProgress: (ImportProgress progress) {
+            unsendable.hashCode;
+          },
+        );
+
+        expect(result.success, isTrue);
       });
 
       test('должен уважать importWatched=false', () async {

@@ -8,7 +8,7 @@ import 'package:core/models/tag.dart';
 import 'package:core/utils/cover_image_id.dart';
 import 'package:core/utils/json_list.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,6 +34,7 @@ import 'custom_item/custom_item_data.dart';
 import 'custom_item/multi_select_genre_dialog.dart';
 import 'custom_item/searchable_list_dialog.dart';
 import '../../../shared/constants/media_type_ui.dart';
+import '../../../shared/services/file_dialogs.dart';
 export 'custom_item/custom_item_data.dart' show CustomItemData;
 
 /// Full-screen create / edit form for a custom collection item.
@@ -125,6 +126,9 @@ class _CreateCustomItemDialogState
   List<String> _allGenres = <String>[];
   bool _refsLoaded = false;
 
+  Set<String> _existingTitles = const <String>{};
+  bool _titleTaken = false;
+
   bool get _isEditing => widget.existing != null;
 
   @override
@@ -135,33 +139,40 @@ class _CreateCustomItemDialogState
     _selectedType = e?.displayType ?? MediaType.custom;
     _titleController = TextEditingController(text: e?.title ?? '');
     _altTitleController = TextEditingController(text: e?.altTitle ?? '');
-    _descriptionController =
-        TextEditingController(text: e?.description ?? '');
+    _descriptionController = TextEditingController(text: e?.description ?? '');
     _coverUrlController = TextEditingController(text: e?.coverUrl ?? '');
     _genresController = TextEditingController(text: e?.genres ?? '');
-    _authorsController =
-        TextEditingController(text: e?.authors?.join(', ') ?? '');
+    _authorsController = TextEditingController(
+      text: e?.authors?.join(', ') ?? '',
+    );
     _platformController = TextEditingController(text: e?.platformName ?? '');
-    _unitTotalController =
-        TextEditingController(text: e?.unitTotal?.toString() ?? '');
-    _unitGroupTotalController =
-        TextEditingController(text: e?.unitGroupTotal?.toString() ?? '');
-    _externalUrlController =
-        TextEditingController(text: e?.externalUrl ?? '');
+    _unitTotalController = TextEditingController(
+      text: e?.unitTotal?.toString() ?? '',
+    );
+    _unitGroupTotalController = TextEditingController(
+      text: e?.unitGroupTotal?.toString() ?? '',
+    );
+    _externalUrlController = TextEditingController(text: e?.externalUrl ?? '');
     _commentController = TextEditingController();
-    _tagsController =
-        TextEditingController(text: widget.prefillTags.join(', '));
+    _tagsController = TextEditingController(
+      text: widget.prefillTags.join(', '),
+    );
     _selectedYear = e?.year;
     _selectedPlatformId = e?.platformId;
     _selectedFormat = e?.format;
     _loadReferences();
     if (_isEditing) _loadCachedCover();
+    // A duplicate keeps its source's title on purpose — warn on new cards only.
+    if (widget.existing == null && widget.prefill == null) {
+      _titleController.addListener(_checkTitleTaken);
+      _loadExistingTitles();
+    }
   }
 
   String get _cachedCoverId => customCoverImageId(
-        id: widget.existing!.id,
-        coverUrl: widget.existing!.coverUrl,
-      );
+    id: widget.existing!.id,
+    coverUrl: widget.existing!.coverUrl,
+  );
 
   Future<void> _loadCachedCover() async {
     if (kIsWebBuild) {
@@ -187,6 +198,31 @@ class _CreateCustomItemDialogState
     }
   }
 
+  Future<void> _loadExistingTitles() async {
+    try {
+      final List<CustomMedia> cards = await ref
+          .read(databaseServiceProvider)
+          .customMediaDao
+          .getAll();
+      _existingTitles = <String>{
+        for (final CustomMedia card in cards) _titleKey(card.title),
+      };
+    } on Exception {
+      // The check is advisory; without the list the form just stays quiet.
+      return;
+    }
+    if (mounted) _checkTitleTaken();
+  }
+
+  static String _titleKey(String title) => title.trim().toLowerCase();
+
+  void _checkTitleTaken() {
+    final bool taken = _existingTitles.contains(
+      _titleKey(_titleController.text),
+    );
+    if (taken != _titleTaken) setState(() => _titleTaken = taken);
+  }
+
   Future<void> _loadReferences() async {
     final DatabaseService db = ref.read(databaseServiceProvider);
     final List<Object> results = await Future.wait(<Future<Object>>[
@@ -198,16 +234,16 @@ class _CreateCustomItemDialogState
     _platforms = results[0] as List<model.Platform>;
     final List<Map<String, dynamic>> igdbRows =
         results[1] as List<Map<String, dynamic>>;
-    final List<String> igdbGenres =
-        igdbRows.map((Map<String, dynamic> r) => r['name'] as String).toList();
+    final List<String> igdbGenres = igdbRows
+        .map((Map<String, dynamic> r) => r['name'] as String)
+        .toList();
     final Map<String, String> movieGenres = results[2] as Map<String, String>;
     final Map<String, String> tvGenres = results[3] as Map<String, String>;
     _allGenres = <String>{
       ...igdbGenres,
       ...movieGenres.values,
       ...tvGenres.values,
-    }.toList()
-      ..sort();
+    }.toList()..sort();
     if (mounted) setState(() => _refsLoaded = true);
   }
 
@@ -235,46 +271,50 @@ class _CreateCustomItemDialogState
       return;
     }
 
-    Navigator.of(context).pop(CustomItemData(
-      title: title,
-      mediaType: _selectedType,
-      altTitle: _altTitleController.text.trim().isNotEmpty
-          ? _altTitleController.text.trim()
-          : null,
-      description: _descriptionController.text.trim().isNotEmpty
-          ? _descriptionController.text.trim()
-          : null,
-      year: _selectedYear,
-      coverUrl: _coverUrlController.text.trim().isNotEmpty
-          ? _coverUrlController.text.trim()
-          : null,
-      coverBytes: _coverBytes,
-      genres: _genresController.text.trim().isNotEmpty
-          ? _genresController.text.trim()
-          : null,
-      authors: distinctNames(_authorsController.text.split(',')),
-      platform: _selectedType == MediaType.game &&
-              _platformController.text.trim().isNotEmpty
-          ? _platformController.text.trim()
-          : null,
-      platformId:
-          _selectedType == MediaType.game ? _selectedPlatformId : null,
-      format: _selectedType == MediaType.manga ||
-              _selectedType == MediaType.anime
-          ? _selectedFormat
-          : null,
-      unitTotal: _parsePositiveInt(_unitTotalController.text),
-      unitGroupTotal: CustomProgressUnits.hasGroupAxis(_selectedType)
-          ? _parsePositiveInt(_unitGroupTotalController.text)
-          : null,
-      externalUrl: _externalUrlController.text.trim().isNotEmpty
-          ? _externalUrlController.text.trim()
-          : null,
-      comment: _commentController.text.trim().isNotEmpty
-          ? _commentController.text.trim()
-          : null,
-      tags: Tag.dedupeNames(_tagsController.text.split(',')),
-    ));
+    Navigator.of(context).pop(
+      CustomItemData(
+        title: title,
+        mediaType: _selectedType,
+        altTitle: _altTitleController.text.trim().isNotEmpty
+            ? _altTitleController.text.trim()
+            : null,
+        description: _descriptionController.text.trim().isNotEmpty
+            ? _descriptionController.text.trim()
+            : null,
+        year: _selectedYear,
+        coverUrl: _coverUrlController.text.trim().isNotEmpty
+            ? _coverUrlController.text.trim()
+            : null,
+        coverBytes: _coverBytes,
+        genres: _genresController.text.trim().isNotEmpty
+            ? _genresController.text.trim()
+            : null,
+        authors: distinctNames(_authorsController.text.split(',')),
+        platform:
+            _selectedType == MediaType.game &&
+                _platformController.text.trim().isNotEmpty
+            ? _platformController.text.trim()
+            : null,
+        platformId: _selectedType == MediaType.game
+            ? _selectedPlatformId
+            : null,
+        format:
+            _selectedType == MediaType.manga || _selectedType == MediaType.anime
+            ? _selectedFormat
+            : null,
+        unitTotal: _parsePositiveInt(_unitTotalController.text),
+        unitGroupTotal: CustomProgressUnits.hasGroupAxis(_selectedType)
+            ? _parsePositiveInt(_unitGroupTotalController.text)
+            : null,
+        externalUrl: _externalUrlController.text.trim().isNotEmpty
+            ? _externalUrlController.text.trim()
+            : null,
+        comment: _commentController.text.trim().isNotEmpty
+            ? _commentController.text.trim()
+            : null,
+        tags: Tag.dedupeNames(_tagsController.text.split(',')),
+      ),
+    );
   }
 
   /// Prefills the form from a JSON/CSV file via the bulk-import parser;
@@ -283,18 +323,13 @@ class _CreateCustomItemDialogState
     final S l = S.of(context);
     // Mobile pickers don't reliably filter custom extensions (SAF/UTI).
     final bool useAny = kIsMobile;
-    // withData: the browser only ever hands out bytes, and reading them at
-    // pick time keeps one code path for every platform.
-    final FilePickerResult? picked = await FilePicker.platform.pickFiles(
+    final PlatformFile? file = await FilePicker.pickFile(
       dialogTitle: l.customItemFillFromFile,
       type: useAny ? FileType.any : FileType.custom,
       allowedExtensions: useAny ? null : <String>['json', 'csv'],
-      allowMultiple: false,
-      withData: true,
     );
-    if (picked == null || picked.files.isEmpty) return;
-    final PlatformFile file = picked.files.single;
-    final Uint8List? bytes = file.bytes;
+    if (file == null) return;
+    final Uint8List? bytes = await file.readBytesOrNull();
     if (bytes == null || !mounted) return;
 
     final List<CustomCardRow> rows;
@@ -415,10 +450,10 @@ class _CreateCustomItemDialogState
   Widget build(BuildContext context) {
     final S l = S.of(context);
 
+    // No colours of its own: inside the frame the panel is the backing and
+    // the app bar is transparent through the theme.
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
         foregroundColor: AppColors.textPrimary,
         title: Text(
@@ -439,9 +474,7 @@ class _CreateCustomItemDialogState
                 foregroundColor: AppColors.brand,
                 textStyle: const TextStyle(fontWeight: FontWeight.w600),
               ),
-              child: Text(
-                _isEditing ? l.save : l.create,
-              ),
+              child: Text(_isEditing ? l.save : l.create),
             ),
           ),
         ],
@@ -514,6 +547,10 @@ class _CreateCustomItemDialogState
                 decoration: InputDecoration(
                   hintText: l.customItemTitleHint,
                   errorText: _titleError,
+                  helperText: _titleTaken ? l.customItemDuplicateTitle : null,
+                  helperStyle: AppTypography.caption.copyWith(
+                    color: AppColors.warning,
+                  ),
                   border: InputBorder.none,
                   focusedBorder: InputBorder.none,
                   enabledBorder: InputBorder.none,
@@ -570,7 +607,8 @@ class _CreateCustomItemDialogState
   Future<void> _pickCover() async {
     final String title = _titleController.text.trim();
     // A card posing as a game has no IGDB id, so only the name search fits.
-    final bool offerSteamGridDb = _selectedType == MediaType.game &&
+    final bool offerSteamGridDb =
+        _selectedType == MediaType.game &&
         title.isNotEmpty &&
         ref.read(settingsNotifierProvider).hasSteamGridDbKey;
     final CoverPickResult? result = await pickCustomCoverImage(
@@ -582,8 +620,10 @@ class _CreateCustomItemDialogState
             icon: Icons.grid_view,
             label: S.of(context).steamGridDbPanelTitle,
             pick: (BuildContext ctx) async {
-              final String? url =
-                  await pickSteamGridDbCover(ctx, gameName: title);
+              final String? url = await pickSteamGridDbCover(
+                ctx,
+                gameName: title,
+              );
               return url == null ? null : CoverPickResult.url(url);
             },
           ),
@@ -633,8 +673,9 @@ class _CreateCustomItemDialogState
 
   Widget _buildPlatformChip(S l) {
     final bool hasValue = _platformController.text.isNotEmpty;
-    final VoidCallback? onTap =
-        _refsLoaded && _platforms.isNotEmpty ? _pickPlatform : null;
+    final VoidCallback? onTap = _refsLoaded && _platforms.isNotEmpty
+        ? _pickPlatform
+        : null;
     return ActionChip(
       avatar: const Icon(Icons.sports_esports, size: 14),
       label: Text(hasValue ? _platformController.text : l.platform),
@@ -649,9 +690,7 @@ class _CreateCustomItemDialogState
     final String? result = await SearchableListDialog.show(
       context,
       title: S.of(context).platform,
-      items: _platforms
-          .map((model.Platform p) => p.displayName)
-          .toList(),
+      items: _platforms.map((model.Platform p) => p.displayName).toList(),
       allowCustom: false,
       currentValue: _platformController.text,
     );
@@ -843,9 +882,7 @@ class _CreateCustomItemDialogState
             });
           },
           selectedColor: typeColor.withValues(alpha: 0.3),
-          side: isSelected
-              ? BorderSide(color: typeColor, width: 1.5)
-              : null,
+          side: isSelected ? BorderSide(color: typeColor, width: 1.5) : null,
           labelStyle: TextStyle(
             color: isSelected ? typeColor : null,
             fontWeight: isSelected ? FontWeight.w600 : null,
@@ -869,8 +906,7 @@ class _CreateCustomItemDialogState
   /// with a sub-division (series → seasons, manga → volumes).
   Widget _buildCountsSection(S l) {
     final bool showGroup = CustomProgressUnits.hasGroupAxis(_selectedType);
-    final String? groupLabel =
-        CustomProgressUnits.groupLabel(_selectedType, l);
+    final String? groupLabel = CustomProgressUnits.groupLabel(_selectedType, l);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[

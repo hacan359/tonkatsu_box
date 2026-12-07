@@ -1,11 +1,12 @@
 import 'package:core/models/steamgriddb_game.dart';
 import 'package:core/models/steamgriddb_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
 import '../../../../core/api/steamgriddb_api.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/glass_dialog.dart';
 import 'cover_candidate_grid.dart';
 
 final Logger _log = Logger('SteamGridDbCoverPicker');
@@ -16,7 +17,7 @@ Future<String?> pickSteamGridDbCover(
   BuildContext context, {
   required String gameName,
 }) {
-  return showDialog<String>(
+  return showGlassDialog<String>(
     context: context,
     builder: (BuildContext ctx) => SteamGridDbCoverPicker(gameName: gameName),
   );

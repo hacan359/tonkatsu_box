@@ -1,5 +1,5 @@
 import 'package:core/models/collection_item.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -136,9 +136,9 @@ class StatsHeroWall extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: <Color>[
-                  AppColors.background,
-                  AppColors.background.withAlpha(140),
-                  AppColors.background,
+                  AppColors.background.withAlpha(215),
+                  AppColors.background.withAlpha(120),
+                  AppColors.background.withAlpha(215),
                 ],
                 stops: const <double>[0.12, 0.55, 1.0],
               ),
@@ -172,6 +172,12 @@ class StatsHeroMetricTile extends StatelessWidget {
   /// What to render.
   final StatsHeroMetric metric;
 
+  static TextStyle get valueStyle =>
+      AppTypography.h2.copyWith(letterSpacing: -0.5);
+
+  static TextStyle get labelStyle =>
+      AppTypography.caption.copyWith(color: AppColors.textTertiary);
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -180,13 +186,13 @@ class StatsHeroMetricTile extends StatelessWidget {
       children: <Widget>[
         Text(
           metric.value,
-          style: AppTypography.h2.copyWith(letterSpacing: -0.5),
+          style: valueStyle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
         Text(
           metric.label,
-          style: AppTypography.caption.copyWith(color: AppColors.textTertiary),
+          style: labelStyle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),

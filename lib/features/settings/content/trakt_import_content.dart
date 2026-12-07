@@ -7,7 +7,7 @@ import 'package:core/models/universal_import_result.dart';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/services/import_service.dart';
@@ -19,6 +19,7 @@ import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/collection_picker_field.dart';
+import '../../../shared/widgets/glass_dialog.dart';
 import '../../../shared/widgets/logo_loader.dart';
 import '../../collections/providers/canvas_provider.dart';
 import '../../collections/providers/collection_covers_provider.dart';
@@ -30,6 +31,7 @@ import '../providers/settings_provider.dart';
 import '../screens/import_result_screen.dart';
 import '../widgets/settings_group.dart';
 import '../../../shared/widgets/import_progress_dialog.dart';
+import '../../../shared/services/file_dialogs.dart';
 
 /// Flow: ZIP file pick → preview → options → import progress.
 class TraktImportContent extends ConsumerStatefulWidget {
@@ -398,20 +400,15 @@ class _TraktImportContentState extends ConsumerState<TraktImportContent> {
   Future<void> _pickFile() async {
     // Android's FileType.custom does not filter custom extensions.
     final bool useAny = kIsMobile;
-    // withData: the browser only ever hands out bytes, and reading them at
-    // pick time keeps one code path for every platform.
-    final FilePickerResult? result = await FilePicker.platform.pickFiles(
+    final PlatformFile? picked = await FilePicker.pickFile(
       dialogTitle: S.of(context).traktSelectZipExport,
       type: useAny ? FileType.any : FileType.custom,
       allowedExtensions: useAny ? null : <String>['zip'],
-      allowMultiple: false,
-      withData: true,
     );
 
-    if (result == null || result.files.isEmpty) return;
+    if (picked == null) return;
 
-    final PlatformFile picked = result.files.single;
-    final Uint8List? bytes = picked.bytes;
+    final Uint8List? bytes = await picked.readBytesOrNull();
     if (bytes == null) return;
 
     setState(() {
@@ -467,7 +464,7 @@ class _TraktImportContentState extends ConsumerState<TraktImportContent> {
       return result;
     });
 
-    await showDialog<bool>(
+    await showGlassDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) =>

@@ -1,11 +1,13 @@
 import 'package:core/models/wishlist_item.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/constants/media_type_theme.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/mini_markdown_text.dart';
 import '../../../shared/constants/media_type_ui.dart';
+import '../../../shared/constants/platform_features.dart';
+import '../../../shared/utils/menu_position.dart';
 
 enum _TileAction { search, edit, resolve, delete }
 
@@ -70,7 +72,7 @@ class WishlistTile extends StatelessWidget {
     final _TileAction? picked = await showMenu<_TileAction>(
       context: context,
       position: RelativeRect.fromRect(
-        position & const Size(1, 1),
+        toMenuSpace(context, position) & const Size(1, 1),
         Offset.zero & overlay.size,
       ),
       items: <PopupMenuEntry<_TileAction>>[
@@ -136,6 +138,22 @@ class WishlistTile extends StatelessWidget {
   /// tap already runs the search, so that is not repeated here.
   Widget _buildActions(BuildContext context) {
     final S l = S.of(context);
+    // Three buttons leave a phone's title a word per line; the menu holds
+    // the same actions.
+    if (isCompactScreen(context)) {
+      return Builder(
+        builder: (BuildContext buttonContext) => IconButton(
+          icon: const Icon(Icons.more_vert),
+          tooltip: l.showMore,
+          iconSize: 20,
+          visualDensity: VisualDensity.compact,
+          onPressed: () => _showContextMenu(
+            buttonContext,
+            _centerOfContext(buttonContext),
+          ),
+        ),
+      );
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[

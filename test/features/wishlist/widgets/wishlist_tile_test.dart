@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tonkatsu_box/features/wishlist/widgets/wishlist_tile.dart';
 
@@ -111,6 +111,34 @@ void main() {
 
       await tester.tap(find.byIcon(Icons.undo));
       expect(resolved, isTrue);
+    });
+
+    testWidgets('should fold the actions into a menu on a phone', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      bool deleted = false;
+      await tester.pumpApp(
+        WishlistTile(
+          item: createTestWishlistItem(text: 'Chrono Trigger'),
+          onTap: () {},
+          onResolve: () {},
+          onEdit: () {},
+          onDelete: () => deleted = true,
+        ),
+        wrapInScaffold: true,
+      );
+
+      expect(find.byIcon(Icons.edit), findsNothing);
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.delete));
+      await tester.pumpAndSettle();
+
+      expect(deleted, isTrue);
+      expect(tester.takeException(), isNull);
     });
   });
 }

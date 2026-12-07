@@ -4,16 +4,18 @@ import 'package:core/models/collection_item.dart';
 import 'package:core/models/item_status.dart';
 import 'package:core/models/media_type.dart';
 import 'package:core/models/tag.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shadcn_ui/shadcn_ui.dart' show ShadTheme, ShadThemeData;
 import 'package:trina_grid/trina_grid.dart';
 
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_spacing.dart';
+import '../../../../shared/utils/date_format_preset.dart';
+import '../../../../shared/widgets/glass_dialog.dart';
 import '../../../settings/providers/profile_provider.dart';
 import '../../../settings/providers/settings_provider.dart';
+import 'legacy_grid_scope.dart';
 import 'table_columns.dart';
 import 'table_fields.dart';
 import 'table_filter.dart';
@@ -159,19 +161,7 @@ class _CollectionTableViewState extends ConsumerState<CollectionTableView> {
     // recreate the grid; ShadTheme is required by trina's shadcn filter popups.
     final Widget grid = ShadTheme(
       data: ShadThemeData(brightness: Brightness.dark),
-      // Grid-scoped checkbox theme: rounds the otherwise-square Material
-      // checkbox trina renders and gives it a soft unselected border.
-      child: Theme(
-        data: Theme.of(context).copyWith(
-          checkboxTheme: CheckboxThemeData(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppSpacing.radiusXs),
-            ),
-            side: BorderSide(color: AppColors.textTertiary, width: 1.5),
-            visualDensity: VisualDensity.compact,
-            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-        ),
+      child: LegacyGridScope(
         child: TrinaGrid(
           key: ValueKey<String>(
             'collection_table_${isReorderable}_'
@@ -183,6 +173,7 @@ class _CollectionTableViewState extends ConsumerState<CollectionTableView> {
             selectable: selectable,
             layout: _layout,
             view: () => widget,
+            formatDate: _formatDate,
           ),
           rows: _buildRows(),
           configuration: collectionTableConfiguration(isRu: isRu),
@@ -250,7 +241,7 @@ class _CollectionTableViewState extends ConsumerState<CollectionTableView> {
   bool _isColumnHidden(String field) {
     final TrinaColumn? column = _columnByField(field);
     if (column != null) return column.hide;
-    return _layout?.hidden.contains(field) ?? false;
+    return isTableColumnHidden(_layout, field);
   }
 
   void _toggleColumnHidden(String field) {
@@ -266,14 +257,23 @@ class _CollectionTableViewState extends ConsumerState<CollectionTableView> {
 
   /// Filterable columns: every labelled column except favorite (a boolean,
   /// not meaningfully text/equals-filterable).
+  // Activity cells hold ISO dates and raw minutes for sorting, so a filter
+  // typed against what the cell shows would never match.
+  static const Set<String> _unfilterable = <String>{
+    TableFields.favorite,
+    TableFields.started,
+    TableFields.finished,
+    TableFields.timeSpent,
+  };
+
   Map<String, String> _filterableColumns(S l) => <String, String>{
     for (final MapEntry<String, String> e in tableColumnLabels(l).entries)
-      if (e.key != TableFields.favorite) e.key: e.value,
+      if (!_unfilterable.contains(e.key)) e.key: e.value,
   };
 
   Future<void> _openFilterDialog() async {
     final List<TableFilterRule>? result =
-        await showDialog<List<TableFilterRule>>(
+        await showGlassDialog<List<TableFilterRule>>(
           context: context,
           builder: (BuildContext ctx) => TableFilterDialog(
             rules: _filterRules,
@@ -313,6 +313,11 @@ class _CollectionTableViewState extends ConsumerState<CollectionTableView> {
     sm.setFilterWithFilterRows(filterRows);
   }
 
+
+  // Reads the setting per call: columns are built once per grid lifetime.
+  String _formatDate(DateTime date) => DateFormatPreset.fromId(
+    ref.read(settingsNotifierProvider).dateFormat,
+  ).format(date, locale: Localizations.localeOf(context).toLanguageTag());
 
   List<TrinaRow<dynamic>> _buildRows() => buildCollectionTableRows(
     items: widget.items,

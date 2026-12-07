@@ -1,18 +1,20 @@
 import 'package:core/models/media_type.dart';
 import 'package:core/utils/meta_search.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'nav_tab.dart';
 
 /// Search query for the Home (All Items) tab.
-final StateProvider<String> homeSearchQueryProvider =
-    StateProvider<String>((Ref ref) => '');
+final StateProvider<String> homeSearchQueryProvider = StateProvider<String>(
+  (Ref ref) => '',
+);
 
 /// Search query for the Wishlist tab.
-final StateProvider<String> wishlistSearchQueryProvider =
-    StateProvider<String>((Ref ref) => '');
+final StateProvider<String> wishlistSearchQueryProvider = StateProvider<String>(
+  (Ref ref) => '',
+);
 
 /// Search query for the Tier Lists tab.
 final StateProvider<String> tierListsSearchQueryProvider =
@@ -23,26 +25,36 @@ final StateProvider<String> collectionsSearchQueryProvider =
     StateProvider<String>((Ref ref) => '');
 
 /// Search query for the Search tab (IGDB/TMDB API search).
-final StateProvider<String> searchTabQueryProvider =
-    StateProvider<String>((Ref ref) => '');
+final StateProvider<String> searchTabQueryProvider = StateProvider<String>(
+  (Ref ref) => '',
+);
+
+/// Title filter of the Releases tab.
+final StateProvider<String> releasesSearchQueryProvider = StateProvider<String>(
+  (Ref ref) => '',
+);
 
 /// Search query for the Settings tab.
-final StateProvider<String> settingsSearchQueryProvider =
-    StateProvider<String>((Ref ref) => '');
+final StateProvider<String> settingsSearchQueryProvider = StateProvider<String>(
+  (Ref ref) => '',
+);
 
 /// Note text filter of the likes page; the page is the only hub section that
 /// searches, so it is also the only one that may claim the top-bar field.
-final StateProvider<String> likesSearchQueryProvider =
-    StateProvider<String>((Ref ref) => '');
+final StateProvider<String> likesSearchQueryProvider = StateProvider<String>(
+  (Ref ref) => '',
+);
 
 /// Raised while the likes page is on top of the hub's navigator.
-final StateProvider<bool> likesSearchActiveProvider =
-    StateProvider<bool>((Ref ref) => false);
+final StateProvider<bool> likesSearchActiveProvider = StateProvider<bool>(
+  (Ref ref) => false,
+);
 
 /// Shared by Home and Collections so a mode picked on one tab carries over;
 /// not persisted, every launch starts with the plain title search.
-final StateProvider<SearchMode> searchModeProvider =
-    StateProvider<SearchMode>((Ref ref) => SearchMode.title);
+final StateProvider<SearchMode> searchModeProvider = StateProvider<SearchMode>(
+  (Ref ref) => SearchMode.title,
+);
 
 /// Popped by the item detail screen when a metadata chip is tapped; the
 /// screen that pushed it decides where the query lands.
@@ -64,8 +76,9 @@ void applyMetaSearch(
       narrow && ref.read(searchModeProvider) == SearchMode.meta;
   final String current = ref.read(queryProvider);
   ref.read(searchModeProvider.notifier).state = SearchMode.meta;
-  ref.read(queryProvider.notifier).state =
-      narrowing ? appendMetaTerm(current, term) : metaTermFor(term);
+  ref.read(queryProvider.notifier).state = narrowing
+      ? appendMetaTerm(current, term)
+      : metaTermFor(term);
 }
 
 /// One-shot for screens that cannot filter themselves (Search, Releases):
@@ -156,9 +169,7 @@ SearchContext? activeSearchContext({
   );
 }
 
-/// Returns the search context for [tab], or `null` if the tab does not
-/// support search yet.
-SearchContext? searchContextFor(NavTab tab, BuildContext context) {
+SearchContext searchContextFor(NavTab tab, BuildContext context) {
   final S loc = S.of(context);
   switch (tab) {
     case NavTab.home:
@@ -194,6 +205,9 @@ SearchContext? searchContextFor(NavTab tab, BuildContext context) {
         hint: loc.appBarSearchHint,
       );
     case NavTab.releases:
-      return null;
+      return SearchContext(
+        queryProvider: releasesSearchQueryProvider,
+        hint: loc.appBarSearchHint,
+      );
   }
 }

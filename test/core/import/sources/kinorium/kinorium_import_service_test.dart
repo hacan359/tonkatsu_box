@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:tonkatsu_box/core/api/tmdb_api.dart';
 import 'package:tonkatsu_box/core/import/sources/kinorium/kinorium_import_service.dart';
+import 'package:tonkatsu_box/core/services/import_service.dart';
 
 import '../../../../helpers/test_helpers.dart';
 
@@ -130,6 +131,29 @@ void main() {
       expect(row['last_activity_at'], isNotNull);
       expect(row['user_comment'],
           contains('[Link](https://en.kinorium.com/search/?q=The%20Matrix)'));
+    });
+
+    test('parses when the progress callback holds an unsendable object',
+        () async {
+      writeCsv(_csv(<List<String>>[
+        <String>['8', '2023-06-15 21:30:00', 'Матрица', 'The Matrix',
+            'Фильм', '1999'],
+      ]));
+      when(() => mockTmdb.searchMovies(any(), year: any(named: 'year')))
+          .thenAnswer(
+              (_) async => <Movie>[createTestMovie(tmdbId: 603, releaseYear: 1999)]);
+
+      // A Future cannot cross an isolate boundary, like the widget state a
+      // real progress callback reaches.
+      final Future<void> unsendable = Future<void>.value();
+      final UniversalImportResult result = await sut.import(
+        KinoriumImportOptions(bytes: csvBytes),
+        onProgress: (ImportProgress progress) {
+          unsendable.hashCode;
+        },
+      );
+
+      expect(result.success, isTrue);
     });
 
     test('watchlist toggle → planned row, no watch date', () async {

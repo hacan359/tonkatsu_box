@@ -1,5 +1,7 @@
+import 'dart:async';
+
 import 'package:core/utils/meta_search.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/services/update_service.dart';
@@ -9,19 +11,21 @@ import '../constants/platform_features.dart';
 import '../constants/search_mode_ui.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_surface.dart';
 import '../theme/app_typography.dart';
-import 'nav_icon_button.dart';
+import 'frame_chrome.dart';
 import 'nav_tab.dart';
 import 'nav_tour_keys.dart';
 import 'search_providers.dart';
 import 'service_badges.dart';
+import '../widgets/glass_panel.dart';
+import '../widgets/glass_popup_menu.dart';
+import 'frame_metrics.dart';
+import 'zone_icon_button.dart';
 
 const double kAppTopBarHeight = 56;
 
-const double _kIdleSearchMaxWidth = 280;
-
-  /// Wrap in [PreferredSize] with `kAppTopBarHeight + MediaQuery.paddingOf(context).top`
-  /// so Scaffold reserves room for the Android status bar.
+/// The frame's top panel: back + title, the always-open search, actions.
 class AppTopBar extends ConsumerStatefulWidget {
   const AppTopBar({
     required this.activeTab,
@@ -48,6 +52,23 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
   ProviderSubscription<String>? _querySub;
   StateProvider<String>? _subscribedProvider;
   FocusNode? _watchedFocusNode;
+  ValueNotifier<bool>? _busySink;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_reportBusy);
+  }
+
+  /// Deferred: the controller is also synced from inside build, where the
+  /// frame cannot be told to rebuild.
+  void _reportBusy() {
+    scheduleMicrotask(() {
+      if (!mounted) return;
+      _busySink?.value =
+          (_watchedFocusNode?.hasFocus ?? false) || _controller.text.isNotEmpty;
+    });
+  }
 
   @override
   void dispose() {
@@ -75,17 +96,17 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
       _controller.text = initial;
     }
 
-    _querySub = ref.listenManual<String>(
-      ctx.queryProvider,
-      (String? previous, String next) {
-        if (_controller.text != next) {
-          _controller.value = TextEditingValue(
-            text: next,
-            selection: TextSelection.collapsed(offset: next.length),
-          );
-        }
-      },
-    );
+    _querySub = ref.listenManual<String>(ctx.queryProvider, (
+      String? previous,
+      String next,
+    ) {
+      if (_controller.text != next) {
+        _controller.value = TextEditingValue(
+          text: next,
+          selection: TextSelection.collapsed(offset: next.length),
+        );
+      }
+    });
   }
 
   /// Rebuilds on focus change — the empty field narrows and widens with it.
@@ -99,6 +120,7 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
   void _onFocusChanged() {
     if (!mounted) return;
     setState(() {});
+    _reportBusy();
     // On focus (type-to-search) the caret goes to the end so the next letter
     // appends instead of replacing.
     if (_watchedFocusNode?.hasFocus ?? false) {
@@ -128,8 +150,6 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
         ref.watch(updateCheckProvider).valueOrNull?.hasUpdate ?? false;
     final bool settingsActive = widget.activeTab == NavTab.settings;
 
-    final bool isIdle =
-        !focusNode.hasFocus && _controller.text.isEmpty;
     final bool metaSearchAvailable = ctx?.supportsMetaSearch ?? false;
     final SearchMode mode = metaSearchAvailable
         ? ref.watch(searchModeProvider)
@@ -137,110 +157,178 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
     final String hint = mode == SearchMode.meta
         ? S.of(context).appBarMetaSearchHint
         : ctx?.hint ?? '';
-    final double statusBarHeight = MediaQuery.paddingOf(context).top;
+    final FrameChrome? chrome = FrameChromeScope.watch(context)?.current;
+    final VoidCallback? onBack = chrome?.onBack;
+    final String? title = chrome?.title;
+    final bool showSearch = chrome?.showSearch ?? true;
+    final NavTourKeys tourKeys = ref.watch(navTourKeysProvider);
+    final bool tourActive = ref.watch(menuTourControllerProvider);
 
-    return Container(
-      height: kAppTopBarHeight + statusBarHeight,
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border(
-          bottom: BorderSide(color: AppColors.surfaceBorder, width: 0.5),
-        ),
-      ),
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.sm + statusBarHeight,
-        AppSpacing.md,
-        AppSpacing.sm,
-      ),
-      child: Row(
+    final Widget searchField = _SearchField(
+      controller: _controller,
+      focusNode: focusNode,
+      enabled: enabled,
+      hint: hint,
+      mode: mode,
+      onModeChanged: metaSearchAvailable
+          ? (SearchMode value) =>
+                ref.read(searchModeProvider.notifier).state = value
+          : null,
+      onChanged: (String value) {
+        if (ctx == null) return;
+        ref.read(ctx.queryProvider.notifier).state = value;
+      },
+      onClear: () {
+        if (ctx == null) return;
+        _controller.clear();
+        ref.read(ctx.queryProvider.notifier).state = '';
+        focusNode.unfocus();
+      },
+    );
+
+    final Widget settingsButton = ZoneIconButton(
+      // Tour key only while the menu tour runs — otherwise two shells
+      // alive at once (DB-reset `pushReplacement`) reuse it and crash.
+      key: tourActive ? tourKeys.keyFor(NavTab.settings) : null,
+      icon: settingsActive ? Icons.settings : Icons.settings_outlined,
+      color: settingsActive ? AppColors.brand : AppColors.textTertiary,
+      badge: hasUpdate,
+      onTap: widget.onSettingsTap,
+    );
+
+    final FrameTopSplit? fold = FrameTopSplit.maybeOf(context);
+    _busySink = fold?.searchBusy;
+    if (fold != null && fold.split) {
+      return Row(
+        key: const ValueKey<String>('top-bar-split'),
         children: <Widget>[
+          if (onBack != null || showSearch)
+            _ZonePill(
+              children: <Widget>[
+                if (onBack != null)
+                  ZoneIconButton(icon: Icons.arrow_back, onTap: onBack),
+                if (showSearch)
+                  ZoneIconButton(
+                    icon: Icons.search,
+                    tooltip: hint.isEmpty ? null : hint,
+                    onTap: () {
+                      fold.onExpand();
+                      if (!enabled) return;
+                      // The field mounts with the whole row, a frame later.
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) focusNode.requestFocus();
+                      });
+                    },
+                  ),
+              ],
+            ),
+          // The pill scrolls inside this room: a screen may lend more
+          // actions than a phone is wide.
           Expanded(
             child: Align(
-              alignment: Alignment.centerLeft,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: isIdle ? _kIdleSearchMaxWidth : double.infinity,
-                ),
-                child: _SearchField(
-                  controller: _controller,
-                  focusNode: focusNode,
-                  enabled: enabled,
-                  hint: hint,
-                  mode: mode,
-                  onModeChanged: metaSearchAvailable
-                      ? (SearchMode value) => ref
-                          .read(searchModeProvider.notifier)
-                          .state = value
-                      : null,
-                  onChanged: (String value) {
-                    if (ctx == null) return;
-                    ref.read(ctx.queryProvider.notifier).state = value;
-                  },
-                  onClear: () {
-                    if (ctx == null) return;
-                    _controller.clear();
-                    ref.read(ctx.queryProvider.notifier).state = '';
-                  },
-                ),
+              alignment: Alignment.centerRight,
+              child: _ZonePill(
+                children: <Widget>[
+                  ...?chrome?.actions,
+                  const ServiceBadges(),
+                  settingsButton,
+                ],
               ),
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
-          const ServiceBadges(),
-          const SizedBox(width: AppSpacing.sm),
-          _SettingsButton(
-            // Tour key only while the menu tour runs — otherwise two shells
-            // alive at once (DB-reset `pushReplacement`) reuse it and crash.
-            key: ref.watch(menuTourControllerProvider)
-                ? ref.watch(navTourKeysProvider).keyFor(NavTab.settings)
-                : null,
-            active: settingsActive,
-            pulsing: hasUpdate,
-            onTap: widget.onSettingsTap,
-          ),
         ],
-      ),
+      );
+    }
+
+    // One row in the top panel: back + title, the open search, then the
+    // sub-screen's actions, service badges and settings.
+    return Row(
+      children: <Widget>[
+        if (onBack != null)
+          ZoneIconButton(icon: Icons.arrow_back, onTap: onBack),
+        Expanded(
+          // The title and the search share what the buttons leave: the title
+          // shrinks to fit, and a search sliver too narrow to use steps aside.
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final double titleWidth = title == null
+                  ? 0
+                  : showSearch
+                  ? constraints.maxWidth.clamp(0, kFrameTitleMaxWidth)
+                  : constraints.maxWidth;
+              return Row(
+                children: <Widget>[
+                  if (title != null)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: titleWidth),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.xs,
+                          0,
+                          AppSpacing.md,
+                          0,
+                        ),
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.body.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (BuildContext context, BoxConstraints rest) {
+                        if (!showSearch ||
+                            rest.maxWidth < kFrameSearchFieldMinWidth) {
+                          return const SizedBox.shrink();
+                        }
+                        // No fill or border: the panel is the field's box.
+                        return Container(
+                          height: kFrameSearchFieldHeight,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                          ),
+                          child: searchField,
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        ...?chrome?.actions,
+        const ServiceBadges(),
+        settingsButton,
+      ],
     );
   }
 }
 
-/// Gear icon with an optional pulsing badge when an update is available.
-class _SettingsButton extends StatelessWidget {
-  const _SettingsButton({
-    required this.active,
-    required this.pulsing,
-    required this.onTap,
-    super.key,
-  });
+/// One end of the split top zone: its own pane of floating glass.
+class _ZonePill extends StatelessWidget {
+  const _ZonePill({required this.children});
 
-  final bool active;
-  final bool pulsing;
-  final VoidCallback onTap;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    final Color color = active ? AppColors.brand : AppColors.textTertiary;
-
-    Widget icon = Icon(
-      active ? Icons.settings : Icons.settings_outlined,
-      size: kTopBarIconSize,
-      color: color,
-    );
-
-    if (pulsing) {
-      icon = NavPulsingBadge(child: icon);
-    }
-
-    return SizedBox(
-      width: 40,
-      height: 40,
-      child: InkResponse(
-        onTap: onTap,
-        radius: 24,
-        containedInkWell: false,
-        highlightShape: BoxShape.circle,
-        child: Center(child: icon),
+    return GlassPanel(
+      height: kAppTopBarHeight,
+      fill: AppSurface.floatingFill(),
+      blurSigma: kFrameFloatingBlurSigma,
+      padding: const EdgeInsets.symmetric(horizontal: kFrameZoneInset),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        reverse: true,
+        child: Row(mainAxisSize: MainAxisSize.min, children: children),
       ),
     );
   }
@@ -271,8 +359,9 @@ class _SearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color iconColor =
-        enabled ? AppColors.textTertiary : AppColors.textTertiary.withAlpha(120);
+    final Color iconColor = enabled
+        ? AppColors.textTertiary
+        : AppColors.textTertiary.withAlpha(120);
     final bool compact = isCompactScreen(context);
     final double textSize = compact ? 12 : 13;
     final double searchIconSize = compact ? 16 : 18;
@@ -360,26 +449,16 @@ class _SearchModeMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final S l = S.of(context);
-    return PopupMenuButton<SearchMode>(
+    return GlassPopupMenuButton<SearchMode>(
       tooltip: l.searchModeTooltip,
-      padding: EdgeInsets.zero,
       offset: const Offset(0, AppSpacing.xl),
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-      ),
       onSelected: onSelected,
-      itemBuilder: (BuildContext context) => <PopupMenuEntry<SearchMode>>[
+      rows: (BuildContext _) => <Widget>[
         for (final SearchMode value in SearchMode.values)
-          CheckedPopupMenuItem<SearchMode>(
+          GlassMenuRow<SearchMode>(
             value: value,
+            label: value.localizedLabel(l),
             checked: value == mode,
-            child: Text(
-              value.localizedLabel(l),
-              style: AppTypography.bodySmall.copyWith(
-                color: AppColors.textPrimary,
-              ),
-            ),
           ),
       ],
       child: Row(

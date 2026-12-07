@@ -1,7 +1,7 @@
 import 'package:core/models/custom_media.dart';
 import 'package:core/models/media_type.dart';
 import 'package:core/models/platform.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -42,10 +42,13 @@ Future<void> _openEdit(
   await tester.pumpAndSettle();
 }
 
-DatabaseService _mockDb() {
+DatabaseService _mockDb({List<CustomMedia> cards = const <CustomMedia>[]}) {
   final MockDatabaseService db = MockDatabaseService();
   final MockGameDao gameDao = MockGameDao();
   final MockMovieDao movieDao = MockMovieDao();
+  final MockCustomMediaDao customMediaDao = MockCustomMediaDao();
+  when(() => db.customMediaDao).thenReturn(customMediaDao);
+  when(customMediaDao.getAll).thenAnswer((_) async => cards);
   when(() => db.gameDao).thenReturn(gameDao);
   when(() => db.movieDao).thenReturn(movieDao);
   when(gameDao.getAllPlatforms).thenAnswer((_) async => <Platform>[]);
@@ -56,7 +59,10 @@ DatabaseService _mockDb() {
   return db;
 }
 
-Future<void> _openCreate(WidgetTester tester) async {
+Future<void> _openCreate(
+  WidgetTester tester, {
+  List<CustomMedia> cards = const <CustomMedia>[],
+}) async {
   _returned = null;
   await tester.pumpApp(
     Builder(
@@ -72,7 +78,7 @@ Future<void> _openCreate(WidgetTester tester) async {
       ),
     ),
     overrides: <Override>[
-      databaseServiceProvider.overrideWithValue(_mockDb()),
+      databaseServiceProvider.overrideWithValue(_mockDb(cards: cards)),
     ],
   );
   await tester.tap(find.text('open'));
@@ -150,6 +156,48 @@ void main() {
       expect(_returned, isNotNull);
       expect(_returned!.comment, isNull);
       expect(_returned!.tags, isEmpty);
+    });
+
+    group('duplicate title warning', () {
+      const String warning = 'A card with this title already exists';
+
+      testWidgets('warns when a card with the title exists, ignoring case',
+          (WidgetTester tester) async {
+        await _openCreate(tester, cards: <CustomMedia>[_media()]);
+
+        await tester.enterText(find.byType(TextField).first, '  my item ');
+        await tester.pump();
+
+        expect(find.text(warning), findsOneWidget);
+      });
+
+      testWidgets('stays quiet for a new title and clears after an edit',
+          (WidgetTester tester) async {
+        await _openCreate(tester, cards: <CustomMedia>[_media()]);
+
+        await tester.enterText(find.byType(TextField).first, 'My Item');
+        await tester.pump();
+        await tester.enterText(find.byType(TextField).first, 'My Item 2');
+        await tester.pump();
+
+        expect(find.text(warning), findsNothing);
+      });
+
+      testWidgets('does not block Create', (WidgetTester tester) async {
+        await _openCreate(tester, cards: <CustomMedia>[_media()]);
+
+        await tester.enterText(find.byType(TextField).first, 'My Item');
+        await tester.tap(find.text('Create'));
+        await tester.pumpAndSettle();
+
+        expect(_returned?.title, 'My Item');
+      });
+
+      testWidgets('is off when editing a card', (WidgetTester tester) async {
+        await _openEdit(tester, existing: _media());
+
+        expect(find.text(warning), findsNothing);
+      });
     });
   });
 

@@ -1,7 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../navigation/frame_inset.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_surface.dart';
+import '../theme/app_typography.dart';
+import 'glass_panel.dart';
 
 class DraggableFabItem {
   const DraggableFabItem({
@@ -20,11 +24,7 @@ class DraggableFabItem {
 /// Inserts an extra vertical gap between menu sections.
 class DraggableFabDivider extends DraggableFabItem {
   const DraggableFabDivider()
-      : super(
-          icon: Icons.remove,
-          label: '',
-          onTap: _noop,
-        );
+    : super(icon: Icons.remove, label: '', onTap: _noop);
 
   static void _noop() {}
 }
@@ -87,8 +87,9 @@ class _DraggableFabState extends State<DraggableFab> {
 
   double get _blockWidth {
     final int count = _bottomRowCount;
-    final double bottomRow =
-        count > 0 ? count * _fabSize + (count - 1) * _gap : 0;
+    final double bottomRow = count > 0
+        ? count * _fabSize + (count - 1) * _gap
+        : 0;
     final double menu = _hasMenu ? _menuFabSize + _menuInset : 0;
     return bottomRow > menu ? bottomRow : menu;
   }
@@ -109,7 +110,8 @@ class _DraggableFabState extends State<DraggableFab> {
 
     return Positioned(
       right: _right,
-      bottom: _bottom,
+      // A page running under the floating menu keeps its buttons above it.
+      bottom: _bottom + FrameBleed.insetsOf(context).bottom,
       child: SizedBox(
         width: _blockWidth,
         height: _blockHeight,
@@ -167,21 +169,38 @@ class _DraggableFabState extends State<DraggableFab> {
     bool isSmall = false,
   }) {
     final double size = isSmall ? _menuFabSize : _fabSize;
-    final Widget circle = Material(
-      elevation: 6,
-      shadowColor: AppColors.brand.withAlpha(80),
-      shape: const CircleBorder(),
-      color: AppColors.brand,
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: Icon(
-          icon,
-          color: iconColor ?? AppColors.textPrimary,
-          size: isSmall ? 20 : 24,
-        ),
-      ),
+    final Widget glyph = Icon(
+      icon,
+      color: iconColor ?? AppColors.brand,
+      size: isSmall ? 20 : 24,
     );
+    // A floating glass disc with the accent in the icon, not the fill, so
+    // the buttons sit on the panel like the other tiles.
+    final Widget circle = AppSurface.liquidGlass
+        ? GlassPanel(
+            width: size,
+            height: size,
+            radius: size / 2,
+            child: Center(child: glyph),
+          )
+        : Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: glassTileColor(),
+              border: Border.all(color: glassTileBorderColor()),
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: AppColors.shadow.withAlpha(70),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                  spreadRadius: -4,
+                ),
+              ],
+            ),
+            child: glyph,
+          );
 
     final Widget hosted = GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -217,10 +236,14 @@ class _DraggableFabState extends State<DraggableFab> {
 
     final Size parentSize = MediaQuery.sizeOf(context);
     setState(() {
-      _right = (_dragStartRight - delta.dx)
-          .clamp(0.0, parentSize.width - _blockWidth);
-      _bottom = (_dragStartBottom - delta.dy)
-          .clamp(0.0, parentSize.height - _blockHeight - 100);
+      _right = (_dragStartRight - delta.dx).clamp(
+        0.0,
+        parentSize.width - _blockWidth,
+      );
+      _bottom = (_dragStartBottom - delta.dy).clamp(
+        0.0,
+        parentSize.height - _blockHeight - 100,
+      );
     });
   }
 
@@ -232,11 +255,17 @@ class _DraggableFabState extends State<DraggableFab> {
     // Anchor the popup to the ⋮ button (top-right of the block), not the larger
     // main FAB below it, so pills line up with the menu trigger.
     final RenderBox box = context.findRenderObject()! as RenderBox;
-    final Offset blockPos = box.localToGlobal(Offset.zero);
+    final NavigatorState navigator = Navigator.of(context, rootNavigator: true);
+    // Measured in the navigator's own space: under interface zoom it differs
+    // from screen pixels, and the route lays out in the former.
+    final Offset blockPos = box.localToGlobal(
+      Offset.zero,
+      ancestor: navigator.context.findRenderObject(),
+    );
     final double menuLeft =
         blockPos.dx + _blockWidth - _menuInset - _menuFabSize;
 
-    Navigator.of(context, rootNavigator: true).push(
+    navigator.push(
       _FanMenuRoute(
         primaryItems: widget.primaryItems,
         items: widget.items,
@@ -261,7 +290,7 @@ class _FanMenuRoute extends PopupRoute<void> {
   final double fabSize;
 
   @override
-  Color? get barrierColor => AppColors.scrim.withAlpha(0x61);
+  Color? get barrierColor => AppSurface.barrier();
 
   @override
   bool get barrierDismissible => true;
@@ -310,7 +339,7 @@ class _FanMenuPage extends StatelessWidget {
   static const double _dividerGap = 14;
   static const double _fabGap = 12;
   static const double _edgeMargin = 8;
-  static const double _pillMaxWidth = 220;
+  static const double _pillMaxWidth = 320;
 
   @override
   Widget build(BuildContext context) {
@@ -351,13 +380,15 @@ class _FanMenuPage extends StatelessWidget {
       if (lastWasItem) {
         columnChildren.add(const SizedBox(height: _pillGap));
       }
-      columnChildren.add(_buildAnimatedPill(
-        context: context,
-        item: item,
-        index: actionIndex,
-        total: actionCount,
-        goUp: goUp,
-      ));
+      columnChildren.add(
+        _buildAnimatedPill(
+          context: context,
+          item: item,
+          index: actionIndex,
+          total: actionCount,
+          goUp: goUp,
+        ),
+      );
       actionIndex++;
       lastWasItem = true;
     }
@@ -377,7 +408,12 @@ class _FanMenuPage extends StatelessWidget {
     final Widget scrollable = ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: maxHeight,
-        maxWidth: _pillMaxWidth,
+        // Wide enough for "Copy as text…" in full, yet never past the
+        // screen's left edge on a phone.
+        maxWidth: (screen.width - fabRight - _edgeMargin).clamp(
+          0,
+          _pillMaxWidth,
+        ),
       ),
       child: SingleChildScrollView(
         reverse: goUp,
@@ -394,9 +430,7 @@ class _FanMenuPage extends StatelessWidget {
           Positioned(
             right: fabRight,
             top: goUp ? null : fabPosition.dy + fabSize + _fabGap,
-            bottom: goUp
-                ? screen.height - fabPosition.dy + _fabGap
-                : null,
+            bottom: goUp ? screen.height - fabPosition.dy + _fabGap : null,
             child: scrollable,
           ),
         ],
@@ -423,7 +457,10 @@ class _FanMenuPage extends StatelessWidget {
       item: item,
       height: _pillHeight,
       onTap: () {
-        Navigator.of(context).pop();
+        // Removed, not popped: an action that opens a dialog would otherwise
+        // show the pills fading out beside it.
+        final ModalRoute<Object?>? route = ModalRoute.of(context);
+        if (route != null) Navigator.of(context).removeRoute(route);
         item.onTap();
       },
     );
@@ -435,16 +472,14 @@ class _FanMenuPage extends StatelessWidget {
         final double dy = (goUp ? 16.0 : -16.0) * (1 - v);
         return Opacity(
           opacity: v,
-          child: Transform.translate(
-            offset: Offset(0, dy),
-            child: child,
-          ),
+          child: Transform.translate(offset: Offset(0, dy), child: child),
         );
       },
       child: pill,
     );
   }
 }
+
 class _PillButton extends StatefulWidget {
   const _PillButton({
     required this.item,
@@ -475,12 +510,14 @@ class _PillButtonState extends State<_PillButton> {
           height: widget.height,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: _hovered ? AppColors.surfaceLight : AppColors.surface,
+            color: _hovered
+                ? AppColors.brand.withAlpha(40)
+                : AppColors.surface.withAlpha(215),
             borderRadius: BorderRadius.circular(widget.height / 2),
             border: Border.all(
               color: _hovered
                   ? AppColors.brand.withAlpha(160)
-                  : AppColors.surfaceBorder,
+                  : glassTileBorderColor(),
               width: 0.5,
             ),
             boxShadow: <BoxShadow>[
@@ -498,6 +535,9 @@ class _PillButtonState extends State<_PillButton> {
                 child: Text(
                   widget.item.label,
                   style: TextStyle(
+                    // The pill sits in an overlay with no Material ancestor,
+                    // where Android falls back to a monospace face.
+                    fontFamily: AppTypography.fontFamily,
                     fontSize: 13,
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w500,

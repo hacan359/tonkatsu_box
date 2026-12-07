@@ -7,6 +7,538 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
 
 ## [Unreleased]
 
+### Added
+
+- **Start date, finish date, time spent and replay count in the table view and in Copy as Text**
+
+  The collection table has four more columns: Started, Completed, Time Spent
+  and Replays. They start hidden and the Columns menu turns them on. Copy as
+  Text takes the `{started}`, `{finished}`, `{time}` and `{replays}` tokens.
+  Dates follow the date format from Settings.
+
+  * lib/features/collections/widgets/collection_table/table_fields.dart
+    (TableFields.started, TableFields.finished, TableFields.timeSpent,
+    TableFields.replays, TableFields.hiddenByDefault, tableColumnLabels): New
+    fields and their labels.
+  * lib/features/collections/widgets/collection_table/table_columns.dart
+    (buildCollectionTableColumns, isTableColumnHidden): Four columns; a
+    column missing from a saved layout takes its default visibility.
+  * lib/features/collections/widgets/collection_table/table_rows.dart
+    (buildCollectionTableRows): Cell values for the four columns.
+  * lib/features/collections/widgets/collection_table/collection_table_view.dart
+    (CollectionTableView): Passes the date format to the columns.
+  * lib/core/services/text_export_service.dart
+    (TextExportService.availableTokens, TextExportService.formatItem,
+    TextExportService.applyTemplate): Four tokens; `formatDate` and
+    `formatTime` parameters.
+  * lib/features/collections/widgets/copy_as_text_dialog.dart: Formats dates
+    and time with the app's settings and language.
+
+- **Random pick button on the home screen and in a collection**
+
+  A dice tile in the filter strip opens a random title out of the list on
+  screen. With no status filter it picks among Not Started and Planned titles;
+  with one it picks among the filtered titles. An empty pool shows a message.
+
+  * lib/shared/utils/random_item_pick.dart (pickRandomItem,
+    kRandomPickStatuses): New.
+  * lib/features/home/screens/all_items_screen.dart: The tile and the pick
+    over the visible items.
+  * lib/features/collections/widgets/collection_filter_bar.dart
+    (CollectionFilterBar.onRandom): The tile.
+  * lib/features/collections/screens/collection_screen.dart: Picks over the
+    filtered items of the collection.
+  * lib/l10n/app_en.arb, lib/l10n/app_ru.arb, lib/l10n/app_es.arb,
+    lib/l10n/app_fr.arb, lib/l10n/app_pt.arb, lib/l10n/app_zh.arb (randomPick,
+    randomPickEmpty): New strings.
+
+- **Glass app frame**
+
+  The app is laid out as glass panels over a wallpaper: a search row on top,
+  the menu rail on the left (a bottom band on phones) and the content panel.
+  A sub-screen's back button, title and actions sit in the top row; pages
+  switch with a shrink-and-grow transition. On a phone with the Glass style
+  the search block and the menu float over the content: pages take the full
+  width, lists scroll under the bars and a screen's filter strip sits in the
+  top block. The strip folds away while the list scrolls down and comes back
+  on the way up or when the list has nothing left to scroll; page-wide
+  backings line up with the edges of the bars. While the list scrolls down
+  the search row breaks into two panes: back and a magnifier on the left, the
+  screen's actions and settings on the right. A screen with neither search
+  nor title keeps the row split. The search field has no box of its own.
+
+  * lib/shared/navigation/app_frame.dart (AppFrame, frameChromeHeight): New.
+  * lib/shared/navigation/frame_chrome.dart (FrameChrome, FrameChromeController,
+    FrameChromeScope, FrameChromeBinding, FramePageObserver): New; a page lends its title, back
+    button, actions and filter strip to the top row.
+  * lib/shared/navigation/app_wallpaper.dart (AppWallpaper),
+    lib/shared/navigation/frame_metrics.dart,
+    lib/shared/navigation/zone_icon_button.dart (ZoneIconButton): New.
+  * lib/shared/widgets/frame_page.dart (FramePage): New; the body of every tab
+    and sub-screen.
+  * lib/shared/widgets/glass_panel.dart (GlassPanel, GlassTile),
+    lib/shared/widgets/chip_tile.dart (ChipTile),
+    lib/shared/widgets/image_placeholder.dart (ImagePlaceholder): New.
+  * lib/shared/navigation/app_shell.dart, lib/shared/navigation/app_top_bar.dart:
+    Render through AppFrame; the top bar hosts the lent chrome.
+  * lib/features/collections/screens/collection_screen.dart, lib/features/collections/screens/item_detail_screen.dart, lib/features/genre_cloud/screens/genre_cloud_screen.dart, lib/features/likes/screens/likes_screen.dart, lib/features/mood_grids/screens/mood_grid_detail_screen.dart, lib/features/personalization/screens/personalization_hub_screen.dart, lib/features/personalization/widgets/personalization_sub_screen.dart, lib/features/recommendations/screens/recommendations_screen.dart, lib/features/showcase/screens/showcase_screen.dart, lib/features/tier_lists/screens/tier_list_detail_screen.dart, and every screen under lib/features/settings/screens/: Moved onto FramePage.
+  * lib/shared/widgets/media_detail_view.dart,
+    lib/shared/widgets/media_detail/desktop_detail_layout.dart,
+    lib/shared/widgets/media_detail/mobile_detail_layout.dart,
+    lib/shared/widgets/media_detail/media_detail_backdrop.dart,
+    lib/shared/widgets/media_detail/detail_sections.dart,
+    lib/features/collections/widgets/item_detail/item_detail_app_bar.dart:
+    The title card lays out on glass tiles and lends its buttons to the top row.
+  * lib/shared/navigation/frame_inset.dart (frameFloats, frameStripInset,
+    FrameBarInsets, FrameRouteInset, FrameBleed, FrameStrip): New; a page
+    stays clear of the floating bars until its list opts in to run under them.
+  * lib/shared/navigation/frame_chrome.dart (FrameChrome.below,
+    FrameChromeController.belowOwner): A filter strip lent to the floating
+    top block; it folds on scroll down and unfolds for each new page.
+  * lib/shared/navigation/app_frame.dart (AppFrame): The strip follows the
+    page's own list and ignores lists nested in it.
+  * lib/shared/navigation/frame_inset.dart (frameBackingInset): New; the
+    statistics hero and the title card line up with the floating bars.
+  * lib/shared/theme/app_skin.dart (AppSkin.floatingBars),
+    lib/shared/theme/app_surface.dart (AppSurface.floatingBars,
+    AppSurface.floatingFill): New.
+  * lib/features/collections/screens/collection_screen.dart,
+    lib/features/collections/screens/home_screen.dart,
+    lib/features/collections/widgets/collection_filter_bar.dart,
+    lib/features/collections/widgets/collection_items_view.dart,
+    lib/features/genre_cloud/screens/genre_cloud_screen.dart,
+    lib/features/home/screens/all_items_screen.dart,
+    lib/features/likes/screens/likes_screen.dart,
+    lib/features/personalization/screens/personalization_hub_screen.dart,
+    lib/features/recommendations/screens/recommendations_screen.dart,
+    lib/features/releases/screens/releases_screen.dart,
+    lib/features/search/screens/search_screen.dart,
+    lib/features/search/widgets/browse_grid.dart,
+    lib/features/search/widgets/browse_sections_compact.dart,
+    lib/features/settings/screens/settings_screen.dart and the scrolling
+    settings sub-screens,
+    lib/features/showcase/screens/showcase_screen.dart,
+    lib/features/statistics/screens/statistics_screen.dart,
+    lib/features/statistics/views/statistics_view_mobile.dart,
+    lib/features/tier_lists/screens/tier_lists_screen.dart,
+    lib/features/wishlist/screens/wishlist_screen.dart,
+    lib/features/wishlist/widgets/wishlist_tag_header.dart,
+    lib/shared/widgets/media_detail/mobile_detail_layout.dart: Lists run under
+    the floating bars and lend their filter strip to the top block.
+  * lib/shared/widgets/draggable_fab.dart (DraggableFab): Stays above the
+    floating menu.
+  * lib/shared/navigation/frame_chrome.dart (FrameTopSplit): New; tells the
+    top row to split and carries the search's busy state back to the frame.
+  * lib/shared/navigation/app_frame.dart (AppFrame): Fades the top panel out
+    while the page scrolls down or the row has neither search nor title.
+  * lib/shared/navigation/app_top_bar.dart (AppTopBar): Draws the two panes;
+    the magnifier brings the row back and focuses the field. The field loses
+    its fill and border.
+  * lib/shared/navigation/frame_metrics.dart (kFrameFloatingBlurSigma): New.
+
+- **Dialogs, sheets and menus on glass**
+
+  * lib/shared/widgets/glass_dialog.dart (GlassDialog, GlassDialogOption,
+    GlassAlertDialog, GlassSheet, showGlassSheet, GlassDialogFrame): New.
+  * lib/shared/widgets/glass_popup_menu.dart (GlassPopupMenuButton,
+    GlassMenuRow, GlassMenuDivider): New.
+  * Dialog, bottom sheet and popup menu call sites under lib/features/ and
+    lib/shared/widgets/: Switched to the glass variants.
+
+- **Media-type filters as an icon strip with count badges**
+
+  * lib/shared/widgets/media_type_icon_strip.dart (MediaTypeIconStrip,
+    MediaTypeIconTile, StripActionTile): New.
+  * lib/shared/widgets/filter_segments.dart (FilterSegment,
+    StatusDropdownSegment, FilterDropdownSegment): Renamed from
+    chevron_filter_bar.dart; dropdowns open an arrowed glass menu.
+  * lib/features/collections/widgets/collection_filter_bar.dart,
+    lib/features/home/screens/all_items_screen.dart,
+    lib/features/search/widgets/filter_bar.dart,
+    lib/features/search/widgets/filter_bar_compact.dart,
+    lib/features/search/widgets/filter_control.dart: Use the strip.
+
+- **Style setting: Glass or Classic**
+
+  Settings → Appearance gains "Style" next to "Theme". Glass is clear liquid
+  glass in the iOS style: the search row, the menu, dialogs, sheets, menus and
+  floating buttons refract and blur what is under them, and pages lie straight
+  on your own photo or on the palette's background. Classic is the opaque
+  tiled look. Either works with any palette. With Glass,
+  "Wallpaper" sets your own picture behind the frame or resets it to the
+  palette's background (desktop and Android).
+
+  * lib/shared/theme/app_skin.dart (AppSkin, SkinAlpha),
+    lib/shared/theme/app_skin_id.dart (AppSkinId),
+    lib/shared/theme/app_surface.dart (AppSurface),
+    lib/shared/theme/skins/glass_skin.dart,
+    lib/shared/theme/skins/classic_skin.dart: New.
+  * lib/features/settings/providers/settings_provider.dart
+    (SettingsNotifier.setAppSkin, SettingsKeys.appSkin,
+    SettingsNotifier.pickWallpaper, SettingsNotifier.resetWallpaper,
+    SettingsKeys.wallpaperPath, SettingsState.wallpaperPath): New settings.
+  * lib/features/settings/screens/settings_screen.dart: "Style" picker and
+    "Wallpaper" options.
+  * lib/core/services/wallpaper_service.dart (WallpaperService,
+    WallpaperSaveException): New; keeps a copy of the picked image.
+  * lib/core/services/image_extension.dart (sanitizeImageExtension): New;
+    shared with lib/core/services/collection_hero_service.dart
+    (CollectionHeroService).
+  * lib/shared/navigation/app_wallpaper.dart (AppWallpaper): Shows the user's
+    picture under the skin's wash; without one, or when the file is
+    unreadable, the palette tile on either skin.
+  * lib/shared/widgets/glass_panel.dart (GlassPanel): On Glass a clear
+    refracting `GlassContainer`; overlays get a heavier blur.
+  * lib/shared/widgets/draggable_fab.dart (DraggableFab): Glass buttons on
+    Glass.
+  * lib/shared/navigation/app_frame.dart (AppFrame): No content panel on
+    Glass; the floating bars read the backdrop together.
+  * lib/features/search/widgets/filter_sheet.dart,
+    lib/features/collections/widgets/collection_filter_sheet.dart: No inner
+    tile on Glass.
+  * lib/main.dart: Warms up the glass shaders while the app state loads and
+    wraps the app for them.
+  * pubspec.yaml: liquid_glass_widgets.
+  * lib/app.dart: Applies the selected skin.
+  * lib/shared/theme/palettes/sakura_palette.dart: Deeper text colours.
+  * lib/l10n/app_*.arb (settingsSkin, settingsSkinSubtitle, settingsSkinGlass,
+    settingsSkinClassic, settingsWallpaper, settingsWallpaperSubtitle,
+    settingsWallpaperDefault, settingsWallpaperCustom, settingsWallpaperChoose,
+    settingsWallpaperReset, settingsWallpaperError): New keys.
+  * docs/THEMES.md: New.
+
+- **Volumetric logo on the splash screen**
+
+  The logo appears flat, then the clapperboard and tonkatsu pieces rise over
+  the backing with a side, a shadow and a highlight.
+
+  * lib/shared/widgets/volumetric_logo.dart (VolumetricLogo): New.
+  * lib/features/splash/screens/splash_screen.dart (SplashScreen): Uses it.
+  * assets/images/logo_layers/, pubspec.yaml: Logo layers.
+  * README.md, docs/assets/logo_volumetric.png: Static volumetric logo.
+
+- **Settings on tabs for wide windows**
+
+  From 800px up the settings page is split across five tabs — Profile, Data,
+  Appearance, Integrations, About — on a glass capsule whose active marker
+  slides to the chosen tab. Appearance is laid out as three groups: theme and
+  language, library, scale. Searching the settings looks across every tab.
+  Phones keep the single list.
+
+  * lib/shared/widgets/glass_tab_bar.dart (GlassTabBar, GlassTabOption): New.
+  * lib/features/settings/screens/settings_screen.dart
+    (_SettingsScreenState.build, _SettingsScreenState._buildTabs,
+    _SettingsScreenState._tabOption, _SettingsScreenState._appearanceThemeTiles,
+    _SettingsScreenState._appearanceLibraryTiles,
+    _SettingsScreenState._appearanceScaleTiles): Groups per tab; the wide
+    content column is 720px.
+  * lib/l10n/app_*.arb (settingsTabProfile, settingsTabData,
+    settingsAppearanceThemeLanguage, settingsAppearanceLibrary,
+    settingsAppearanceScale): New keys.
+
+- **Card style setting**
+
+  Settings → Appearance gains "Card style" with ten looks for poster cards in
+  grids. Classic is the poster with a caption under it. Cinema and Hover
+  sheet drop the caption and write the title on the picture. Shelf, Minimal
+  and Ribbon move status, progress and tags to new places. Tilt, Curved glass,
+  Slab and Jewel case give the poster depth.
+
+  * lib/shared/widgets/poster_look.dart (PosterLook, PosterLookScope,
+    PosterObject, PosterTilt, PosterCurvedGlass, PosterSlab, PosterJewel): New.
+  * lib/shared/widgets/media_poster_card.dart (MediaPosterCard): Lays the grid
+    card out per look.
+  * lib/shared/utils/poster_grid_delegate.dart (posterGridGeometry): Cinema and
+    Hover sheet cells take the bare poster ratio.
+  * lib/features/settings/providers/settings_provider.dart
+    (SettingsNotifier.setPosterLook, SettingsKeys.posterLook,
+    SettingsState.posterLook): New setting.
+  * lib/features/settings/screens/settings_screen.dart: "Card style" picker.
+  * lib/app.dart: Hands the selected look to the cards.
+  * lib/l10n/app_*.arb (settingsCardLook, settingsCardLookSubtitle,
+    settingsCardLookClassic, settingsCardLookCurved, settingsCardLookSlab,
+    settingsCardLookJewel, settingsCardLookCinema, settingsCardLookShelf,
+    settingsCardLookTilt, settingsCardLookKino, settingsCardLookMinimal,
+    settingsCardLookRibbon): New keys.
+
+- **HTTP proxy setting**
+
+  Settings → Data sources gains "Proxy": a switch, a host and a port. With it
+  on, the app sends its requests through that HTTP proxy and connects directly
+  when the proxy port is closed. Addresses on your own network (Kodi, LAN sync,
+  a selfhost server) connect directly. Desktop and Android.
+
+  * lib/core/services/app_proxy_config.dart (AppProxyConfig,
+    AppProxyConfig.findProxyForUri, AppProxyConfig.isLocalHost,
+    AppProxyConfig.isValidHost, AppProxyConfig.isValidPort): New.
+  * lib/core/services/app_http_overrides.dart
+    (AppHttpOverrides.createHttpClient): Routes each request by the live
+    proxy config.
+  * lib/features/settings/providers/settings_provider.dart
+    (SettingsNotifier.setProxyEnabled, SettingsNotifier.setProxyHost,
+    SettingsNotifier.setProxyPort, SettingsKeys.proxyEnabled,
+    SettingsKeys.proxyHost, SettingsKeys.proxyPort, SettingsState.proxyEnabled,
+    SettingsState.proxyHost, SettingsState.proxyPort): New settings.
+  * lib/features/settings/screens/proxy_settings_screen.dart
+    (ProxySettingsScreen): New.
+  * lib/features/settings/screens/settings_screen.dart: "Proxy" tile.
+  * lib/l10n/app_*.arb (settingsProxy, settingsProxySubtitle, settingsProxyHint,
+    settingsProxyEnabled, settingsProxyHost, settingsProxyPort,
+    settingsProxyInvalid): New keys.
+
+- **Search in the collection tag filter**
+
+  A collection with eight or more tags gets a search field in the tag row and
+  in the filter sheet. Typing narrows the chips by name; selected tags stay
+  visible.
+
+  * lib/features/collections/helpers/tag_name_filter.dart (filterTagsByName,
+    kTagSearchMinTags): New.
+  * lib/features/collections/widgets/tag_top_bar.dart (TagTopBar): Search chip
+    that opens an inline field.
+  * lib/features/collections/widgets/collection_filter_sheet.dart
+    (CollectionFilterSheet): Search field above the tag chips.
+
+- **Sorting for the list of tier lists and mood grids**
+
+  The list sorts by creation date, name or type, in either direction. A bar
+  above the list names the current order and opens the picker; the menu has
+  the same entry. The choice is saved per profile.
+
+  * packages/core/lib/models/board_list_sort_mode.dart (BoardListSortMode):
+    New.
+  * lib/shared/constants/board_list_sort_mode_ui.dart (BoardListSortModeUi):
+    New.
+  * lib/features/tier_lists/providers/board_list_sort_provider.dart
+    (boardListSortProvider, BoardListSortNotifier, kDefaultBoardListSort): New.
+  * lib/shared/widgets/list_sort_dialog.dart (ListSortDialog, ListSortOption,
+    ListSortChoice): New; the collections sort dialog, generic over the mode.
+  * lib/features/tier_lists/screens/tier_lists_screen.dart (TierListsScreen):
+    Sort bar, menu entry and the sorted merge.
+  * lib/features/collections/screens/home_screen.dart (HomeScreen): Uses
+    ListSortDialog.
+
+- **Duplicate title warning in the custom card form**
+
+  The form for a new custom card shows a note under the title when a card
+  with the same title exists. Case and outer spaces are ignored, and the
+  card can still be created.
+
+  * lib/features/collections/widgets/create_custom_item_dialog.dart
+    (CreateCustomItemDialog): Loads the titles of existing cards and checks
+    the field as it changes.
+
+- **Search on the Releases tab**
+
+  The top search field filters tracked releases by title, in the list and in
+  the calendar.
+
+  * lib/shared/navigation/search_providers.dart (releasesSearchQueryProvider,
+    searchContextFor): New query; every tab now has a search context.
+  * lib/features/releases/screens/releases_screen.dart (ReleasesScreen):
+    Filters events by the query.
+
+### Changed
+
+- **Card title and year in the top row on wide windows**
+
+  On a window 600 px or wider the top row of a title card shows the title and
+  the release year next to the back button.
+
+  * lib/features/collections/screens/item_detail_screen.dart: Lends the title
+    to the top row on wide windows.
+
+- **Russian label «Счётчик повторов» shortened to «Повторы»**
+
+  * lib/l10n/app_ru.arb (rewatchCountEdit): New text.
+
+- **Flutter 3.50, Dart 3.14 and current package versions**
+
+  The app builds on Flutter 3.50 with Material widgets from the `material_ui`
+  package. Save dialogs write the file themselves on every platform, and a
+  name typed without its extension gets the extension added on desktop.
+
+  * pubspec.yaml: Dart `^3.14.0`, Flutter `>=3.50.0`; adds `material_ui`; moves
+    `file_picker` to 13, `device_info_plus` to 13, `package_info_plus` to 10,
+    `sensors_plus` to 7, `permission_handler` to 13, `android_intent_plus` to 6,
+    `cached_network_image` to 4, `xml` to 7, `trina_grid` to 2.4 and
+    `shadcn_ui` to 0.57.
+  * packages/core/pubspec.yaml, server/pubspec.yaml: Dart `^3.14.0`.
+  * lib/l10n/app_localizations.dart (S.localizationsDelegates): Regenerated
+    with Flutter 3.50.2; the list holds `GlobalMaterialLocalizations.delegates`.
+  * Dockerfile: The web stage builds on Flutter's stable branch and follows
+    its head on every rebuild.
+  * android/settings.gradle.kts, android/gradle/wrapper/gradle-wrapper.properties,
+    android/gradle.properties, android/app/build.gradle.kts: Gradle 9.5.0,
+    Android Gradle Plugin 9.3.1, Kotlin 2.4.20, compile SDK 37.
+  * analysis_options.yaml: Adds `unawaited_futures` and the async, web and
+    likely-mistake rule groups; drops `avoid_null_checks_in_equality_operators`.
+  * lib/shared/services/file_dialogs.dart (saveBytesWithDialog,
+    PickedFileBytes.readBytesOrNull): New; every save and pick site goes
+    through them.
+  * lib/shared/constants/localization_delegates.dart
+    (kAppLocalizationsDelegates): New.
+  * lib/shared/widgets/legacy_material_bridge.dart (LegacyMaterialBridge),
+    lib/features/collections/widgets/collection_table/legacy_grid_scope.dart
+    (LegacyGridScope): New; theme and Material ancestors for packages still
+    built on the in-SDK Material library.
+  * lib/features/collections/widgets/collection_table/table_style.dart
+    (collectionTableConfiguration): Column resize grip and sort arrows sit at
+    the column edge.
+
+- **Author review on the wide item card**
+
+  The two-column item card shows the author review under the notes.
+
+  * lib/shared/widgets/media_detail/desktop_detail_layout.dart
+    (DesktopDetailLayout): Adds the author section.
+
+- **Settings descriptions in the secondary text colour**
+
+  Group headers, group captions, tile descriptions and the value on the right
+  of a tile share one colour; only the chevrons stay muted.
+
+  * lib/features/settings/widgets/settings_group.dart (SettingsGroup.build),
+    lib/features/settings/widgets/settings_tile.dart (SettingsTile.build):
+    textTertiary → textSecondary.
+
+- **Completing a series asks about its unwatched episodes**
+
+  Setting a series to Completed while episodes are unmarked offers to mark
+  the rest with today's date or to complete without marking. Only Completed
+  to Not started removes the marks, after asking; every other status keeps
+  them. A bulk status change asks once for the whole selection.
+
+  * lib/features/collections/helpers/status_episodes_prompt.dart
+    (askEpisodeSync): New.
+  * lib/features/collections/providers/collections_provider.dart
+    (syncEpisodesToStatus): Erases marks only on Completed to Not started.
+    (CollectionItemsNotifier.loadedItem): New.
+  * lib/features/collections/providers/episode_tracker_provider.dart
+    (EpisodeTrackerNotifier.unwatchedEpisodeCount,
+    EpisodeTrackerNotifier.hasWatchedEpisodes): New.
+  * lib/features/collections/helpers/bulk_operations.dart
+    (BulkOperations.updateItemsStatus): Takes `syncEpisodes`.
+  * lib/features/collections/screens/item_detail_screen.dart,
+    lib/features/collections/widgets/collection_items_view.dart,
+    lib/features/collections/widgets/bulk_action_bar.dart,
+    lib/features/home/screens/all_items_screen.dart: Ask before the change.
+  * lib/l10n/app_*.arb (completeEpisodesTitle, completeEpisodesBody,
+    completeEpisodesMarkRest, completeEpisodesKeep, clearEpisodesTitle,
+    clearEpisodesBody, clearEpisodesRemove, clearEpisodesKeep): New strings.
+
+- **Season posters are centred**
+
+  The season grid sits in the middle of the card as one block. Opening a
+  season keeps the tapped poster where it was on screen.
+
+  * lib/features/collections/widgets/episode_tracker_section.dart
+    (SeasonsListWidget): Centres the grid and holds the scroll position on a
+    pick.
+
+- **Personalization landing has no search field**
+
+  The field returns on a section that filters.
+
+  * lib/features/personalization/screens/personalization_hub_screen.dart
+    (PersonalizationHubScreen): Opts out of the top-row search.
+
+### Removed
+
+- **Old per-screen chrome**
+
+  * lib/shared/widgets/glass_app_bar.dart (GlassAppBar),
+    lib/shared/widgets/sub_screen_title_bar.dart (SubScreenTitleBar),
+    lib/shared/widgets/frame_inset.dart,
+    lib/shared/extensions/bottom_inset_extension.dart,
+    lib/features/search/widgets/platform_filter_sheet.dart (PlatformFilterSheet):
+    Removed.
+
+### Fixed
+
+- **Floating button menu opens next to its button at any interface scale**
+
+  * lib/shared/widgets/draggable_fab.dart: The menu takes the button's
+    position in the navigator's coordinates.
+
+- **Long labels show in full**
+
+  * lib/shared/widgets/glass_tab_bar.dart: Each settings tab takes its
+    label's width, so "О приложении" fits.
+  * lib/shared/widgets/draggable_fab.dart: Floating-menu items grow to 320 px,
+    capped by the screen width.
+  * lib/features/personalization/widgets/hub_stats_preview.dart: The
+    statistics card shows only the metrics that fit whole.
+  * lib/features/wishlist/widgets/wishlist_tile.dart: On phones the three
+    row buttons fold into one menu button.
+
+- **Dialog buttons sit in one row**
+
+  * lib/shared/widgets/glass_dialog.dart: Filled and outlined actions drop
+    the theme's infinite minimum width, which stacked them vertically.
+
+- **Trakt ZIP import starts instead of failing with an isolate error**
+
+  * lib/core/import/sources/trakt/trakt_import_service.dart
+    (TraktImportService.import): Parses the archive through a static helper.
+
+- **Trakt import reads exports split into numbered files**
+
+  Watched movies and ratings stored as `watched-movies-1.json`,
+  `ratings-movies-1.json` and so on are counted and imported.
+
+  * lib/core/import/sources/trakt/trakt_import_service.dart
+    (TraktImportService.validateZip, TraktImportService.import): Merge the
+    numbered pages of a section.
+
+- **Release cards fit their height on narrow screens**
+
+  A card too short for its text leaves out the genre row.
+
+  * lib/features/showcase/widgets/release_card.dart (ReleaseCard): Genres
+    share the leftover height with the description.
+  * lib/shared/widgets/genre_chip.dart (GenreChip.heightFor): New.
+
+- **"Refresh from source" works for TMDB animated movies**
+
+  * lib/features/collections/helpers/item_refresh.dart: An animation item
+    without the series flag is refetched as a movie.
+
+- **Selfhost web client loads after a server update**
+
+  The server asks the browser to revalidate every file of the web client, and
+  `docker compose build` pulls the current base images.
+
+  * server/lib/src/app_handler.dart (_webHandler): `Cache-Control: no-cache`
+    on every static file.
+  * docker-compose.yml: `pull: true` for the build.
+
+- **Marking a season watched keeps the dates of episodes already watched**
+
+  * lib/features/collections/providers/episode_tracker_provider.dart
+    (EpisodeTrackerNotifier.toggleSeason): Stamps only the unmarked episodes.
+
+- **Context menus open at the cursor**
+
+  * lib/shared/utils/menu_position.dart (toMenuSpace, menuRectAt): New.
+  * lib/features/collections/screens/home_screen.dart,
+    lib/features/collections/widgets/collection_items_view.dart,
+    lib/features/collections/widgets/canvas_context_menu.dart,
+    lib/features/collections/widgets/screenscraper_gallery_section.dart,
+    lib/features/collections/widgets/collection_table/cells/status_cell.dart,
+    lib/features/home/screens/all_items_screen.dart,
+    lib/features/mood_grids/screens/mood_grid_detail_screen.dart,
+    lib/features/tier_lists/screens/tier_lists_screen.dart,
+    lib/features/wishlist/widgets/wishlist_tile.dart,
+    lib/shared/widgets/rating_popup.dart: Position the menu in the tab's own
+    space.
+
+- **Closing a dialog while the system file picker is open no longer shows an error**
+
+  * lib/features/collections/widgets/dialogs/add_image_dialog.dart,
+    lib/features/settings/content/mal_import_content.dart: Check `mounted`
+    after the pick.
+
 ## [0.46.0] - 2026-11-01
 
 ### Added
@@ -11069,4 +11601,3 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
 - Изменён `SettingsNotifier.clearSettings()` — очищает также SteamGridDB API ключ
 - Изменён `settings_screen.dart` — добавлены секции SteamGridDB API и Developer Tools
 - Обновлены тесты `settings_state_test.dart` и `settings_screen_test.dart` для покрытия новых полей
-

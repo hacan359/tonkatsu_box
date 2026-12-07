@@ -1,11 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../constants/platform_features.dart';
 import '../theme/app_spacing.dart';
+import 'glass_dialog.dart';
 
 const String _isoPattern = 'yyyy-MM-dd';
 
@@ -59,7 +60,7 @@ Future<DualDateResult?> showDualDatePickerResult({
   bool allowClear = false,
   bool allowBoth = false,
 }) {
-  return showDialog<DualDateResult>(
+  return showGlassDialog<DualDateResult>(
     context: context,
     builder: (BuildContext ctx) => DualDatePickerDialog(
       initialDate: initialDate,
@@ -238,7 +239,7 @@ class _DualDatePickerDialogState extends State<DualDatePickerDialog> {
       math.max(_minHeight, maxHeight),
     );
 
-    return Dialog(
+    return GlassDialogFrame(
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: SingleChildScrollView(
         child: SizedBox(

@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:core/models/image_type.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -18,6 +18,7 @@ import '../models/showcase_item.dart';
 import '../providers/showcase_clock_provider.dart';
 import '../utils/release_labels.dart';
 import '../utils/showcase_cover.dart';
+import '../../../shared/widgets/glass_panel.dart';
 
 /// Cover left, text right, at a fixed height so the grid never measures a
 /// card; only the countdown line listens to the clock.
@@ -64,7 +65,7 @@ class ReleaseCard extends StatelessWidget {
     final double? rating = item.rating;
 
     return Material(
-      color: AppColors.surface,
+      color: glassTileColor(),
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -117,17 +118,12 @@ class ReleaseCard extends StatelessWidget {
                       ),
                     ],
                     Expanded(
-                      child: description == null || description.isEmpty
-                          ? const SizedBox.shrink()
-                          : _FittedDescription(text: description),
-                    ),
-                    if (item.genres.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: AppSpacing.xs),
-                      _GenreChips(
+                      child: _Tail(
+                        description: description,
                         genres: item.genres.take(_maxGenres).toList(),
                         accent: accent,
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ),
@@ -168,9 +164,7 @@ class _Countdown extends ConsumerWidget {
           releaseDateText(item, locale),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTypography.caption.copyWith(
-            color: AppColors.textSecondary,
-          ),
+          style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
         ),
       ],
     );
@@ -195,7 +189,7 @@ class _Cover extends StatelessWidget {
     );
     final ({ImageType type, String id}) cache = showcaseCoverCache(item);
     final Widget placeholder = Container(
-      color: AppColors.surfaceLight,
+      color: glassTileColor(),
       alignment: Alignment.center,
       child: Icon(
         MediaTypeTheme.placeholderIconFor(item.mediaType),
@@ -238,6 +232,50 @@ class _Cover extends StatelessWidget {
   }
 }
 
+/// The height the fixed lines leave: genres only if they fit whole. Mixed
+/// scripts run taller than their style says, so no place is promised.
+class _Tail extends StatelessWidget {
+  const _Tail({
+    required this.description,
+    required this.genres,
+    required this.accent,
+  });
+
+  final String? description;
+  final List<String> genres;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? description = this.description;
+    final double chipsHeight = GenreChip.heightFor(context).ceilToDouble();
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final bool showGenres =
+            genres.isNotEmpty &&
+            constraints.maxHeight >= chipsHeight + AppSpacing.xs;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(
+              child: description == null || description.isEmpty
+                  ? const SizedBox.shrink()
+                  : _FittedDescription(text: description),
+            ),
+            if (showGenres) ...<Widget>[
+              const SizedBox(height: AppSpacing.xs),
+              SizedBox(
+                height: chipsHeight,
+                child: _GenreChips(genres: genres, accent: accent),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// As many lines as the leftover height fits, so the card never overflows
 /// and never leaves an awkward half-line.
 class _FittedDescription extends StatelessWidget {
@@ -247,8 +285,9 @@ class _FittedDescription extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextStyle style =
-        AppTypography.caption.copyWith(color: AppColors.textTertiary);
+    final TextStyle style = AppTypography.caption.copyWith(
+      color: AppColors.textTertiary,
+    );
     final double lineHeight = MediaQuery.textScalerOf(context)
         .scale((style.fontSize ?? 12) * (style.height ?? 1.3));
     return LayoutBuilder(

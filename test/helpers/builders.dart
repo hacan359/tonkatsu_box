@@ -54,11 +54,12 @@ SteamOwnedGame createTestSteamOwnedGame({
 
 LibraryStats createEmptyLibraryStats({
   StatsPeriod period = const StatsPeriod.allTime(),
+  LibraryTotals totals = const LibraryTotals.empty(),
 }) {
   return LibraryStats(
     period: period,
     availableYears: const <int>[],
-    totals: const LibraryTotals.empty(),
+    totals: totals,
     units: const UnitsWatched.empty(),
     typeStatus: const <MediaType, Map<ItemStatus, int>>{},
     likedByType: const <MediaType, int>{},
