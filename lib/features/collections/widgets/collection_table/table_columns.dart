@@ -311,8 +311,10 @@ List<TrinaColumn> buildCollectionTableColumns({
       type: TrinaColumnType.text(),
       width: 120,
       sortable: sortable,
-      text: (CollectionItem item) =>
-          item.startedAt == null ? '' : formatDate(item.startedAt!),
+      text: (CollectionItem item) {
+        final DateTime? started = item.startedAt;
+        return started == null ? '' : formatDate(started);
+      },
     ),
     _captionColumn(
       title: l.activityDatesCompleted,
@@ -320,8 +322,10 @@ List<TrinaColumn> buildCollectionTableColumns({
       type: TrinaColumnType.text(),
       width: 120,
       sortable: sortable,
-      text: (CollectionItem item) =>
-          item.completedAt == null ? '' : formatDate(item.completedAt!),
+      text: (CollectionItem item) {
+        final DateTime? finished = item.completedAt;
+        return finished == null ? '' : formatDate(finished);
+      },
     ),
     _captionColumn(
       title: l.timeSpentTitle,

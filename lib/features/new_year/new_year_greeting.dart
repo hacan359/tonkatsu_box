@@ -35,6 +35,15 @@ Future<void> maybeShowNewYearGreeting(
   BuildContext context,
   WidgetRef ref,
 ) async {
+  // Never throws: the release notes wait on this future.
+  try {
+    await _showGreetingIfDue(context, ref);
+  } on Object catch (error, stack) {
+    _log.warning('New Year greeting failed', error, stack);
+  }
+}
+
+Future<void> _showGreetingIfDue(BuildContext context, WidgetRef ref) async {
   final SharedPreferences prefs = ref.read(sharedPreferencesProvider);
   if (!isNewYearGreetingDue(prefs, ref.read(newYearClockProvider)())) return;
   // Marked before showing: a launch killed mid-greeting must not repeat it.

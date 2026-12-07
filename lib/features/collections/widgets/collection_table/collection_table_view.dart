@@ -257,9 +257,18 @@ class _CollectionTableViewState extends ConsumerState<CollectionTableView> {
 
   /// Filterable columns: every labelled column except favorite (a boolean,
   /// not meaningfully text/equals-filterable).
+  // Activity cells hold ISO dates and raw minutes for sorting, so a filter
+  // typed against what the cell shows would never match.
+  static const Set<String> _unfilterable = <String>{
+    TableFields.favorite,
+    TableFields.started,
+    TableFields.finished,
+    TableFields.timeSpent,
+  };
+
   Map<String, String> _filterableColumns(S l) => <String, String>{
     for (final MapEntry<String, String> e in tableColumnLabels(l).entries)
-      if (e.key != TableFields.favorite) e.key: e.value,
+      if (!_unfilterable.contains(e.key)) e.key: e.value,
   };
 
   Future<void> _openFilterDialog() async {

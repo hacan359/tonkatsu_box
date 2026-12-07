@@ -149,7 +149,7 @@ class _GlassTabBarState<T> extends State<GlassTabBar<T>>
     );
   }
 
-  // Equal cells clip a long label ("О приложении") while short ones have
+  // Equal cells clip a long label (Russian "About") while short ones have
   // room to spare, so each cell gets its label's width plus an equal share.
   List<double> _cellWidths(BuildContext context, double available) {
     final TextScaler scaler = MediaQuery.textScalerOf(context);
