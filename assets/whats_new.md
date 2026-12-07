@@ -1,23 +1,26 @@
-# 0.46.0
+# 0.47.0
 
-**めんどくせ 0.46**
+**The last big update of the year**
 
-**Cards show who made them.** Directors, creators, studios, developers and publishers, right on the card. Tap a name to see the rest of their work in your collection.
+This one turned out huge: a redesign almost everywhere, a new glass style and new card looks. You can now set your favourite picture or even a GIF as the wallpaper and make the app look like nobody else's.
 
-**Refresh many cards at once.** Select them and press "Refresh from source".
+We did not get to everything we planned. The next updates will finish what is still on the list.
 
-**Zoom the whole app.** Ctrl + wheel on desktop, a slider in Settings on the phone.
+We also fixed a lot of bugs and added the small improvements you asked for. Thank you for staying with Tonkatsu Box. We won't get another chance to say it, so: Happy New Year!
 
-**A new card layout.** Two columns on wide windows, a floating glass bar, seasons as posters.
+**What's new**
 
-**Rate a season.** Each season of a series gets its own rating.
-
-**"Stopped at" on the card.** The page, the chapter, the episode or the track you are on, right in the progress block.
-
-- Import straight from a collection.
-- Two new themes: PS1 Retro and Eva Azure, by shingo110.
-- Search finds movies by director and games by developer.
-- Bigger badges on cards for phones.
+- Liquid glass over a wallpaper: your own picture or GIF behind the app, or the classic opaque look in Settings → Appearance → Style.
+- Ten card styles for posters in grids.
+- Random pick: the dice button opens a title you have not started yet.
+- Start date, finish date, time spent and replays in the table view and in Copy as Text.
+- Finishing a series asks what to do with the unwatched episodes.
+- Settings on tabs on wide windows.
+- Sort the list of tier lists and mood grids.
+- Search on the Releases tab.
+- An HTTP proxy setting.
+- Search in the collection tag filter.
+- A warning when a custom card duplicates a title you already have.
 
 A friendly reminder: our cozy [Discord](https://discord.gg/JZVNPF7cS2) server is where you can directly influence
 which features get built. And if you use the app but have not starred it on

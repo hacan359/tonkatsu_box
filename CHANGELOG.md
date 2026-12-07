@@ -7,6 +7,8 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
 
 ## [Unreleased]
 
+## [0.47.0] - 2026-12-07
+
 ### Added
 
 - **Start date, finish date, time spent and replay count in the table view and in Copy as Text**

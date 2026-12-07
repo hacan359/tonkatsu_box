@@ -1,0 +1,7 @@
+v0.47.0
+
+* Liquid glass redesign over your own wallpaper, picture or GIF.
+* Ten card styles for posters in grids.
+* Random pick opens a title you have not started yet.
+* Start and finish dates, time spent and replays in the table and Copy as Text.
+* Settings on tabs, HTTP proxy, search on the Releases tab.
