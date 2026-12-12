@@ -4,6 +4,7 @@
 import 'package:core/database/dao/movie_dao.dart';
 import 'package:core/models/data_source.dart';
 import 'package:core/models/movie.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 
 /// Server-side entry point: runs [method] on a real [MovieDao].
@@ -24,52 +25,13 @@ Future<Object?> dispatchMovieDao(
             ? decodeEnum<DataSource>(args['source'], DataSource.values)
             : DataSource.tmdb,
       );
-      return encodeNullable<Movie>(
-        value,
-        (Movie v) => <String, Object?>{
-          'tmdbId': encodeInt(v.tmdbId),
-          'title': v.title,
-          'originalTitle': v.originalTitle,
-          'posterUrl': v.posterUrl,
-          'backdropUrl': v.backdropUrl,
-          'overview': v.overview,
-          'genres': v.genres?.map((String e) => e).toList(),
-          'releaseYear': encodeIntOrNull(v.releaseYear),
-          'rating': v.rating,
-          'runtime': encodeIntOrNull(v.runtime),
-          'directors': v.directors?.map((String e) => e).toList(),
-          'studios': v.studios?.map((String e) => e).toList(),
-          'externalUrl': v.externalUrl,
-          'cachedAt': encodeIntOrNull(v.cachedAt),
-          'source': encodeEnum(v.source),
-        },
-      );
+      return encodeNullable<Movie>(value, encodeMovie);
 
     case 'getMoviesByTmdbIds':
       final List<Movie> value = await dao.getMoviesByTmdbIds(
         asList(args['tmdbIds']).map((Object? e) => decodeInt(e)).toList(),
       );
-      return value
-          .map(
-            (Movie e) => <String, Object?>{
-              'tmdbId': encodeInt(e.tmdbId),
-              'title': e.title,
-              'originalTitle': e.originalTitle,
-              'posterUrl': e.posterUrl,
-              'backdropUrl': e.backdropUrl,
-              'overview': e.overview,
-              'genres': e.genres?.map((String e) => e).toList(),
-              'releaseYear': encodeIntOrNull(e.releaseYear),
-              'rating': e.rating,
-              'runtime': encodeIntOrNull(e.runtime),
-              'directors': e.directors?.map((String e) => e).toList(),
-              'studios': e.studios?.map((String e) => e).toList(),
-              'externalUrl': e.externalUrl,
-              'cachedAt': encodeIntOrNull(e.cachedAt),
-              'source': encodeEnum(e.source),
-            },
-          )
-          .toList();
+      return value.map((Movie e) => encodeMovie(e)).toList();
 
     case 'getTmdbGenreMap':
       final Map<String, String> value = await dao.getTmdbGenreMap(
@@ -79,80 +41,12 @@ Future<Object?> dispatchMovieDao(
       return value.map((String k, String v) => MapEntry<String, Object?>(k, v));
 
     case 'upsertMovie':
-      await dao.upsertMovie(
-        Movie(
-          tmdbId: decodeInt(asObject(args['movie'])['tmdbId']),
-          title: asObject(args['movie'])['title'] as String,
-          originalTitle: asObject(args['movie'])['originalTitle'] as String?,
-          posterUrl: asObject(args['movie'])['posterUrl'] as String?,
-          backdropUrl: asObject(args['movie'])['backdropUrl'] as String?,
-          overview: asObject(args['movie'])['overview'] as String?,
-          genres: asObject(args['movie'])['genres'] == null
-              ? null
-              : asList(
-                  asObject(args['movie'])['genres'],
-                ).map((Object? e) => e as String).toList(),
-          releaseYear: decodeIntOrNull(asObject(args['movie'])['releaseYear']),
-          rating: (asObject(args['movie'])['rating'] as num?)?.toDouble(),
-          runtime: decodeIntOrNull(asObject(args['movie'])['runtime']),
-          directors: asObject(args['movie'])['directors'] == null
-              ? null
-              : asList(
-                  asObject(args['movie'])['directors'],
-                ).map((Object? e) => e as String).toList(),
-          studios: asObject(args['movie'])['studios'] == null
-              ? null
-              : asList(
-                  asObject(args['movie'])['studios'],
-                ).map((Object? e) => e as String).toList(),
-          externalUrl: asObject(args['movie'])['externalUrl'] as String?,
-          cachedAt: decodeIntOrNull(asObject(args['movie'])['cachedAt']),
-          source: decodeEnum<DataSource>(
-            asObject(args['movie'])['source'],
-            DataSource.values,
-          ),
-        ),
-      );
+      await dao.upsertMovie(decodeMovie(args['movie']));
       return null;
 
     case 'upsertMovies':
       await dao.upsertMovies(
-        asList(args['movies'])
-            .map(
-              (Object? e) => Movie(
-                tmdbId: decodeInt(asObject(e)['tmdbId']),
-                title: asObject(e)['title'] as String,
-                originalTitle: asObject(e)['originalTitle'] as String?,
-                posterUrl: asObject(e)['posterUrl'] as String?,
-                backdropUrl: asObject(e)['backdropUrl'] as String?,
-                overview: asObject(e)['overview'] as String?,
-                genres: asObject(e)['genres'] == null
-                    ? null
-                    : asList(
-                        asObject(e)['genres'],
-                      ).map((Object? e) => e as String).toList(),
-                releaseYear: decodeIntOrNull(asObject(e)['releaseYear']),
-                rating: (asObject(e)['rating'] as num?)?.toDouble(),
-                runtime: decodeIntOrNull(asObject(e)['runtime']),
-                directors: asObject(e)['directors'] == null
-                    ? null
-                    : asList(
-                        asObject(e)['directors'],
-                      ).map((Object? e) => e as String).toList(),
-                studios: asObject(e)['studios'] == null
-                    ? null
-                    : asList(
-                        asObject(e)['studios'],
-                      ).map((Object? e) => e as String).toList(),
-                externalUrl: asObject(e)['externalUrl'] as String?,
-                cachedAt: decodeIntOrNull(asObject(e)['cachedAt']),
-                source: decodeEnum<DataSource>(
-                  asObject(e)['source'],
-                  DataSource.values,
-                ),
-              ),
-            )
-            .toList(),
+        asList(args['movies']).map((Object? e) => decodeMovie(e)).toList(),
       );
       return null;
 

@@ -3,6 +3,7 @@
 
 import 'package:core/database/dao/mangabaka_genre_dao.dart';
 import 'package:core/models/mangabaka_genre.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -19,14 +20,6 @@ class RemoteMangaBakaGenreDao implements MangaBakaGenreDao {
       'getAll',
       <String, Object?>{},
     );
-    return asList(result)
-        .map(
-          (Object? e) => MangaBakaGenre(
-            key: asObject(e)['key'] as String,
-            name: asObject(e)['name'] as String,
-            isAdult: asObject(e)['isAdult'] as bool,
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeMangaBakaGenre(e)).toList();
   }
 }

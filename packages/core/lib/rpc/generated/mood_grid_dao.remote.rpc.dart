@@ -6,6 +6,7 @@ import 'package:core/models/data_source.dart';
 import 'package:core/models/media_type.dart';
 import 'package:core/models/mood_grid.dart';
 import 'package:core/models/mood_grid_cell.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -30,28 +31,16 @@ class RemoteMoodGridDao implements MoodGridDao {
     int cols = 5,
     List<MoodGridCellSpec> cellSpecs = const <MoodGridCellSpec>[],
   }) async {
-    final Object? result = await _transport.call(
-      'MoodGridDao',
-      'createMoodGrid',
-      <String, Object?>{
-        'name': name,
-        'rows': encodeInt(rows),
-        'cols': encodeInt(cols),
-        'cellSpecs': cellSpecs
-            .map((MoodGridCellSpec e) => <String, Object?>{'label': e.label})
-            .toList(),
-      },
-    );
-    return MoodGrid(
-      id: decodeInt(asObject(result)['id']),
-      name: asObject(result)['name'] as String,
-      rows: decodeInt(asObject(result)['rows']),
-      cols: decodeInt(asObject(result)['cols']),
-      createdAt: decodeDateTime(asObject(result)['createdAt']),
-      updatedAt: decodeDateTime(asObject(result)['updatedAt']),
-      captionTemplate: asObject(result)['captionTemplate'] as String?,
-      cellLabelTemplate: asObject(result)['cellLabelTemplate'] as String?,
-    );
+    final Object? result = await _transport
+        .call('MoodGridDao', 'createMoodGrid', <String, Object?>{
+          'name': name,
+          'rows': encodeInt(rows),
+          'cols': encodeInt(cols),
+          'cellSpecs': cellSpecs
+              .map((MoodGridCellSpec e) => encodeMoodGridCellSpec(e))
+              .toList(),
+        });
+    return decodeMoodGrid(result);
   }
 
   @override
@@ -69,20 +58,7 @@ class RemoteMoodGridDao implements MoodGridDao {
       'getAllMoodGrids',
       <String, Object?>{},
     );
-    return asList(result)
-        .map(
-          (Object? e) => MoodGrid(
-            id: decodeInt(asObject(e)['id']),
-            name: asObject(e)['name'] as String,
-            rows: decodeInt(asObject(e)['rows']),
-            cols: decodeInt(asObject(e)['cols']),
-            createdAt: decodeDateTime(asObject(e)['createdAt']),
-            updatedAt: decodeDateTime(asObject(e)['updatedAt']),
-            captionTemplate: asObject(e)['captionTemplate'] as String?,
-            cellLabelTemplate: asObject(e)['cellLabelTemplate'] as String?,
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeMoodGrid(e)).toList();
   }
 
   @override
@@ -92,26 +68,7 @@ class RemoteMoodGridDao implements MoodGridDao {
       'getCells',
       <String, Object?>{'gridId': encodeInt(gridId)},
     );
-    return asList(result)
-        .map(
-          (Object? e) => MoodGridCell(
-            id: decodeInt(asObject(e)['id']),
-            gridId: decodeInt(asObject(e)['gridId']),
-            position: decodeInt(asObject(e)['position']),
-            label: asObject(e)['label'] as String?,
-            mediaType: decodeEnumOrNull<MediaType>(
-              asObject(e)['mediaType'],
-              MediaType.values,
-            ),
-            externalId: decodeIntOrNull(asObject(e)['externalId']),
-            platformId: decodeIntOrNull(asObject(e)['platformId']),
-            source: decodeEnumOrNull<DataSource>(
-              asObject(e)['source'],
-              DataSource.values,
-            ),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeMoodGridCell(e)).toList();
   }
 
   @override
@@ -121,19 +78,7 @@ class RemoteMoodGridDao implements MoodGridDao {
       'getMoodGridById',
       <String, Object?>{'id': encodeInt(id)},
     );
-    return decodeNullable<MoodGrid>(
-      result,
-      (Object? v) => MoodGrid(
-        id: decodeInt(asObject(v)['id']),
-        name: asObject(v)['name'] as String,
-        rows: decodeInt(asObject(v)['rows']),
-        cols: decodeInt(asObject(v)['cols']),
-        createdAt: decodeDateTime(asObject(v)['createdAt']),
-        updatedAt: decodeDateTime(asObject(v)['updatedAt']),
-        captionTemplate: asObject(v)['captionTemplate'] as String?,
-        cellLabelTemplate: asObject(v)['cellLabelTemplate'] as String?,
-      ),
-    );
+    return decodeNullable<MoodGrid>(result, decodeMoodGrid);
   }
 
   @override

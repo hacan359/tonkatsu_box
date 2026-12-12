@@ -3,6 +3,7 @@
 
 import 'package:core/database/dao/global_tag_dao.dart';
 import 'package:core/models/tag.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 
 /// Server-side entry point: runs [method] on a real [GlobalTagDao].
@@ -39,14 +40,7 @@ Future<Object?> dispatchGlobalTagDao(
         color: decodeIntOrNull(args['color']),
         textColor: decodeIntOrNull(args['textColor']),
       );
-      return <String, Object?>{
-        'id': encodeInt(value.id),
-        'name': value.name,
-        'createdAt': encodeInt(value.createdAt),
-        'color': encodeIntOrNull(value.color),
-        'textColor': encodeIntOrNull(value.textColor),
-        'sortOrder': encodeInt(value.sortOrder),
-      };
+      return encodeTag(value);
 
     case 'delete':
       await dao.delete(decodeInt(args['id']));
@@ -54,18 +48,7 @@ Future<Object?> dispatchGlobalTagDao(
 
     case 'getAll':
       final List<Tag> value = await dao.getAll();
-      return value
-          .map(
-            (Tag e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'name': e.name,
-              'createdAt': encodeInt(e.createdAt),
-              'color': encodeIntOrNull(e.color),
-              'textColor': encodeIntOrNull(e.textColor),
-              'sortOrder': encodeInt(e.sortOrder),
-            },
-          )
-          .toList();
+      return value.map((Tag e) => encodeTag(e)).toList();
 
     case 'getAllItemTags':
       final Map<int, List<int>> value = await dao.getAllItemTags();
@@ -78,17 +61,7 @@ Future<Object?> dispatchGlobalTagDao(
 
     case 'getById':
       final Tag? value = await dao.getById(decodeInt(args['id']));
-      return encodeNullable<Tag>(
-        value,
-        (Tag v) => <String, Object?>{
-          'id': encodeInt(v.id),
-          'name': v.name,
-          'createdAt': encodeInt(v.createdAt),
-          'color': encodeIntOrNull(v.color),
-          'textColor': encodeIntOrNull(v.textColor),
-          'sortOrder': encodeInt(v.sortOrder),
-        },
-      );
+      return encodeNullable<Tag>(value, encodeTag);
 
     case 'getTagIdsByItem':
       final List<int> value = await dao.getTagIdsByItem(
@@ -178,18 +151,7 @@ Future<Object?> dispatchGlobalTagDao(
 
     case 'upsertAll':
       await dao.upsertAll(
-        asList(args['tags'])
-            .map(
-              (Object? e) => Tag(
-                id: decodeInt(asObject(e)['id']),
-                name: asObject(e)['name'] as String,
-                createdAt: decodeInt(asObject(e)['createdAt']),
-                color: decodeIntOrNull(asObject(e)['color']),
-                textColor: decodeIntOrNull(asObject(e)['textColor']),
-                sortOrder: decodeInt(asObject(e)['sortOrder']),
-              ),
-            )
-            .toList(),
+        asList(args['tags']).map((Object? e) => decodeTag(e)).toList(),
       );
       return null;
 

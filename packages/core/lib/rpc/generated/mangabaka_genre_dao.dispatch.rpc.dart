@@ -3,6 +3,7 @@
 
 import 'package:core/database/dao/mangabaka_genre_dao.dart';
 import 'package:core/models/mangabaka_genre.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 
 /// Server-side entry point: runs [method] on a real [MangaBakaGenreDao].
@@ -14,15 +15,7 @@ Future<Object?> dispatchMangaBakaGenreDao(
   switch (method) {
     case 'getAll':
       final List<MangaBakaGenre> value = await dao.getAll();
-      return value
-          .map(
-            (MangaBakaGenre e) => <String, Object?>{
-              'key': e.key,
-              'name': e.name,
-              'isAdult': e.isAdult,
-            },
-          )
-          .toList();
+      return value.map((MangaBakaGenre e) => encodeMangaBakaGenre(e)).toList();
 
     default:
       throw RpcCodecException('MangaBakaGenreDao has no method "$method"');

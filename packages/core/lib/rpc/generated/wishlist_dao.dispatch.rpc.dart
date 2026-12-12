@@ -5,6 +5,7 @@ import 'package:core/database/dao/wishlist_dao.dart';
 import 'package:core/models/media_type.dart';
 import 'package:core/models/wishlist_item.dart';
 import 'package:core/models/wishlist_tag.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 
 /// Server-side entry point: runs [method] on a real [WishlistDao].
@@ -24,16 +25,7 @@ Future<Object?> dispatchWishlistDao(
         note: args['note'] as String?,
         tag: args['tag'] as String?,
       );
-      return <String, Object?>{
-        'id': encodeInt(value.id),
-        'text': value.text,
-        'createdAt': encodeDateTime(value.createdAt),
-        'mediaTypeHint': value.mediaTypeHint?.name,
-        'note': value.note,
-        'isResolved': value.isResolved,
-        'resolvedAt': encodeDateTimeOrNull(value.resolvedAt),
-        'tag': value.tag,
-      };
+      return encodeWishlistItem(value);
 
     case 'addWishlistItemsBatch':
       final int value = await dao.addWishlistItemsBatch(
@@ -59,19 +51,7 @@ Future<Object?> dispatchWishlistDao(
       final WishlistItem? value = await dao.findUnresolvedByText(
         args['text'] as String,
       );
-      return encodeNullable<WishlistItem>(
-        value,
-        (WishlistItem v) => <String, Object?>{
-          'id': encodeInt(v.id),
-          'text': v.text,
-          'createdAt': encodeDateTime(v.createdAt),
-          'mediaTypeHint': v.mediaTypeHint?.name,
-          'note': v.note,
-          'isResolved': v.isResolved,
-          'resolvedAt': encodeDateTimeOrNull(v.resolvedAt),
-          'tag': v.tag,
-        },
-      );
+      return encodeNullable<WishlistItem>(value, encodeWishlistItem);
 
     case 'getWishlistItemCount':
       final int value = await dao.getWishlistItemCount(
@@ -87,20 +67,7 @@ Future<Object?> dispatchWishlistDao(
             ? args['includeResolved'] as bool
             : true,
       );
-      return value
-          .map(
-            (WishlistItem e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'text': e.text,
-              'createdAt': encodeDateTime(e.createdAt),
-              'mediaTypeHint': e.mediaTypeHint?.name,
-              'note': e.note,
-              'isResolved': e.isResolved,
-              'resolvedAt': encodeDateTimeOrNull(e.resolvedAt),
-              'tag': e.tag,
-            },
-          )
-          .toList();
+      return value.map((WishlistItem e) => encodeWishlistItem(e)).toList();
 
     case 'getWishlistItemsFiltered':
       final List<WishlistItem> value = await dao.getWishlistItemsFiltered(
@@ -108,33 +75,10 @@ Future<Object?> dispatchWishlistDao(
             ? args['includeResolved'] as bool
             : true,
         tagFilter: args.containsKey('tagFilter')
-            ? switch (asObject(args['tagFilter'])['_']) {
-                'WishlistTagFilterAll' => const WishlistTagFilterAll(),
-                'WishlistTagFilterNamed' => WishlistTagFilterNamed(
-                  asObject(args['tagFilter'])['tag'] as String,
-                ),
-                'WishlistTagFilterUntagged' =>
-                  const WishlistTagFilterUntagged(),
-                final Object? tag => throw RpcCodecException(
-                  'Unknown WishlistTagFilter variant $tag',
-                ),
-              }
+            ? decodeWishlistTagFilter(args['tagFilter'])
             : const WishlistTagFilter.all(),
       );
-      return value
-          .map(
-            (WishlistItem e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'text': e.text,
-              'createdAt': encodeDateTime(e.createdAt),
-              'mediaTypeHint': e.mediaTypeHint?.name,
-              'note': e.note,
-              'isResolved': e.isResolved,
-              'resolvedAt': encodeDateTimeOrNull(e.resolvedAt),
-              'tag': e.tag,
-            },
-          )
-          .toList();
+      return value.map((WishlistItem e) => encodeWishlistItem(e)).toList();
 
     case 'renameWishlistTag':
       final int value = await dao.renameWishlistTag(

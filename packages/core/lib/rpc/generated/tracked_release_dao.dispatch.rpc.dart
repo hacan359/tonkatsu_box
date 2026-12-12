@@ -5,6 +5,7 @@ import 'package:core/database/dao/tracked_release_dao.dart';
 import 'package:core/models/data_source.dart';
 import 'package:core/models/media_type.dart';
 import 'package:core/models/tracked_release.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 
 /// Server-side entry point: runs [method] on a real [TrackedReleaseDao].
@@ -20,16 +21,7 @@ Future<Object?> dispatchTrackedReleaseDao(
 
     case 'getAll':
       final List<TrackedRelease> value = await dao.getAll();
-      return value
-          .map(
-            (TrackedRelease e) => <String, Object?>{
-              'externalId': encodeInt(e.externalId),
-              'source': encodeEnum(e.source),
-              'mediaType': encodeEnum(e.mediaType),
-              'createdAt': encodeDateTime(e.createdAt),
-            },
-          )
-          .toList();
+      return value.map((TrackedRelease e) => encodeTrackedRelease(e)).toList();
 
     case 'getTrackedKeys':
       final Set<(int, String, String)> value = await dao.getTrackedKeys();

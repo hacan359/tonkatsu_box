@@ -3,9 +3,9 @@
 
 import 'package:core/database/dao/calendar_entry_dao.dart';
 import 'package:core/models/calendar_entry.dart';
-import 'package:core/models/calendar_recurrence.dart';
 import 'package:core/models/data_source.dart';
 import 'package:core/models/media_type.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -42,27 +42,7 @@ class RemoteCalendarEntryDao implements CalendarEntryDao {
       'getAll',
       <String, Object?>{},
     );
-    return asList(result)
-        .map(
-          (Object? e) => CalendarEntry(
-            externalId: decodeInt(asObject(e)['externalId']),
-            source: decodeEnum<DataSource>(
-              asObject(e)['source'],
-              DataSource.values,
-            ),
-            mediaType: decodeEnum<MediaType>(
-              asObject(e)['mediaType'],
-              MediaType.values,
-            ),
-            startDate: decodeDateTime(asObject(e)['startDate']),
-            recurrence: decodeEnum<CalendarRecurrence>(
-              asObject(e)['recurrence'],
-              CalendarRecurrence.values,
-            ),
-            createdAt: decodeDateTime(asObject(e)['createdAt']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeCalendarEntry(e)).toList();
   }
 
   @override
@@ -97,14 +77,7 @@ class RemoteCalendarEntryDao implements CalendarEntryDao {
   @override
   Future<void> upsert(CalendarEntry entry) async {
     await _transport.call('CalendarEntryDao', 'upsert', <String, Object?>{
-      'entry': <String, Object?>{
-        'externalId': encodeInt(entry.externalId),
-        'source': encodeEnum(entry.source),
-        'mediaType': encodeEnum(entry.mediaType),
-        'startDate': encodeDateTime(entry.startDate),
-        'recurrence': encodeEnum(entry.recurrence),
-        'createdAt': encodeDateTime(entry.createdAt),
-      },
+      'entry': encodeCalendarEntry(entry),
     });
     return;
   }

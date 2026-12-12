@@ -3,8 +3,8 @@
 
 import 'package:core/database/dao/game_dao.dart';
 import 'package:core/models/game.dart';
-import 'package:core/models/game_time_to_beat.dart';
 import 'package:core/models/platform.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 
 /// Server-side entry point: runs [method] on a real [GameDao].
@@ -24,46 +24,11 @@ Future<Object?> dispatchGameDao(
 
     case 'getAllPlatforms':
       final List<Platform> value = await dao.getAllPlatforms();
-      return value
-          .map(
-            (Platform e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'name': e.name,
-              'abbreviation': e.abbreviation,
-            },
-          )
-          .toList();
+      return value.map((Platform e) => encodePlatform(e)).toList();
 
     case 'getGameById':
       final Game? value = await dao.getGameById(decodeInt(args['id']));
-      return encodeNullable<Game>(
-        value,
-        (Game v) => <String, Object?>{
-          'id': encodeInt(v.id),
-          'name': v.name,
-          'summary': v.summary,
-          'coverUrl': v.coverUrl,
-          'releaseDate': encodeDateTimeOrNull(v.releaseDate),
-          'rating': v.rating,
-          'ratingCount': encodeIntOrNull(v.ratingCount),
-          'genres': v.genres?.map((String e) => e).toList(),
-          'platformIds': v.platformIds?.map((int e) => encodeInt(e)).toList(),
-          'externalUrl': v.externalUrl,
-          'cachedAt': encodeIntOrNull(v.cachedAt),
-          'artworkUrl': v.artworkUrl,
-          'developers': v.developers?.map((String e) => e).toList(),
-          'publishers': v.publishers?.map((String e) => e).toList(),
-          'timeToBeat': encodeNullable<GameTimeToBeat>(
-            v.timeToBeat,
-            (GameTimeToBeat v) => <String, Object?>{
-              'hastily': encodeIntOrNull(v.hastily),
-              'normally': encodeIntOrNull(v.normally),
-              'completely': encodeIntOrNull(v.completely),
-              'count': encodeInt(v.count),
-            },
-          ),
-        },
-      );
+      return encodeNullable<Game>(value, encodeGame);
 
     case 'getGameCount':
       final int value = await dao.getGameCount();
@@ -73,37 +38,7 @@ Future<Object?> dispatchGameDao(
       final List<Game> value = await dao.getGamesByIds(
         asList(args['ids']).map((Object? e) => decodeInt(e)).toList(),
       );
-      return value
-          .map(
-            (Game e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'name': e.name,
-              'summary': e.summary,
-              'coverUrl': e.coverUrl,
-              'releaseDate': encodeDateTimeOrNull(e.releaseDate),
-              'rating': e.rating,
-              'ratingCount': encodeIntOrNull(e.ratingCount),
-              'genres': e.genres?.map((String e) => e).toList(),
-              'platformIds': e.platformIds
-                  ?.map((int e) => encodeInt(e))
-                  .toList(),
-              'externalUrl': e.externalUrl,
-              'cachedAt': encodeIntOrNull(e.cachedAt),
-              'artworkUrl': e.artworkUrl,
-              'developers': e.developers?.map((String e) => e).toList(),
-              'publishers': e.publishers?.map((String e) => e).toList(),
-              'timeToBeat': encodeNullable<GameTimeToBeat>(
-                e.timeToBeat,
-                (GameTimeToBeat v) => <String, Object?>{
-                  'hastily': encodeIntOrNull(v.hastily),
-                  'normally': encodeIntOrNull(v.normally),
-                  'completely': encodeIntOrNull(v.completely),
-                  'count': encodeInt(v.count),
-                },
-              ),
-            },
-          )
-          .toList();
+      return value.map((Game e) => encodeGame(e)).toList();
 
     case 'getIgdbGenres':
       final List<Map<String, dynamic>> value = await dao.getIgdbGenres();
@@ -111,14 +46,7 @@ Future<Object?> dispatchGameDao(
 
     case 'getPlatformById':
       final Platform? value = await dao.getPlatformById(decodeInt(args['id']));
-      return encodeNullable<Platform>(
-        value,
-        (Platform v) => <String, Object?>{
-          'id': encodeInt(v.id),
-          'name': v.name,
-          'abbreviation': v.abbreviation,
-        },
-      );
+      return encodeNullable<Platform>(value, encodePlatform);
 
     case 'getPlatformCount':
       final int value = await dao.getPlatformCount();
@@ -128,172 +56,34 @@ Future<Object?> dispatchGameDao(
       final List<Platform> value = await dao.getPlatformsByIds(
         asList(args['ids']).map((Object? e) => decodeInt(e)).toList(),
       );
-      return value
-          .map(
-            (Platform e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'name': e.name,
-              'abbreviation': e.abbreviation,
-            },
-          )
-          .toList();
+      return value.map((Platform e) => encodePlatform(e)).toList();
 
     case 'searchGamesInCache':
       final List<Game> value = await dao.searchGamesInCache(
         args['query'] as String,
         limit: args.containsKey('limit') ? decodeInt(args['limit']) : 20,
       );
-      return value
-          .map(
-            (Game e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'name': e.name,
-              'summary': e.summary,
-              'coverUrl': e.coverUrl,
-              'releaseDate': encodeDateTimeOrNull(e.releaseDate),
-              'rating': e.rating,
-              'ratingCount': encodeIntOrNull(e.ratingCount),
-              'genres': e.genres?.map((String e) => e).toList(),
-              'platformIds': e.platformIds
-                  ?.map((int e) => encodeInt(e))
-                  .toList(),
-              'externalUrl': e.externalUrl,
-              'cachedAt': encodeIntOrNull(e.cachedAt),
-              'artworkUrl': e.artworkUrl,
-              'developers': e.developers?.map((String e) => e).toList(),
-              'publishers': e.publishers?.map((String e) => e).toList(),
-              'timeToBeat': encodeNullable<GameTimeToBeat>(
-                e.timeToBeat,
-                (GameTimeToBeat v) => <String, Object?>{
-                  'hastily': encodeIntOrNull(v.hastily),
-                  'normally': encodeIntOrNull(v.normally),
-                  'completely': encodeIntOrNull(v.completely),
-                  'count': encodeInt(v.count),
-                },
-              ),
-            },
-          )
-          .toList();
+      return value.map((Game e) => encodeGame(e)).toList();
 
     case 'upsertGame':
-      await dao.upsertGame(
-        Game(
-          id: decodeInt(asObject(args['game'])['id']),
-          name: asObject(args['game'])['name'] as String,
-          summary: asObject(args['game'])['summary'] as String?,
-          coverUrl: asObject(args['game'])['coverUrl'] as String?,
-          releaseDate: decodeDateTimeOrNull(
-            asObject(args['game'])['releaseDate'],
-          ),
-          rating: (asObject(args['game'])['rating'] as num?)?.toDouble(),
-          ratingCount: decodeIntOrNull(asObject(args['game'])['ratingCount']),
-          genres: asObject(args['game'])['genres'] == null
-              ? null
-              : asList(
-                  asObject(args['game'])['genres'],
-                ).map((Object? e) => e as String).toList(),
-          platformIds: asObject(args['game'])['platformIds'] == null
-              ? null
-              : asList(
-                  asObject(args['game'])['platformIds'],
-                ).map((Object? e) => decodeInt(e)).toList(),
-          externalUrl: asObject(args['game'])['externalUrl'] as String?,
-          cachedAt: decodeIntOrNull(asObject(args['game'])['cachedAt']),
-          artworkUrl: asObject(args['game'])['artworkUrl'] as String?,
-          developers: asObject(args['game'])['developers'] == null
-              ? null
-              : asList(
-                  asObject(args['game'])['developers'],
-                ).map((Object? e) => e as String).toList(),
-          publishers: asObject(args['game'])['publishers'] == null
-              ? null
-              : asList(
-                  asObject(args['game'])['publishers'],
-                ).map((Object? e) => e as String).toList(),
-          timeToBeat: decodeNullable<GameTimeToBeat>(
-            asObject(args['game'])['timeToBeat'],
-            (Object? v) => GameTimeToBeat(
-              hastily: decodeIntOrNull(asObject(v)['hastily']),
-              normally: decodeIntOrNull(asObject(v)['normally']),
-              completely: decodeIntOrNull(asObject(v)['completely']),
-              count: decodeInt(asObject(v)['count']),
-            ),
-          ),
-        ),
-      );
+      await dao.upsertGame(decodeGame(args['game']));
       return null;
 
     case 'upsertGames':
       await dao.upsertGames(
-        asList(args['games'])
-            .map(
-              (Object? e) => Game(
-                id: decodeInt(asObject(e)['id']),
-                name: asObject(e)['name'] as String,
-                summary: asObject(e)['summary'] as String?,
-                coverUrl: asObject(e)['coverUrl'] as String?,
-                releaseDate: decodeDateTimeOrNull(asObject(e)['releaseDate']),
-                rating: (asObject(e)['rating'] as num?)?.toDouble(),
-                ratingCount: decodeIntOrNull(asObject(e)['ratingCount']),
-                genres: asObject(e)['genres'] == null
-                    ? null
-                    : asList(
-                        asObject(e)['genres'],
-                      ).map((Object? e) => e as String).toList(),
-                platformIds: asObject(e)['platformIds'] == null
-                    ? null
-                    : asList(
-                        asObject(e)['platformIds'],
-                      ).map((Object? e) => decodeInt(e)).toList(),
-                externalUrl: asObject(e)['externalUrl'] as String?,
-                cachedAt: decodeIntOrNull(asObject(e)['cachedAt']),
-                artworkUrl: asObject(e)['artworkUrl'] as String?,
-                developers: asObject(e)['developers'] == null
-                    ? null
-                    : asList(
-                        asObject(e)['developers'],
-                      ).map((Object? e) => e as String).toList(),
-                publishers: asObject(e)['publishers'] == null
-                    ? null
-                    : asList(
-                        asObject(e)['publishers'],
-                      ).map((Object? e) => e as String).toList(),
-                timeToBeat: decodeNullable<GameTimeToBeat>(
-                  asObject(e)['timeToBeat'],
-                  (Object? v) => GameTimeToBeat(
-                    hastily: decodeIntOrNull(asObject(v)['hastily']),
-                    normally: decodeIntOrNull(asObject(v)['normally']),
-                    completely: decodeIntOrNull(asObject(v)['completely']),
-                    count: decodeInt(asObject(v)['count']),
-                  ),
-                ),
-              ),
-            )
-            .toList(),
+        asList(args['games']).map((Object? e) => decodeGame(e)).toList(),
       );
       return null;
 
     case 'upsertPlatform':
-      await dao.upsertPlatform(
-        Platform(
-          id: decodeInt(asObject(args['platform'])['id']),
-          name: asObject(args['platform'])['name'] as String,
-          abbreviation: asObject(args['platform'])['abbreviation'] as String?,
-        ),
-      );
+      await dao.upsertPlatform(decodePlatform(args['platform']));
       return null;
 
     case 'upsertPlatforms':
       await dao.upsertPlatforms(
-        asList(args['platforms'])
-            .map(
-              (Object? e) => Platform(
-                id: decodeInt(asObject(e)['id']),
-                name: asObject(e)['name'] as String,
-                abbreviation: asObject(e)['abbreviation'] as String?,
-              ),
-            )
-            .toList(),
+        asList(
+          args['platforms'],
+        ).map((Object? e) => decodePlatform(e)).toList(),
       );
       return null;
 
