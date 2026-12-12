@@ -4,6 +4,7 @@
 import 'package:core/database/dao/item_mark_dao.dart';
 import 'package:core/models/item_mark.dart';
 import 'package:core/models/marked_unit.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 
 /// Server-side entry point: runs [method] on a real [ItemMarkDao].
@@ -24,86 +25,23 @@ Future<Object?> dispatchItemMarkDao(
 
     case 'getAllMarks':
       final List<MarkedUnit> value = await dao.getAllMarks();
-      return value
-          .map(
-            (MarkedUnit e) => <String, Object?>{
-              'mark': <String, Object?>{
-                'id': encodeInt(e.mark.id),
-                'itemId': encodeInt(e.mark.itemId),
-                'unitType': e.mark.unitType,
-                'parentNumber': encodeInt(e.mark.parentNumber),
-                'unitNumber': encodeInt(e.mark.unitNumber),
-                'isFavorite': e.mark.isFavorite,
-                'updatedAt': encodeDateTime(e.mark.updatedAt),
-                'userComment': e.mark.userComment,
-                'likedAt': encodeDateTimeOrNull(e.mark.likedAt),
-                'userRating': e.mark.userRating,
-              },
-              'unitTitle': e.unitTitle,
-            },
-          )
-          .toList();
+      return value.map((MarkedUnit e) => encodeMarkedUnit(e)).toList();
 
     case 'getMarksForItem':
       final List<ItemMark> value = await dao.getMarksForItem(
         decodeInt(args['itemId']),
       );
-      return value
-          .map(
-            (ItemMark e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'itemId': encodeInt(e.itemId),
-              'unitType': e.unitType,
-              'parentNumber': encodeInt(e.parentNumber),
-              'unitNumber': encodeInt(e.unitNumber),
-              'isFavorite': e.isFavorite,
-              'updatedAt': encodeDateTime(e.updatedAt),
-              'userComment': e.userComment,
-              'likedAt': encodeDateTimeOrNull(e.likedAt),
-              'userRating': e.userRating,
-            },
-          )
-          .toList();
+      return value.map((ItemMark e) => encodeItemMark(e)).toList();
 
     case 'getMarksForItems':
       final List<ItemMark> value = await dao.getMarksForItems(
         asList(args['itemIds']).map((Object? e) => decodeInt(e)).toList(),
       );
-      return value
-          .map(
-            (ItemMark e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'itemId': encodeInt(e.itemId),
-              'unitType': e.unitType,
-              'parentNumber': encodeInt(e.parentNumber),
-              'unitNumber': encodeInt(e.unitNumber),
-              'isFavorite': e.isFavorite,
-              'updatedAt': encodeDateTime(e.updatedAt),
-              'userComment': e.userComment,
-              'likedAt': encodeDateTimeOrNull(e.likedAt),
-              'userRating': e.userRating,
-            },
-          )
-          .toList();
+      return value.map((ItemMark e) => encodeItemMark(e)).toList();
 
     case 'insertMarks':
       await dao.insertMarks(
-        asList(args['marks'])
-            .map(
-              (Object? e) => ItemMark(
-                id: decodeInt(asObject(e)['id']),
-                itemId: decodeInt(asObject(e)['itemId']),
-                unitType: asObject(e)['unitType'] as String,
-                parentNumber: decodeInt(asObject(e)['parentNumber']),
-                unitNumber: decodeInt(asObject(e)['unitNumber']),
-                isFavorite: asObject(e)['isFavorite'] as bool,
-                updatedAt: decodeDateTime(asObject(e)['updatedAt']),
-                userComment: asObject(e)['userComment'] as String?,
-                likedAt: decodeDateTimeOrNull(asObject(e)['likedAt']),
-                userRating: (asObject(e)['userRating'] as num?)?.toDouble(),
-              ),
-            )
-            .toList(),
+        asList(args['marks']).map((Object? e) => decodeItemMark(e)).toList(),
       );
       return null;
 
@@ -115,21 +53,7 @@ Future<Object?> dispatchItemMarkDao(
         decodeInt(args['unit']),
         args['comment'] as String?,
       );
-      return encodeNullable<ItemMark>(
-        value,
-        (ItemMark v) => <String, Object?>{
-          'id': encodeInt(v.id),
-          'itemId': encodeInt(v.itemId),
-          'unitType': v.unitType,
-          'parentNumber': encodeInt(v.parentNumber),
-          'unitNumber': encodeInt(v.unitNumber),
-          'isFavorite': v.isFavorite,
-          'updatedAt': encodeDateTime(v.updatedAt),
-          'userComment': v.userComment,
-          'likedAt': encodeDateTimeOrNull(v.likedAt),
-          'userRating': v.userRating,
-        },
-      );
+      return encodeNullable<ItemMark>(value, encodeItemMark);
 
     case 'setFavorite':
       final ItemMark? value = await dao.setFavorite(
@@ -139,21 +63,7 @@ Future<Object?> dispatchItemMarkDao(
         decodeInt(args['unit']),
         isFavorite: args['isFavorite'] as bool,
       );
-      return encodeNullable<ItemMark>(
-        value,
-        (ItemMark v) => <String, Object?>{
-          'id': encodeInt(v.id),
-          'itemId': encodeInt(v.itemId),
-          'unitType': v.unitType,
-          'parentNumber': encodeInt(v.parentNumber),
-          'unitNumber': encodeInt(v.unitNumber),
-          'isFavorite': v.isFavorite,
-          'updatedAt': encodeDateTime(v.updatedAt),
-          'userComment': v.userComment,
-          'likedAt': encodeDateTimeOrNull(v.likedAt),
-          'userRating': v.userRating,
-        },
-      );
+      return encodeNullable<ItemMark>(value, encodeItemMark);
 
     case 'setRating':
       final ItemMark? value = await dao.setRating(
@@ -163,21 +73,7 @@ Future<Object?> dispatchItemMarkDao(
         decodeInt(args['unit']),
         (args['rating'] as num?)?.toDouble(),
       );
-      return encodeNullable<ItemMark>(
-        value,
-        (ItemMark v) => <String, Object?>{
-          'id': encodeInt(v.id),
-          'itemId': encodeInt(v.itemId),
-          'unitType': v.unitType,
-          'parentNumber': encodeInt(v.parentNumber),
-          'unitNumber': encodeInt(v.unitNumber),
-          'isFavorite': v.isFavorite,
-          'updatedAt': encodeDateTime(v.updatedAt),
-          'userComment': v.userComment,
-          'likedAt': encodeDateTimeOrNull(v.likedAt),
-          'userRating': v.userRating,
-        },
-      );
+      return encodeNullable<ItemMark>(value, encodeItemMark);
 
     default:
       throw RpcCodecException('ItemMarkDao has no method "$method"');

@@ -1,6 +1,11 @@
+import 'model_annotations.dart';
+
+part 'tag.model.g.dart';
+
 /// Shared by all collections; items link through the `item_tags` junction, so
 /// an item carries any number of tags.
-class Tag {
+@generateCopyWith
+class Tag with _$TagCopyWith {
   const Tag({
     required this.id,
     required this.name,
@@ -39,9 +44,11 @@ class Tag {
   final String name;
 
   /// Background color (ARGB int, nullable).
+  @Clearable()
   final int? color;
 
   /// Explicit label text color (ARGB int); `null` means default/auto.
+  @Clearable()
   final int? textColor;
 
   /// Manual ordering in the tag manager.
@@ -93,27 +100,6 @@ class Tag {
       if (seen.add(name.toLowerCase())) names.add(name);
     }
     return names;
-  }
-
-  /// [clearColor] / [clearTextColor] reset the nullable colors to `null`.
-  Tag copyWith({
-    int? id,
-    String? name,
-    int? color,
-    bool clearColor = false,
-    int? textColor,
-    bool clearTextColor = false,
-    int? sortOrder,
-    int? createdAt,
-  }) {
-    return Tag(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      color: clearColor ? null : (color ?? this.color),
-      textColor: clearTextColor ? null : (textColor ?? this.textColor),
-      sortOrder: sortOrder ?? this.sortOrder,
-      createdAt: createdAt ?? this.createdAt,
-    );
   }
 }
 

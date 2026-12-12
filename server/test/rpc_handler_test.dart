@@ -44,10 +44,14 @@ void main() {
     return asObject(jsonDecode(await response.readAsString()));
   }
 
-  Map<String, Object?> envelope(String method, Map<String, Object?> args) =>
+  Map<String, Object?> envelope(
+    String method,
+    Map<String, Object?> args, {
+    String dao = 'CollectionDao',
+  }) =>
       <String, Object?>{
         'protocol': kProtocolVersion,
-        'dao': 'CollectionDao',
+        'dao': dao,
         'method': method,
         'args': args,
       };
@@ -117,6 +121,7 @@ void main() {
           'status': 'planned',
           'addedAt': null,
         },
+        dao: 'CollectionItemsDao',
       ));
 
       expect(body['ok'], isFalse);
@@ -142,6 +147,7 @@ void main() {
             'status': 'planned',
             'addedAt': null,
           },
+          dao: 'CollectionItemsDao',
         )),
       ));
       final Map<String, Object?> body =
@@ -150,7 +156,7 @@ void main() {
       final Object? message = asObject(body['error'])['message'];
       expect(message, matches(RegExp(r'^SQLite error \d+$')));
       expect(log, hasLength(1));
-      expect(log.single, contains('CollectionDao.addItemToCollection'));
+      expect(log.single, contains('CollectionItemsDao.addItemToCollection'));
       expect(log.single, contains('collection_items'));
     });
 

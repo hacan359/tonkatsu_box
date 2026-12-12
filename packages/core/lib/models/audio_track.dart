@@ -3,10 +3,14 @@ import 'dart:convert';
 import '../utils/json_list.dart';
 import 'audio_item.dart';
 import 'data_source.dart';
+import 'model_annotations.dart';
+
+part 'audio_track.model.g.dart';
 
 /// Identity is `(source, audioId, discNumber, position)`; the DB id never
 /// leaves. Podcast episodes use `discNumber = 0` and the episode id as position.
-class AudioTrack {
+@generateCopyWith
+class AudioTrack with _$AudioTrackCopyWith {
   const AudioTrack({
     required this.audioId,
     required this.discNumber,
@@ -120,30 +124,6 @@ class AudioTrack {
       'date_published': datePublished,
       'cached_at': DateTime.now().millisecondsSinceEpoch ~/ 1000,
     };
-  }
-
-  AudioTrack copyWith({
-    int? audioId,
-    int? discNumber,
-    int? position,
-    String? title,
-    String? nativeId,
-    int? lengthMs,
-    List<String>? artists,
-    int? datePublished,
-    DataSource? source,
-  }) {
-    return AudioTrack(
-      audioId: audioId ?? this.audioId,
-      discNumber: discNumber ?? this.discNumber,
-      position: position ?? this.position,
-      title: title ?? this.title,
-      nativeId: nativeId ?? this.nativeId,
-      lengthMs: lengthMs ?? this.lengthMs,
-      artists: artists ?? this.artists,
-      datePublished: datePublished ?? this.datePublished,
-      source: source ?? this.source,
-    );
   }
 
   @override

@@ -1025,12 +1025,12 @@ class BackupService {
 
       final List<CollectionItem> items = itemsByShow[(source, showId)] ??=
           <CollectionItem>[
-        ...await _database.collectionDao.findAllCollectionItems(
+        ...await _database.collectionQueryDao.findAllCollectionItems(
           mediaType: MediaType.tvShow,
           externalId: showId,
           source: source,
         ),
-        ...await _database.collectionDao.findAllCollectionItems(
+        ...await _database.collectionQueryDao.findAllCollectionItems(
           mediaType: MediaType.animation,
           externalId: showId,
           source: source,
@@ -1074,7 +1074,7 @@ class BackupService {
         in tracksByAlbum.entries) {
       final (DataSource source, int audioId) = entry.key;
       final List<CollectionItem> items =
-          await _database.collectionDao.findAllCollectionItems(
+          await _database.collectionQueryDao.findAllCollectionItems(
         mediaType: MediaType.audio,
         externalId: audioId,
         source: source,

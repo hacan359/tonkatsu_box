@@ -1,13 +1,4 @@
-import 'package:core/database/dao/audio_dao.dart';
-import 'package:core/database/dao/anime_dao.dart';
-import 'package:core/database/dao/book_dao.dart';
 import 'package:core/database/dao/collection_dao.dart';
-import 'package:core/database/dao/custom_media_dao.dart';
-import 'package:core/database/dao/game_dao.dart';
-import 'package:core/database/dao/manga_dao.dart';
-import 'package:core/database/dao/movie_dao.dart';
-import 'package:core/database/dao/tv_show_dao.dart';
-import 'package:core/database/dao/visual_novel_dao.dart';
 import 'package:core/database/migrations/migration.dart';
 import 'package:core/database/migrations/migration_registry.dart';
 import 'package:core/models/cover_info.dart';
@@ -37,18 +28,7 @@ void main() {
       ),
     );
     Future<Database> getDb() async => db;
-    dao = CollectionDao(
-      getDb,
-      gameDao: GameDao(getDb),
-      movieDao: MovieDao(getDb),
-      tvShowDao: TvShowDao(getDb),
-      visualNovelDao: VisualNovelDao(getDb),
-      animeDao: AnimeDao(getDb),
-      mangaDao: MangaDao(getDb),
-      bookDao: BookDao(getDb),
-      audioDao: AudioDao(getDb),
-      customMediaDao: CustomMediaDao(getDb),
-    );
+    dao = CollectionDao(getDb);
 
     await db.insert('collections', <String, Object?>{
       'id': 1,

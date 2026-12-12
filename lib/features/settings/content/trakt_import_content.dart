@@ -1,37 +1,31 @@
 import 'dart:async';
+import 'dart:typed_data';
 
-import 'package:core/models/collection.dart';
 import 'package:core/models/collection_import.dart';
 import 'package:core/models/import_source_kind.dart';
 import 'package:core/models/universal_import_result.dart';
-import 'dart:typed_data';
-
 import 'package:file_picker/file_picker.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../core/import/import_progress.dart';
+import '../../../core/import/sources/trakt/trakt_import_service.dart';
 import '../../../core/services/import_service.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../core/import/sources/trakt/trakt_import_service.dart';
 import '../../../shared/constants/platform_features.dart';
-import '../../../shared/extensions/snackbar_extension.dart';
+import '../../../shared/services/file_dialogs.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/theme/app_typography.dart';
-import '../../../shared/widgets/collection_picker_field.dart';
-import '../../../shared/widgets/glass_dialog.dart';
 import '../../../shared/widgets/logo_loader.dart';
-import '../../collections/providers/canvas_provider.dart';
-import '../../collections/providers/collection_covers_provider.dart';
-import '../../collections/providers/collection_imports_provider.dart';
-import '../../collections/providers/collections_provider.dart';
-import '../../home/providers/all_items_provider.dart';
-import '../../wishlist/providers/wishlist_provider.dart';
 import '../providers/settings_provider.dart';
-import '../screens/import_result_screen.dart';
+import '../widgets/import/import_file_field.dart';
+import '../widgets/import/import_notice.dart';
+import '../widgets/import/import_runner.dart';
+import '../widgets/import/import_section_label.dart';
+import '../widgets/import/import_start_button.dart';
+import '../widgets/import/import_target_selector.dart';
 import '../widgets/settings_group.dart';
-import '../../../shared/widgets/import_progress_dialog.dart';
-import '../../../shared/services/file_dialogs.dart';
 
 /// Flow: ZIP file pick → preview → options → import progress.
 class TraktImportContent extends ConsumerStatefulWidget {
@@ -40,8 +34,7 @@ class TraktImportContent extends ConsumerStatefulWidget {
   final int? initialCollectionId;
 
   @override
-  ConsumerState<TraktImportContent> createState() =>
-      _TraktImportContentState();
+  ConsumerState<TraktImportContent> createState() => _TraktImportContentState();
 }
 
 class _TraktImportContentState extends ConsumerState<TraktImportContent> {
@@ -51,13 +44,13 @@ class _TraktImportContentState extends ConsumerState<TraktImportContent> {
   bool _importWatched = true;
   bool _importRatings = true;
   bool _importWatchlist = true;
-  late bool _useNewCollection = widget.initialCollectionId == null;
-  late int? _selectedCollectionId = widget.initialCollectionId;
+  late ImportTarget _target = ImportTarget.initial(widget.initialCollectionId);
   bool _isValidating = false;
   String? _validationError;
 
   @override
   Widget build(BuildContext context) {
+    final S l = S.of(context);
     final SettingsState settings = ref.watch(settingsNotifierProvider);
     final bool hasOwnTmdbKey =
         settings.hasTmdbKey && !settings.isTmdbKeyBuiltIn;
@@ -65,124 +58,42 @@ class _TraktImportContentState extends ConsumerState<TraktImportContent> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (!hasOwnTmdbKey) _buildTmdbKeyWarning(context),
-        _buildFilePickerSection(context),
-        if (_zipInfo != null && _zipInfo!.isValid) ...<Widget>[
+        if (!hasOwnTmdbKey) ...<Widget>[
+          ImportNotice(
+            text: l.traktRequiresOwnTmdbKey,
+            icon: Icons.warning_amber_rounded,
+            color: AppColors.warning,
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        _buildFilePickerSection(l),
+        if (_zipInfo?.isValid ?? false) ...<Widget>[
           const SizedBox(height: AppSpacing.md),
           _buildPreviewSection(context),
           const SizedBox(height: AppSpacing.md),
-          _buildOptionsSection(context),
-          const SizedBox(height: AppSpacing.md),
-          _buildImportButton(context, hasOwnTmdbKey: hasOwnTmdbKey),
+          _buildOptionsSection(l, hasOwnTmdbKey: hasOwnTmdbKey),
         ],
       ],
     );
   }
 
-  Widget _buildTmdbKeyWarning(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md, 0, AppSpacing.md, AppSpacing.md,
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        decoration: BoxDecoration(
-          color: AppColors.warning.withAlpha(25),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-          border: Border.all(color: AppColors.warning.withAlpha(80)),
-        ),
-        child: Row(
-          children: <Widget>[
-            Icon(Icons.warning_amber_rounded,
-                color: AppColors.warning, size: 20),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                S.of(context).traktRequiresOwnTmdbKey,
-                style: AppTypography.bodySmall
-                    .copyWith(color: AppColors.warning),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFilePickerSection(BuildContext context) {
+  Widget _buildFilePickerSection(S l) {
+    final bool picked = _zipBytes != null && (_zipInfo?.isValid ?? false);
     return SettingsGroup(
-      title: S.of(context).traktImportFrom,
+      title: l.traktImportFrom,
       children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Text(
-            S.of(context).traktImportDescription,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ),
+        ImportSectionLabel(l.traktImportDescription),
         if (_isValidating)
           const Padding(
             padding: EdgeInsets.all(AppSpacing.md),
             child: Center(child: LogoLoader()),
           )
-        else if (_zipBytes != null && _zipInfo != null && _zipInfo!.isValid)
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            child: Row(
-              children: <Widget>[
-                Icon(
-                  Icons.check_circle,
-                  color: AppColors.statusCompleted,
-                  size: 20,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    _zipName ?? '',
-                    style: AppTypography.body,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                TextButton(
-                  onPressed: _pickFile,
-                  child: Text(S.of(context).change),
-                ),
-              ],
-            ),
-          )
         else
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                OutlinedButton.icon(
-                  onPressed: _pickFile,
-                  icon: const Icon(Icons.folder_open),
-                  label: Text(S.of(context).traktSelectZipFile),
-                ),
-                if (_validationError != null) ...<Widget>[
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    _validationError!,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.statusDropped,
-                    ),
-                  ),
-                ],
-              ],
-            ),
+          ImportFileField(
+            fileName: picked ? _zipName ?? '' : null,
+            pickLabel: l.traktSelectZipFile,
+            onPick: _pickFile,
+            error: _validationError,
           ),
       ],
     );
@@ -246,31 +157,25 @@ class _TraktImportContentState extends ConsumerState<TraktImportContent> {
         children: <Widget>[
           Icon(icon, size: 18, color: AppColors.textSecondary),
           const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(label, style: AppTypography.body),
-          ),
+          Expanded(child: Text(label, style: AppTypography.body)),
           Text(
             '$count',
-            style: AppTypography.body.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildOptionsSection(BuildContext context) {
-    final AsyncValue<List<Collection>> collectionsAsync =
-        ref.watch(collectionsProvider);
-    final S l10n = S.of(context);
-
+  Widget _buildOptionsSection(S l, {required bool hasOwnTmdbKey}) {
+    final bool anySelected =
+        _importWatched || _importRatings || _importWatchlist;
     return SettingsGroup(
-      title: l10n.importOptions,
+      title: l.importOptions,
       children: <Widget>[
         CheckboxListTile(
-          title: Text(l10n.traktImportWatched),
-          subtitle: Text(l10n.traktImportWatchedDesc),
+          title: Text(l.traktImportWatched),
+          subtitle: Text(l.traktImportWatchedDesc),
           value: _importWatched,
           dense: true,
           onChanged: (bool? value) {
@@ -278,8 +183,8 @@ class _TraktImportContentState extends ConsumerState<TraktImportContent> {
           },
         ),
         CheckboxListTile(
-          title: Text(l10n.traktImportRatings),
-          subtitle: Text(l10n.traktImportRatingsDesc),
+          title: Text(l.traktImportRatings),
+          subtitle: Text(l.traktImportRatingsDesc),
           value: _importRatings,
           dense: true,
           onChanged: (bool? value) {
@@ -287,113 +192,25 @@ class _TraktImportContentState extends ConsumerState<TraktImportContent> {
           },
         ),
         CheckboxListTile(
-          title: Text(l10n.traktImportWatchlist),
-          subtitle: Text(l10n.traktImportWatchlistDesc),
+          title: Text(l.traktImportWatchlist),
+          subtitle: Text(l.traktImportWatchlistDesc),
           value: _importWatchlist,
           dense: true,
           onChanged: (bool? value) {
             setState(() => _importWatchlist = value ?? true);
           },
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Text(
-            l10n.importTargetCollection,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
+        ImportTargetSelector(
+          target: _target,
+          onChanged: (ImportTarget target) => setState(() => _target = target),
         ),
-        RadioGroup<bool>(
-          groupValue: _useNewCollection,
-          onChanged: (bool? value) {
-            if (value == null) return;
-            setState(() {
-              _useNewCollection = value;
-              if (value) _selectedCollectionId = null;
-            });
-          },
-          child: Column(
-            children: <Widget>[
-              ListTile(
-                title: Text(l10n.importCreateNew),
-                leading: const Radio<bool>(value: true),
-                dense: true,
-                onTap: () => setState(() {
-                  _useNewCollection = true;
-                  _selectedCollectionId = null;
-                }),
-              ),
-              ListTile(
-                title: Text(l10n.importUseExistingCollection),
-                leading: const Radio<bool>(value: false),
-                dense: true,
-                onTap: () => setState(() {
-                  _useNewCollection = false;
-                }),
-              ),
-            ],
-          ),
+        ImportStartButton(
+          label: l.importStart,
+          onPressed: anySelected && _target.isChosen && hasOwnTmdbKey
+              ? _startImport
+              : null,
         ),
-        if (!_useNewCollection)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: collectionsAsync.when(
-              data: (List<Collection> collections) {
-                if (collections.isEmpty) {
-                  return Text(
-                    l10n.importNoCollections,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  );
-                }
-                final bool selectedExists = _selectedCollectionId != null &&
-                    collections.any(
-                      (Collection c) => c.id == _selectedCollectionId,
-                    );
-                return CollectionPickerField(
-                  value: selectedExists ? _selectedCollectionId : null,
-                  hint: l10n.importSelectCollection,
-                  title: l10n.importSelectCollection,
-                  onChanged: (int? id) =>
-                      setState(() => _selectedCollectionId = id),
-                );
-              },
-              loading: () =>
-                  const Center(child: CircularProgressIndicator()),
-              error: (Object e, StackTrace s) => Text(
-                l10n.importErrorLoadingCollections,
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.statusDropped,
-                ),
-              ),
-            ),
-          ),
       ],
-    );
-  }
-
-  Widget _buildImportButton(
-    BuildContext context, {
-    required bool hasOwnTmdbKey,
-  }) {
-    final bool canImport =
-        _importWatched || _importRatings || _importWatchlist;
-    final bool hasTarget =
-        _useNewCollection || _selectedCollectionId != null;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-      child: FilledButton.icon(
-        onPressed:
-            canImport && hasTarget && hasOwnTmdbKey ? _startImport : null,
-        icon: const Icon(Icons.download),
-        label: Text(S.of(context).importStart),
-      ),
     );
   }
 
@@ -418,8 +235,7 @@ class _TraktImportContentState extends ConsumerState<TraktImportContent> {
       _zipBytes = null;
     });
 
-    final TraktImportService service =
-        ref.read(traktImportServiceProvider);
+    final TraktImportService service = ref.read(traktImportServiceProvider);
     final TraktZipInfo info = await service.validateZip(bytes);
 
     if (!mounted) return;
@@ -440,82 +256,36 @@ class _TraktImportContentState extends ConsumerState<TraktImportContent> {
   }
 
   Future<void> _startImport() async {
-    final TraktImportService service =
-        ref.read(traktImportServiceProvider);
+    final TraktImportService service = ref.read(traktImportServiceProvider);
+    final Uint8List? bytes = _zipBytes;
+    if (bytes == null) return;
 
-    final ValueNotifier<ImportProgress?> progressNotifier =
-        ValueNotifier<ImportProgress?>(null);
-
-    UniversalImportResult? importResult;
-
-    final Future<UniversalImportResult> importFuture = service.import(
-      TraktImportOptions(
-        bytes: _zipBytes!,
-        collectionId: _useNewCollection ? null : _selectedCollectionId,
-        importWatched: _importWatched,
-        importRatings: _importRatings,
-        importWatchlist: _importWatchlist,
-      ),
-      onProgress: (ImportProgress progress) {
-        progressNotifier.value = progress;
-      },
-    ).then((UniversalImportResult result) {
-      importResult = result;
-      return result;
-    });
-
-    await showGlassDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext dialogContext) =>
-          ImportProgressDialog<UniversalImportResult>(
-        title: S.of(context).traktImporting,
-        progressNotifier: progressNotifier,
-        importFuture: importFuture,
+    final UniversalImportResult? result = await runImportInDialog(
+      context,
+      title: S.of(context).traktImporting,
+      start: (void Function(ImportProgress) onProgress) => service.import(
+        TraktImportOptions(
+          bytes: bytes,
+          collectionId: _target.collectionId,
+          importWatched: _importWatched,
+          importRatings: _importRatings,
+          importWatchlist: _importWatchlist,
+        ),
+        onProgress: onProgress,
       ),
     );
+    if (result == null || !mounted) return;
 
-    progressNotifier.dispose();
-
-    if (importResult == null || !mounted) return;
-
-    final UniversalImportResult result = importResult!;
-
-    if (result.success) {
-      ref.invalidate(collectionsProvider);
-      unawaited(recordCollectionImport(
-        ref,
-        source: ImportSourceKind.trakt,
-        collectionId: result.effectiveCollectionId,
-        options: <String, Object?>{
-          CollectionImportOption.importWatched: _importWatched,
-          CollectionImportOption.importRatings: _importRatings,
-          CollectionImportOption.importWatchlist: _importWatchlist,
-        },
-      ));
-      if (result.collection != null) {
-        final int cid = result.collection!.id;
-        ref.invalidate(collectionStatsProvider(cid));
-        ref.invalidate(collectionCoversProvider(cid));
-        ref.invalidate(collectionItemsNotifierProvider(cid));
-        ref.invalidate(canvasNotifierProvider(cid));
-      }
-      ref.invalidate(allItemsNotifierProvider);
-      ref.invalidate(wishlistProvider);
-
-      if (!mounted) return;
-
-      // Pushed without an await or follow-up pop: the import screen stays
-      // underneath so a later tab-root reset can't pop the tab root out.
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (BuildContext context) => ImportResultScreen(
-            result: result,
-          ),
-        ),
-      );
-    } else if (result.fatalError != null) {
-      context.showErrorSnack(result.fatalError!, detail: result.fatalDetail);
-    }
+    completeImport(
+      context,
+      ref,
+      result: result,
+      source: ImportSourceKind.trakt,
+      options: <String, Object?>{
+        CollectionImportOption.importWatched: _importWatched,
+        CollectionImportOption.importRatings: _importRatings,
+        CollectionImportOption.importWatchlist: _importWatchlist,
+      },
+    );
   }
 }

@@ -6,6 +6,7 @@ import 'package:core/models/data_source.dart';
 import 'package:core/models/media_type.dart';
 import 'package:core/models/mood_grid.dart';
 import 'package:core/models/mood_grid_cell.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 
 /// Server-side entry point: runs [method] on a real [MoodGridDao].
@@ -25,25 +26,12 @@ Future<Object?> dispatchMoodGridDao(
         rows: args.containsKey('rows') ? decodeInt(args['rows']) : 1,
         cols: args.containsKey('cols') ? decodeInt(args['cols']) : 5,
         cellSpecs: args.containsKey('cellSpecs')
-            ? asList(args['cellSpecs'])
-                  .map(
-                    (Object? e) => MoodGridCellSpec(
-                      label: asObject(e)['label'] as String?,
-                    ),
-                  )
-                  .toList()
+            ? asList(
+                args['cellSpecs'],
+              ).map((Object? e) => decodeMoodGridCellSpec(e)).toList()
             : const <MoodGridCellSpec>[],
       );
-      return <String, Object?>{
-        'id': encodeInt(value.id),
-        'name': value.name,
-        'rows': encodeInt(value.rows),
-        'cols': encodeInt(value.cols),
-        'createdAt': encodeDateTime(value.createdAt),
-        'updatedAt': encodeDateTime(value.updatedAt),
-        'captionTemplate': value.captionTemplate,
-        'cellLabelTemplate': value.cellLabelTemplate,
-      };
+      return encodeMoodGrid(value);
 
     case 'deleteMoodGrid':
       await dao.deleteMoodGrid(decodeInt(args['id']));
@@ -51,55 +39,17 @@ Future<Object?> dispatchMoodGridDao(
 
     case 'getAllMoodGrids':
       final List<MoodGrid> value = await dao.getAllMoodGrids();
-      return value
-          .map(
-            (MoodGrid e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'name': e.name,
-              'rows': encodeInt(e.rows),
-              'cols': encodeInt(e.cols),
-              'createdAt': encodeDateTime(e.createdAt),
-              'updatedAt': encodeDateTime(e.updatedAt),
-              'captionTemplate': e.captionTemplate,
-              'cellLabelTemplate': e.cellLabelTemplate,
-            },
-          )
-          .toList();
+      return value.map((MoodGrid e) => encodeMoodGrid(e)).toList();
 
     case 'getCells':
       final List<MoodGridCell> value = await dao.getCells(
         decodeInt(args['gridId']),
       );
-      return value
-          .map(
-            (MoodGridCell e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'gridId': encodeInt(e.gridId),
-              'position': encodeInt(e.position),
-              'label': e.label,
-              'mediaType': e.mediaType?.name,
-              'externalId': encodeIntOrNull(e.externalId),
-              'platformId': encodeIntOrNull(e.platformId),
-              'source': e.source?.name,
-            },
-          )
-          .toList();
+      return value.map((MoodGridCell e) => encodeMoodGridCell(e)).toList();
 
     case 'getMoodGridById':
       final MoodGrid? value = await dao.getMoodGridById(decodeInt(args['id']));
-      return encodeNullable<MoodGrid>(
-        value,
-        (MoodGrid v) => <String, Object?>{
-          'id': encodeInt(v.id),
-          'name': v.name,
-          'rows': encodeInt(v.rows),
-          'cols': encodeInt(v.cols),
-          'createdAt': encodeDateTime(v.createdAt),
-          'updatedAt': encodeDateTime(v.updatedAt),
-          'captionTemplate': v.captionTemplate,
-          'cellLabelTemplate': v.cellLabelTemplate,
-        },
-      );
+      return encodeNullable<MoodGrid>(value, encodeMoodGrid);
 
     case 'renameMoodGrid':
       await dao.renameMoodGrid(decodeInt(args['id']), args['name'] as String);

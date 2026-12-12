@@ -11,6 +11,7 @@ import 'custom_media.dart';
 import 'game.dart';
 import 'item_status.dart';
 import 'item_status_logic.dart';
+import 'model_annotations.dart';
 import 'movie.dart';
 import 'platform.dart';
 import 'anime.dart';
@@ -18,9 +19,12 @@ import 'manga.dart';
 import 'tv_show.dart';
 import 'visual_novel.dart';
 
+part 'collection_item.model.g.dart';
+
 /// Universal collection entry — games, movies, TV, anime, manga, visual
 /// novels and custom items share one row type, switched on [mediaType].
-class CollectionItem with Exportable {
+@generateCopyWith
+class CollectionItem with Exportable, _$CollectionItemCopyWith {
   const CollectionItem({
     required this.id,
     required this.collectionId,
@@ -185,6 +189,7 @@ class CollectionItem with Exportable {
 
   /// `null` for "uncategorised" items — owned by the user but outside any
   /// collection.
+  @Clearable()
   final int? collectionId;
 
   bool get isUncategorized => collectionId == null;
@@ -204,6 +209,7 @@ class CollectionItem with Exportable {
   final DataSource? source;
 
   /// Optional grouping tag inside a collection.
+  @Clearable()
   final int? tagId;
 
   final int currentSeason;
@@ -217,26 +223,32 @@ class CollectionItem with Exportable {
 
   /// MAL "times watched" / AniList "repeat": 0 means completed once with no
   /// repeats, `null` means never completed or not tracked.
+  @Clearable()
   final int? rewatchCount;
 
   final ItemStatus status;
 
   /// Author note attached when the collection was shared (read-only on
   /// import).
+  @Clearable()
   final String? authorComment;
 
   /// Private note the current user wrote on this item.
+  @Clearable()
   final String? userComment;
 
   /// User rating 1.0–10.0 (step 0.1). `null` means "not rated", not zero.
+  @Clearable()
   final double? userRating;
 
   /// User-set display name that overrides the cached API title. `null` means
   /// "no override" — UI falls back to the joined media's name.
+  @Clearable()
   final String? overrideName;
 
   /// User cover replacing the API one: a link as is, or an uploaded file as a
   /// `local://cover/<token>` marker. `null` shows the joined media's cover.
+  @Clearable()
   final String? overrideCoverUrl;
 
   /// User-set favorite flag. Per-item and per-collection: the same title in
@@ -244,7 +256,9 @@ class CollectionItem with Exportable {
   final bool isFavorite;
 
   final DateTime addedAt;
+  @Clearable()
   final DateTime? startedAt;
+  @Clearable()
   final DateTime? completedAt;
   final DateTime? lastActivityAt;
 
@@ -882,95 +896,6 @@ class CollectionItem with Exportable {
           : null;
     }
     return data;
-  }
-
-  CollectionItem copyWith({
-    int? id,
-    int? collectionId,
-    bool clearCollectionId = false,
-    MediaType? mediaType,
-    int? externalId,
-    int? platformId,
-    DataSource? source,
-    int? tagId,
-    bool clearTagId = false,
-    int? currentSeason,
-    int? currentEpisode,
-    int? sortOrder,
-    int? timeSpentMinutes,
-    int? rewatchCount,
-    bool clearRewatchCount = false,
-    ItemStatus? status,
-    String? authorComment,
-    bool clearAuthorComment = false,
-    String? userComment,
-    bool clearUserComment = false,
-    double? userRating,
-    bool clearUserRating = false,
-    String? overrideName,
-    bool clearOverrideName = false,
-    String? overrideCoverUrl,
-    bool clearOverrideCoverUrl = false,
-    bool? isFavorite,
-    DateTime? addedAt,
-    DateTime? startedAt,
-    bool clearStartedAt = false,
-    DateTime? completedAt,
-    bool clearCompletedAt = false,
-    DateTime? lastActivityAt,
-    Game? game,
-    Movie? movie,
-    TvShow? tvShow,
-    VisualNovel? visualNovel,
-    Anime? anime,
-    Manga? manga,
-    Book? book,
-    AudioItem? audioItem,
-    CustomMedia? customMedia,
-    Platform? platform,
-  }) {
-    return CollectionItem(
-      id: id ?? this.id,
-      collectionId:
-          clearCollectionId ? null : (collectionId ?? this.collectionId),
-      mediaType: mediaType ?? this.mediaType,
-      externalId: externalId ?? this.externalId,
-      platformId: platformId ?? this.platformId,
-      source: source ?? this.source,
-      tagId: clearTagId ? null : (tagId ?? this.tagId),
-      currentSeason: currentSeason ?? this.currentSeason,
-      currentEpisode: currentEpisode ?? this.currentEpisode,
-      sortOrder: sortOrder ?? this.sortOrder,
-      timeSpentMinutes: timeSpentMinutes ?? this.timeSpentMinutes,
-      rewatchCount:
-          clearRewatchCount ? null : (rewatchCount ?? this.rewatchCount),
-      status: status ?? this.status,
-      authorComment:
-          clearAuthorComment ? null : (authorComment ?? this.authorComment),
-      userComment:
-          clearUserComment ? null : (userComment ?? this.userComment),
-      userRating: clearUserRating ? null : (userRating ?? this.userRating),
-      overrideName:
-          clearOverrideName ? null : (overrideName ?? this.overrideName),
-      overrideCoverUrl: clearOverrideCoverUrl
-          ? null
-          : (overrideCoverUrl ?? this.overrideCoverUrl),
-      isFavorite: isFavorite ?? this.isFavorite,
-      addedAt: addedAt ?? this.addedAt,
-      startedAt: clearStartedAt ? null : (startedAt ?? this.startedAt),
-      completedAt: clearCompletedAt ? null : (completedAt ?? this.completedAt),
-      lastActivityAt: lastActivityAt ?? this.lastActivityAt,
-      game: game ?? this.game,
-      movie: movie ?? this.movie,
-      tvShow: tvShow ?? this.tvShow,
-      visualNovel: visualNovel ?? this.visualNovel,
-      anime: anime ?? this.anime,
-      manga: manga ?? this.manga,
-      book: book ?? this.book,
-      audioItem: audioItem ?? this.audioItem,
-      customMedia: customMedia ?? this.customMedia,
-      platform: platform ?? this.platform,
-    );
   }
 
   /// All the date and rewatch math goes through [computeDatesForStatus] /

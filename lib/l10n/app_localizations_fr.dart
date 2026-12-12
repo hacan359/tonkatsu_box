@@ -1849,9 +1849,6 @@ class SFr extends S {
   }
 
   @override
-  String get importEmptyUsername => 'Entrez un nom d\'utilisateur';
-
-  @override
   String importFailed(String error) {
     return 'Erreur lors de l\'importation : $error';
   }
@@ -5224,14 +5221,6 @@ class SFr extends S {
   String aniListImportPrivateProfile(String username) {
     return 'Le profil de \"$username\" sur AniList est privé';
   }
-
-  @override
-  String get aniListImportEmptyUsername =>
-      'Entrez votre nom d\'utilisateur AniList';
-
-  @override
-  String get aniListImportSelectAtLeastOne =>
-      'Sélectionnez les animes ou mangas à importer';
 
   @override
   String get settingsCustomCardsImport => 'Cartes personnalisées';

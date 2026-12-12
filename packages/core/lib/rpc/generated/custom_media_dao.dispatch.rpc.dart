@@ -3,7 +3,7 @@
 
 import 'package:core/database/dao/custom_media_dao.dart';
 import 'package:core/models/custom_media.dart';
-import 'package:core/models/media_type.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 
 /// Server-side entry point: runs [method] on a real [CustomMediaDao].
@@ -14,68 +14,12 @@ Future<Object?> dispatchCustomMediaDao(
 ) async {
   switch (method) {
     case 'create':
-      final int value = await dao.create(
-        CustomMedia(
-          id: decodeInt(asObject(args['item'])['id']),
-          title: asObject(args['item'])['title'] as String,
-          displayType: decodeEnumOrNull<MediaType>(
-            asObject(args['item'])['displayType'],
-            MediaType.values,
-          ),
-          altTitle: asObject(args['item'])['altTitle'] as String?,
-          description: asObject(args['item'])['description'] as String?,
-          coverUrl: asObject(args['item'])['coverUrl'] as String?,
-          year: decodeIntOrNull(asObject(args['item'])['year']),
-          genres: asObject(args['item'])['genres'] as String?,
-          authors: asObject(args['item'])['authors'] == null
-              ? null
-              : asList(
-                  asObject(args['item'])['authors'],
-                ).map((Object? e) => e as String).toList(),
-          platformName: asObject(args['item'])['platformName'] as String?,
-          platformId: decodeIntOrNull(asObject(args['item'])['platformId']),
-          format: asObject(args['item'])['format'] as String?,
-          unitTotal: decodeIntOrNull(asObject(args['item'])['unitTotal']),
-          unitGroupTotal: decodeIntOrNull(
-            asObject(args['item'])['unitGroupTotal'],
-          ),
-          externalUrl: asObject(args['item'])['externalUrl'] as String?,
-          cachedAt: decodeIntOrNull(asObject(args['item'])['cachedAt']),
-        ),
-      );
+      final int value = await dao.create(decodeCustomMedia(args['item']));
       return encodeInt(value);
 
     case 'createAll':
       final List<int> value = await dao.createAll(
-        asList(args['items'])
-            .map(
-              (Object? e) => CustomMedia(
-                id: decodeInt(asObject(e)['id']),
-                title: asObject(e)['title'] as String,
-                displayType: decodeEnumOrNull<MediaType>(
-                  asObject(e)['displayType'],
-                  MediaType.values,
-                ),
-                altTitle: asObject(e)['altTitle'] as String?,
-                description: asObject(e)['description'] as String?,
-                coverUrl: asObject(e)['coverUrl'] as String?,
-                year: decodeIntOrNull(asObject(e)['year']),
-                genres: asObject(e)['genres'] as String?,
-                authors: asObject(e)['authors'] == null
-                    ? null
-                    : asList(
-                        asObject(e)['authors'],
-                      ).map((Object? e) => e as String).toList(),
-                platformName: asObject(e)['platformName'] as String?,
-                platformId: decodeIntOrNull(asObject(e)['platformId']),
-                format: asObject(e)['format'] as String?,
-                unitTotal: decodeIntOrNull(asObject(e)['unitTotal']),
-                unitGroupTotal: decodeIntOrNull(asObject(e)['unitGroupTotal']),
-                externalUrl: asObject(e)['externalUrl'] as String?,
-                cachedAt: decodeIntOrNull(asObject(e)['cachedAt']),
-              ),
-            )
-            .toList(),
+        asList(args['items']).map((Object? e) => decodeCustomMedia(e)).toList(),
       );
       return value.map((int e) => encodeInt(e)).toList();
 
@@ -85,176 +29,30 @@ Future<Object?> dispatchCustomMediaDao(
 
     case 'getAll':
       final List<CustomMedia> value = await dao.getAll();
-      return value
-          .map(
-            (CustomMedia e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'title': e.title,
-              'displayType': e.displayType?.name,
-              'altTitle': e.altTitle,
-              'description': e.description,
-              'coverUrl': e.coverUrl,
-              'year': encodeIntOrNull(e.year),
-              'genres': e.genres,
-              'authors': e.authors?.map((String e) => e).toList(),
-              'platformName': e.platformName,
-              'platformId': encodeIntOrNull(e.platformId),
-              'format': e.format,
-              'unitTotal': encodeIntOrNull(e.unitTotal),
-              'unitGroupTotal': encodeIntOrNull(e.unitGroupTotal),
-              'externalUrl': e.externalUrl,
-              'cachedAt': encodeIntOrNull(e.cachedAt),
-            },
-          )
-          .toList();
+      return value.map((CustomMedia e) => encodeCustomMedia(e)).toList();
 
     case 'getById':
       final CustomMedia? value = await dao.getById(decodeInt(args['id']));
-      return encodeNullable<CustomMedia>(
-        value,
-        (CustomMedia v) => <String, Object?>{
-          'id': encodeInt(v.id),
-          'title': v.title,
-          'displayType': v.displayType?.name,
-          'altTitle': v.altTitle,
-          'description': v.description,
-          'coverUrl': v.coverUrl,
-          'year': encodeIntOrNull(v.year),
-          'genres': v.genres,
-          'authors': v.authors?.map((String e) => e).toList(),
-          'platformName': v.platformName,
-          'platformId': encodeIntOrNull(v.platformId),
-          'format': v.format,
-          'unitTotal': encodeIntOrNull(v.unitTotal),
-          'unitGroupTotal': encodeIntOrNull(v.unitGroupTotal),
-          'externalUrl': v.externalUrl,
-          'cachedAt': encodeIntOrNull(v.cachedAt),
-        },
-      );
+      return encodeNullable<CustomMedia>(value, encodeCustomMedia);
 
     case 'getByIds':
       final List<CustomMedia> value = await dao.getByIds(
         asList(args['ids']).map((Object? e) => decodeInt(e)).toList(),
       );
-      return value
-          .map(
-            (CustomMedia e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'title': e.title,
-              'displayType': e.displayType?.name,
-              'altTitle': e.altTitle,
-              'description': e.description,
-              'coverUrl': e.coverUrl,
-              'year': encodeIntOrNull(e.year),
-              'genres': e.genres,
-              'authors': e.authors?.map((String e) => e).toList(),
-              'platformName': e.platformName,
-              'platformId': encodeIntOrNull(e.platformId),
-              'format': e.format,
-              'unitTotal': encodeIntOrNull(e.unitTotal),
-              'unitGroupTotal': encodeIntOrNull(e.unitGroupTotal),
-              'externalUrl': e.externalUrl,
-              'cachedAt': encodeIntOrNull(e.cachedAt),
-            },
-          )
-          .toList();
+      return value.map((CustomMedia e) => encodeCustomMedia(e)).toList();
 
     case 'importAll':
       final List<int> value = await dao.importAll(
-        asList(args['items'])
-            .map(
-              (Object? e) => CustomMedia(
-                id: decodeInt(asObject(e)['id']),
-                title: asObject(e)['title'] as String,
-                displayType: decodeEnumOrNull<MediaType>(
-                  asObject(e)['displayType'],
-                  MediaType.values,
-                ),
-                altTitle: asObject(e)['altTitle'] as String?,
-                description: asObject(e)['description'] as String?,
-                coverUrl: asObject(e)['coverUrl'] as String?,
-                year: decodeIntOrNull(asObject(e)['year']),
-                genres: asObject(e)['genres'] as String?,
-                authors: asObject(e)['authors'] == null
-                    ? null
-                    : asList(
-                        asObject(e)['authors'],
-                      ).map((Object? e) => e as String).toList(),
-                platformName: asObject(e)['platformName'] as String?,
-                platformId: decodeIntOrNull(asObject(e)['platformId']),
-                format: asObject(e)['format'] as String?,
-                unitTotal: decodeIntOrNull(asObject(e)['unitTotal']),
-                unitGroupTotal: decodeIntOrNull(asObject(e)['unitGroupTotal']),
-                externalUrl: asObject(e)['externalUrl'] as String?,
-                cachedAt: decodeIntOrNull(asObject(e)['cachedAt']),
-              ),
-            )
-            .toList(),
+        asList(args['items']).map((Object? e) => decodeCustomMedia(e)).toList(),
       );
       return value.map((int e) => encodeInt(e)).toList();
 
     case 'update':
-      await dao.update(
-        CustomMedia(
-          id: decodeInt(asObject(args['item'])['id']),
-          title: asObject(args['item'])['title'] as String,
-          displayType: decodeEnumOrNull<MediaType>(
-            asObject(args['item'])['displayType'],
-            MediaType.values,
-          ),
-          altTitle: asObject(args['item'])['altTitle'] as String?,
-          description: asObject(args['item'])['description'] as String?,
-          coverUrl: asObject(args['item'])['coverUrl'] as String?,
-          year: decodeIntOrNull(asObject(args['item'])['year']),
-          genres: asObject(args['item'])['genres'] as String?,
-          authors: asObject(args['item'])['authors'] == null
-              ? null
-              : asList(
-                  asObject(args['item'])['authors'],
-                ).map((Object? e) => e as String).toList(),
-          platformName: asObject(args['item'])['platformName'] as String?,
-          platformId: decodeIntOrNull(asObject(args['item'])['platformId']),
-          format: asObject(args['item'])['format'] as String?,
-          unitTotal: decodeIntOrNull(asObject(args['item'])['unitTotal']),
-          unitGroupTotal: decodeIntOrNull(
-            asObject(args['item'])['unitGroupTotal'],
-          ),
-          externalUrl: asObject(args['item'])['externalUrl'] as String?,
-          cachedAt: decodeIntOrNull(asObject(args['item'])['cachedAt']),
-        ),
-      );
+      await dao.update(decodeCustomMedia(args['item']));
       return null;
 
     case 'upsert':
-      await dao.upsert(
-        CustomMedia(
-          id: decodeInt(asObject(args['item'])['id']),
-          title: asObject(args['item'])['title'] as String,
-          displayType: decodeEnumOrNull<MediaType>(
-            asObject(args['item'])['displayType'],
-            MediaType.values,
-          ),
-          altTitle: asObject(args['item'])['altTitle'] as String?,
-          description: asObject(args['item'])['description'] as String?,
-          coverUrl: asObject(args['item'])['coverUrl'] as String?,
-          year: decodeIntOrNull(asObject(args['item'])['year']),
-          genres: asObject(args['item'])['genres'] as String?,
-          authors: asObject(args['item'])['authors'] == null
-              ? null
-              : asList(
-                  asObject(args['item'])['authors'],
-                ).map((Object? e) => e as String).toList(),
-          platformName: asObject(args['item'])['platformName'] as String?,
-          platformId: decodeIntOrNull(asObject(args['item'])['platformId']),
-          format: asObject(args['item'])['format'] as String?,
-          unitTotal: decodeIntOrNull(asObject(args['item'])['unitTotal']),
-          unitGroupTotal: decodeIntOrNull(
-            asObject(args['item'])['unitGroupTotal'],
-          ),
-          externalUrl: asObject(args['item'])['externalUrl'] as String?,
-          cachedAt: decodeIntOrNull(asObject(args['item'])['cachedAt']),
-        ),
-      );
+      await dao.upsert(decodeCustomMedia(args['item']));
       return null;
 
     default:

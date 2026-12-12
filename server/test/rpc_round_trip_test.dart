@@ -116,7 +116,7 @@ void main() {
         author: 'ann',
       );
 
-      final int? itemId = await daos.collectionDao.addItemToCollection(
+      final int? itemId = await daos.collectionItemsDao.addItemToCollection(
         collectionId: shelf.id,
         mediaType: MediaType.movie,
         externalId: bigExternalId,
@@ -125,7 +125,7 @@ void main() {
       expect(transport.lastRequestJson, contains('"$bigExternalId"'));
       expect(itemId, isNotNull);
 
-      final CollectionItem? found = await daos.collectionDao
+      final CollectionItem? found = await daos.collectionQueryDao
           .findCollectionItem(
         collectionId: shelf.id,
         mediaType: MediaType.movie,
@@ -139,14 +139,14 @@ void main() {
         name: 'Shelf',
         author: 'ann',
       );
-      await daos.collectionDao.addItemToCollection(
+      await daos.collectionItemsDao.addItemToCollection(
         collectionId: shelf.id,
         mediaType: MediaType.movie,
         externalId: bigExternalId,
       );
 
       final List<({int id, int? collectionId, int? platformId})> ids =
-          await daos.collectionDao.getItemIdsByExternalId(
+          await daos.collectionQueryDao.getItemIdsByExternalId(
         bigExternalId,
         MediaType.movie.value,
       );
@@ -164,14 +164,14 @@ void main() {
         name: 'Shelf',
         author: 'ann',
       );
-      await daos.collectionDao.addItemToCollection(
+      await daos.collectionItemsDao.addItemToCollection(
         collectionId: shelf.id,
         mediaType: MediaType.movie,
         externalId: movie.tmdbId,
       );
 
       final List<CollectionItem> items =
-          await daos.collectionDao.getCollectionItemsWithData(shelf.id);
+          await daos.collectionQueryDao.getCollectionItemsWithData(shelf.id);
 
       // toDb() would have dropped this — the wire format is the constructor.
       expect(items.single.movie?.title, 'Fight Club');
@@ -184,7 +184,7 @@ void main() {
       );
 
       final List<int?> ids =
-          await daos.collectionDao.addItemsBatchReturningIds(
+          await daos.collectionBatchDao.addItemsBatchReturningIds(
         shelf.id,
         <Map<String, dynamic>>[
           <String, dynamic>{
@@ -204,7 +204,7 @@ void main() {
       expect(ids.whereType<int>(), hasLength(2));
 
       final List<CollectionItem> items =
-          await daos.collectionDao.getCollectionItems(shelf.id);
+          await daos.collectionQueryDao.getCollectionItems(shelf.id);
       expect(
         items.map((CollectionItem i) => i.externalId),
         containsAll(<int>[bigExternalId, 550]),
@@ -214,7 +214,7 @@ void main() {
     test('should roll a failed batch back whole and raise the DAO failure',
         () async {
       await expectLater(
-        daos.collectionDao.addItemsBatchReturningIds(
+        daos.collectionBatchDao.addItemsBatchReturningIds(
           999,
           <Map<String, dynamic>>[
             <String, dynamic>{
@@ -230,7 +230,7 @@ void main() {
         ),
       );
 
-      expect(await daos.collectionDao.getAllCollectionItems(), isEmpty);
+      expect(await daos.collectionQueryDao.getAllCollectionItems(), isEmpty);
     });
 
     test('should route a DAO other than CollectionDao', () async {

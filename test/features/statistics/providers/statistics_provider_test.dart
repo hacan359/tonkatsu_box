@@ -12,7 +12,7 @@ import '../../../helpers/test_helpers.dart';
 
 void main() {
   late MockStatsDao mockStatsDao;
-  late MockCollectionDao mockCollectionDao;
+  late MockCollectionQueryDao mockCollectionQueryDao;
 
   setUpAll(() {
     registerAllFallbacks();
@@ -72,13 +72,13 @@ void main() {
         .thenAnswer((_) async => <String, List<int>>{});
     when(() => mockStatsDao.getRatedItemIds(year: any(named: 'year')))
         .thenAnswer((_) async => <int>[]);
-    when(() => mockCollectionDao.getItemsWithDataByRowIds(any()))
+    when(() => mockCollectionQueryDao.getItemsWithDataByRowIds(any()))
         .thenAnswer((_) async => <CollectionItem>[]);
   }
 
   setUp(() {
     mockStatsDao = MockStatsDao();
-    mockCollectionDao = MockCollectionDao();
+    mockCollectionQueryDao = MockCollectionQueryDao();
     stubEmptyDefaults();
   });
 
@@ -86,7 +86,7 @@ void main() {
     final ProviderContainer container = ProviderContainer(
       overrides: <Override>[
         statsDaoProvider.overrideWithValue(mockStatsDao),
-        collectionDaoProvider.overrideWithValue(mockCollectionDao),
+        collectionQueryDaoProvider.overrideWithValue(mockCollectionQueryDao),
       ],
     );
     addTearDown(container.dispose);
@@ -128,7 +128,7 @@ void main() {
         .thenAnswer(
       (_) async => <int>[for (final CollectionItem item in items) item.id],
     );
-    when(() => mockCollectionDao.getItemsWithDataByRowIds(any()))
+    when(() => mockCollectionQueryDao.getItemsWithDataByRowIds(any()))
         .thenAnswer((_) async => items);
   }
 
@@ -318,7 +318,7 @@ void main() {
         await readStats(createContainer());
 
         final VerificationResult result = verify(
-          () => mockCollectionDao.getItemsWithDataByRowIds(captureAny()),
+          () => mockCollectionQueryDao.getItemsWithDataByRowIds(captureAny()),
         )..called(1);
         final List<int> requested = result.captured.single as List<int>;
         expect(requested, contains(21));
@@ -531,7 +531,7 @@ void main() {
         );
 
         final VerificationResult result = verify(
-          () => mockCollectionDao.getItemsWithDataByRowIds(captureAny()),
+          () => mockCollectionQueryDao.getItemsWithDataByRowIds(captureAny()),
         )..called(1);
         final List<int> requested = result.captured.single as List<int>;
         expect(requested.toSet(), <int>{1, 2, 3, 4, 5});

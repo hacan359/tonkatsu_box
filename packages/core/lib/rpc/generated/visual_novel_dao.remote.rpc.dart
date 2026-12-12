@@ -3,6 +3,7 @@
 
 import 'package:core/database/dao/visual_novel_dao.dart';
 import 'package:core/models/visual_novel.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -19,38 +20,7 @@ class RemoteVisualNovelDao implements VisualNovelDao {
       'getVisualNovel',
       <String, Object?>{'numericId': encodeInt(numericId)},
     );
-    return decodeNullable<VisualNovel>(
-      result,
-      (Object? v) => VisualNovel(
-        id: asObject(v)['id'] as String,
-        title: asObject(v)['title'] as String,
-        altTitle: asObject(v)['altTitle'] as String?,
-        description: asObject(v)['description'] as String?,
-        imageUrl: asObject(v)['imageUrl'] as String?,
-        rating: (asObject(v)['rating'] as num?)?.toDouble(),
-        voteCount: decodeIntOrNull(asObject(v)['voteCount']),
-        released: asObject(v)['released'] as String?,
-        lengthMinutes: decodeIntOrNull(asObject(v)['lengthMinutes']),
-        length: decodeIntOrNull(asObject(v)['length']),
-        tags: asObject(v)['tags'] == null
-            ? null
-            : asList(
-                asObject(v)['tags'],
-              ).map((Object? e) => e as String).toList(),
-        developers: asObject(v)['developers'] == null
-            ? null
-            : asList(
-                asObject(v)['developers'],
-              ).map((Object? e) => e as String).toList(),
-        platforms: asObject(v)['platforms'] == null
-            ? null
-            : asList(
-                asObject(v)['platforms'],
-              ).map((Object? e) => e as String).toList(),
-        externalUrl: asObject(v)['externalUrl'] as String?,
-        updatedAt: decodeIntOrNull(asObject(v)['updatedAt']),
-      ),
-    );
+    return decodeNullable<VisualNovel>(result, decodeVisualNovel);
   }
 
   @override
@@ -64,39 +34,7 @@ class RemoteVisualNovelDao implements VisualNovelDao {
         'numericIds': numericIds.map((int e) => encodeInt(e)).toList(),
       },
     );
-    return asList(result)
-        .map(
-          (Object? e) => VisualNovel(
-            id: asObject(e)['id'] as String,
-            title: asObject(e)['title'] as String,
-            altTitle: asObject(e)['altTitle'] as String?,
-            description: asObject(e)['description'] as String?,
-            imageUrl: asObject(e)['imageUrl'] as String?,
-            rating: (asObject(e)['rating'] as num?)?.toDouble(),
-            voteCount: decodeIntOrNull(asObject(e)['voteCount']),
-            released: asObject(e)['released'] as String?,
-            lengthMinutes: decodeIntOrNull(asObject(e)['lengthMinutes']),
-            length: decodeIntOrNull(asObject(e)['length']),
-            tags: asObject(e)['tags'] == null
-                ? null
-                : asList(
-                    asObject(e)['tags'],
-                  ).map((Object? e) => e as String).toList(),
-            developers: asObject(e)['developers'] == null
-                ? null
-                : asList(
-                    asObject(e)['developers'],
-                  ).map((Object? e) => e as String).toList(),
-            platforms: asObject(e)['platforms'] == null
-                ? null
-                : asList(
-                    asObject(e)['platforms'],
-                  ).map((Object? e) => e as String).toList(),
-            externalUrl: asObject(e)['externalUrl'] as String?,
-            updatedAt: decodeIntOrNull(asObject(e)['updatedAt']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeVisualNovel(e)).toList();
   }
 
   @override
@@ -106,14 +44,7 @@ class RemoteVisualNovelDao implements VisualNovelDao {
       'getVndbTags',
       <String, Object?>{},
     );
-    return asList(result)
-        .map(
-          (Object? e) => VndbTag(
-            id: asObject(e)['id'] as String,
-            name: asObject(e)['name'] as String,
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeVndbTag(e)).toList();
   }
 
   @override
@@ -121,25 +52,7 @@ class RemoteVisualNovelDao implements VisualNovelDao {
     await _transport.call(
       'VisualNovelDao',
       'upsertVisualNovel',
-      <String, Object?>{
-        'vn': <String, Object?>{
-          'id': vn.id,
-          'title': vn.title,
-          'altTitle': vn.altTitle,
-          'description': vn.description,
-          'imageUrl': vn.imageUrl,
-          'rating': vn.rating,
-          'voteCount': encodeIntOrNull(vn.voteCount),
-          'released': vn.released,
-          'lengthMinutes': encodeIntOrNull(vn.lengthMinutes),
-          'length': encodeIntOrNull(vn.length),
-          'tags': vn.tags?.map((String e) => e).toList(),
-          'developers': vn.developers?.map((String e) => e).toList(),
-          'platforms': vn.platforms?.map((String e) => e).toList(),
-          'externalUrl': vn.externalUrl,
-          'updatedAt': encodeIntOrNull(vn.updatedAt),
-        },
-      },
+      <String, Object?>{'vn': encodeVisualNovel(vn)},
     );
     return;
   }
@@ -150,27 +63,7 @@ class RemoteVisualNovelDao implements VisualNovelDao {
       'VisualNovelDao',
       'upsertVisualNovels',
       <String, Object?>{
-        'vns': vns
-            .map(
-              (VisualNovel e) => <String, Object?>{
-                'id': e.id,
-                'title': e.title,
-                'altTitle': e.altTitle,
-                'description': e.description,
-                'imageUrl': e.imageUrl,
-                'rating': e.rating,
-                'voteCount': encodeIntOrNull(e.voteCount),
-                'released': e.released,
-                'lengthMinutes': encodeIntOrNull(e.lengthMinutes),
-                'length': encodeIntOrNull(e.length),
-                'tags': e.tags?.map((String e) => e).toList(),
-                'developers': e.developers?.map((String e) => e).toList(),
-                'platforms': e.platforms?.map((String e) => e).toList(),
-                'externalUrl': e.externalUrl,
-                'updatedAt': encodeIntOrNull(e.updatedAt),
-              },
-            )
-            .toList(),
+        'vns': vns.map((VisualNovel e) => encodeVisualNovel(e)).toList(),
       },
     );
     return;

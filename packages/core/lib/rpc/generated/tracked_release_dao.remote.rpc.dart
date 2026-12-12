@@ -5,6 +5,7 @@ import 'package:core/database/dao/tracked_release_dao.dart';
 import 'package:core/models/data_source.dart';
 import 'package:core/models/media_type.dart';
 import 'package:core/models/tracked_release.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -31,22 +32,7 @@ class RemoteTrackedReleaseDao implements TrackedReleaseDao {
       'getAll',
       <String, Object?>{},
     );
-    return asList(result)
-        .map(
-          (Object? e) => TrackedRelease(
-            externalId: decodeInt(asObject(e)['externalId']),
-            source: decodeEnum<DataSource>(
-              asObject(e)['source'],
-              DataSource.values,
-            ),
-            mediaType: decodeEnum<MediaType>(
-              asObject(e)['mediaType'],
-              MediaType.values,
-            ),
-            createdAt: decodeDateTime(asObject(e)['createdAt']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeTrackedRelease(e)).toList();
   }
 
   @override

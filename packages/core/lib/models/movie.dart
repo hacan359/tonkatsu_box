@@ -3,8 +3,12 @@ import 'dart:convert';
 import '../utils/json_list.dart';
 import '../utils/tvdb_json.dart';
 import 'data_source.dart';
+import 'model_annotations.dart';
 
-class Movie {
+part 'movie.model.g.dart';
+
+@generateCopyWith
+class Movie with _$MovieCopyWith {
   const Movie({
     required this.tmdbId,
     required this.title,
@@ -218,42 +222,6 @@ class Movie {
       'cached_at': cachedAt,
       'source': source.name,
     };
-  }
-
-  Movie copyWith({
-    int? tmdbId,
-    String? title,
-    String? originalTitle,
-    String? posterUrl,
-    String? backdropUrl,
-    String? overview,
-    List<String>? genres,
-    int? releaseYear,
-    double? rating,
-    int? runtime,
-    List<String>? directors,
-    List<String>? studios,
-    String? externalUrl,
-    int? cachedAt,
-    DataSource? source,
-  }) {
-    return Movie(
-      tmdbId: tmdbId ?? this.tmdbId,
-      title: title ?? this.title,
-      originalTitle: originalTitle ?? this.originalTitle,
-      posterUrl: posterUrl ?? this.posterUrl,
-      backdropUrl: backdropUrl ?? this.backdropUrl,
-      overview: overview ?? this.overview,
-      genres: genres ?? this.genres,
-      releaseYear: releaseYear ?? this.releaseYear,
-      rating: rating ?? this.rating,
-      runtime: runtime ?? this.runtime,
-      directors: directors ?? this.directors,
-      studios: studios ?? this.studios,
-      externalUrl: externalUrl ?? this.externalUrl,
-      cachedAt: cachedAt ?? this.cachedAt,
-      source: source ?? this.source,
-    );
   }
 
   @override

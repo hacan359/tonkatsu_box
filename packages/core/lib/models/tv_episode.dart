@@ -2,9 +2,13 @@ import 'data_source.dart';
 import '../utils/html_text.dart';
 import '../utils/tvdb_json.dart';
 import '../utils/tvmaze_json.dart';
+import 'model_annotations.dart';
+
+part 'tv_episode.model.g.dart';
 
 /// One episode of a TV show season.
-class TvEpisode {
+@generateCopyWith
+class TvEpisode with _$TvEpisodeCopyWith {
   const TvEpisode({
     required this.tmdbShowId,
     required this.seasonNumber,
@@ -177,30 +181,6 @@ class TvEpisode {
       'source': source.name,
       'cached_at': DateTime.now().millisecondsSinceEpoch,
     };
-  }
-
-  TvEpisode copyWith({
-    int? tmdbShowId,
-    int? seasonNumber,
-    int? episodeNumber,
-    String? name,
-    String? overview,
-    String? airDate,
-    String? stillUrl,
-    int? runtime,
-    DataSource? source,
-  }) {
-    return TvEpisode(
-      tmdbShowId: tmdbShowId ?? this.tmdbShowId,
-      seasonNumber: seasonNumber ?? this.seasonNumber,
-      episodeNumber: episodeNumber ?? this.episodeNumber,
-      name: name ?? this.name,
-      overview: overview ?? this.overview,
-      airDate: airDate ?? this.airDate,
-      stillUrl: stillUrl ?? this.stillUrl,
-      runtime: runtime ?? this.runtime,
-      source: source ?? this.source,
-    );
   }
 
   @override

@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:core/database/dao/collection_dao.dart';
+import 'package:core/database/dao/collection_query_dao.dart';
 import 'package:core/database/dao/tier_list_dao.dart';
 import 'package:core/models/collection_item.dart';
 import 'package:core/models/tier_definition.dart';
@@ -152,12 +152,12 @@ final NotifierProviderFamily<TierListDetailNotifier, TierListDetailState, int>
 class TierListDetailNotifier
     extends FamilyNotifier<TierListDetailState, int> {
   late TierListDao _tierListDao;
-  late CollectionDao _collectionDao;
+  late CollectionQueryDao _collectionQueryDao;
 
   @override
   TierListDetailState build(int arg) {
     _tierListDao = ref.watch(tierListDaoProvider);
-    _collectionDao = ref.watch(collectionDaoProvider);
+    _collectionQueryDao = ref.watch(collectionQueryDaoProvider);
     _load();
     return TierListDetailState.loading();
   }
@@ -168,8 +168,8 @@ class TierListDetailNotifier
       if (tierList == null) return;
 
       final List<CollectionItem> items = tierList.isGlobal
-          ? await _collectionDao.getAllCollectionItemsWithData()
-          : await _collectionDao.getCollectionItemsWithData(
+          ? await _collectionQueryDao.getAllCollectionItemsWithData()
+          : await _collectionQueryDao.getCollectionItemsWithData(
               tierList.collectionId,
             );
 

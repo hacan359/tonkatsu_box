@@ -2,34 +2,28 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:core/models/collection.dart';
 import 'package:core/models/collection_import.dart';
 import 'package:core/models/import_source_kind.dart';
-import 'package:core/models/universal_import_result.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../../core/api/api_error_extract.dart';
+import '../../../core/import/import_progress.dart';
 import '../../../core/import/sources/mal/mal_import_service.dart';
 import '../../../core/services/import_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/constants/platform_features.dart';
 import '../../../shared/extensions/snackbar_extension.dart';
+import '../../../shared/services/file_dialogs.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/theme/app_typography.dart';
-import '../../../shared/widgets/collection_picker_field.dart';
-import '../../collections/providers/canvas_provider.dart';
-import '../../collections/providers/collection_covers_provider.dart';
-import '../../collections/providers/collection_imports_provider.dart';
-import '../../collections/providers/collections_provider.dart';
-import '../../home/providers/all_items_provider.dart';
-import '../../wishlist/providers/wishlist_provider.dart';
 import '../providers/settings_provider.dart';
-import '../screens/import_result_screen.dart';
-import '../widgets/settings_group.dart';
-import '../../../shared/services/file_dialogs.dart';
+import '../widgets/import/import_progress_group.dart';
+import '../widgets/import/import_runner.dart';
+import '../widgets/import/import_section_label.dart';
+import '../widgets/import/import_source_scaffold.dart';
+import '../widgets/import/import_target_selector.dart';
 
 /// Flow: file input → progress → navigate to the result screen.
 class MalImportContent extends ConsumerStatefulWidget {
@@ -41,16 +35,13 @@ class MalImportContent extends ConsumerStatefulWidget {
   ConsumerState<MalImportContent> createState() => _MalImportContentState();
 }
 
-class _MalImportContentState extends ConsumerState<MalImportContent> {
+class _MalImportContentState extends ConsumerState<MalImportContent>
+    with InlineImportRunner<MalImportContent> {
   final TextEditingController _newNameController = TextEditingController(
     text: 'MyAnimeList Import',
   );
 
-  bool _isImporting = false;
-  ImportProgress? _progress;
-
-  late bool _useNewCollection = widget.initialCollectionId == null;
-  late int? _selectedCollectionId = widget.initialCollectionId;
+  late ImportTarget _target = ImportTarget.initial(widget.initialCollectionId);
   bool _overwriteExisting = false;
 
   _PickedFile? _animePicked;
@@ -63,47 +54,29 @@ class _MalImportContentState extends ConsumerState<MalImportContent> {
   }
 
   bool get _canStart {
-    if (_isImporting) return false;
+    if (isImporting) return false;
     if (_animePicked == null && _mangaPicked == null) return false;
-    if (_useNewCollection) {
+    if (_target.useNewCollection) {
       return _newNameController.text.trim().isNotEmpty;
     }
-    return _selectedCollectionId != null;
+    return _target.isChosen;
   }
 
   @override
   Widget build(BuildContext context) {
     final S l = S.of(context);
+    final ImportProgress? progress = importProgress;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        _buildInputSection(l),
-        if (_isImporting && _progress != null) ...<Widget>[
-          const SizedBox(height: AppSpacing.md),
-          _buildProgressSection(l),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildInputSection(S l) {
-    return SettingsGroup(
+    return ImportSourceScaffold(
       title: l.malImportTitle,
       subtitle: l.malImportSubtitle,
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Text(
-            l.malImportFilesHint,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ),
+      startLabel: l.importStart,
+      onStart: _canStart ? _startImport : null,
+      progress: isImporting && progress != null
+          ? _buildProgress(l, progress)
+          : null,
+      fields: <Widget>[
+        ImportSectionLabel(l.malImportFilesHint),
         _buildFileTile(
           l: l,
           label: l.importAnimeList,
@@ -119,14 +92,18 @@ class _MalImportContentState extends ConsumerState<MalImportContent> {
           onRemove: () => setState(() => _mangaPicked = null),
         ),
         const SizedBox(height: AppSpacing.sm),
-        _buildCollectionSelector(l),
+        ImportTargetSelector(
+          target: _target,
+          enabled: !isImporting,
+          newNameController: _newNameController,
+          onNewNameChanged: () => setState(() {}),
+          onChanged: (ImportTarget target) => setState(() => _target = target),
+        ),
         const SizedBox(height: AppSpacing.sm),
         SwitchListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-          ),
+          contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           value: _overwriteExisting,
-          onChanged: _isImporting
+          onChanged: isImporting
               ? null
               : (bool v) => setState(() => _overwriteExisting = v),
           title: Text(l.malImportOverwriteExisting),
@@ -135,14 +112,6 @@ class _MalImportContentState extends ConsumerState<MalImportContent> {
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textSecondary,
             ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: FilledButton.icon(
-            onPressed: _canStart ? _startImport : null,
-            icon: const Icon(Icons.download),
-            label: Text(l.importStart),
           ),
         ),
       ],
@@ -182,13 +151,13 @@ class _MalImportContentState extends ConsumerState<MalImportContent> {
           ),
           if (picked == null)
             TextButton.icon(
-              onPressed: _isImporting ? null : onPick,
+              onPressed: isImporting ? null : onPick,
               icon: const Icon(Icons.add, size: 18),
               label: Text(l.malImportPickFiles),
             )
           else
             IconButton(
-              onPressed: _isImporting ? null : onRemove,
+              onPressed: isImporting ? null : onRemove,
               icon: const Icon(Icons.close),
               tooltip: l.remove,
             ),
@@ -197,199 +166,32 @@ class _MalImportContentState extends ConsumerState<MalImportContent> {
     );
   }
 
-  Widget _buildCollectionSelector(S l) {
-    final AsyncValue<List<Collection>> collectionsAsync =
-        ref.watch(collectionsProvider);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Text(
-            l.importTargetCollection,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ),
-        RadioGroup<bool>(
-          groupValue: _useNewCollection,
-          onChanged: (bool? value) {
-            if (value == null || _isImporting) return;
-            setState(() {
-              _useNewCollection = value;
-              if (value) _selectedCollectionId = null;
-            });
-          },
-          child: Column(
-            children: <Widget>[
-              ListTile(
-                title: Text(l.importCreateNew),
-                leading: const Radio<bool>(value: true),
-                dense: true,
-                onTap: _isImporting
-                    ? null
-                    : () => setState(() {
-                          _useNewCollection = true;
-                          _selectedCollectionId = null;
-                        }),
-              ),
-              ListTile(
-                title: Text(l.importUseExistingCollection),
-                leading: const Radio<bool>(value: false),
-                dense: true,
-                onTap: _isImporting
-                    ? null
-                    : () => setState(() {
-                          _useNewCollection = false;
-                        }),
-              ),
-            ],
-          ),
-        ),
-        if (_useNewCollection)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: TextField(
-              controller: _newNameController,
-              enabled: !_isImporting,
-              decoration: InputDecoration(
-                labelText: l.importNewCollectionName,
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-          )
-        else
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: collectionsAsync.when(
-              data: (List<Collection> collections) {
-                if (collections.isEmpty) {
-                  return Text(
-                    l.importNoCollections,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  );
-                }
-                final bool selectedExists = _selectedCollectionId != null &&
-                    collections.any(
-                      (Collection c) => c.id == _selectedCollectionId,
-                    );
-                return CollectionPickerField(
-                  value: selectedExists ? _selectedCollectionId : null,
-                  hint: l.importSelectCollection,
-                  title: l.importSelectCollection,
-                  enabled: !_isImporting,
-                  onChanged: (int? id) =>
-                      setState(() => _selectedCollectionId = id),
-                );
-              },
-              loading: () =>
-                  const Center(child: CircularProgressIndicator()),
-              error: (Object e, StackTrace s) => Text(
-                l.importErrorLoadingCollections,
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.statusDropped,
-                ),
-              ),
-            ),
-          ),
+  Widget _buildProgress(S l, ImportProgress progress) {
+    final int? retryWait = progress.retryWaitSeconds;
+    final String? currentItem = progress.currentItem;
+    return ImportProgressGroup(
+      title: retryWait != null
+          ? l.malImportRateLimitWait(
+              retryWait,
+              progress.retryAttempt ?? 1,
+              progress.retryMaxAttempts ?? 3,
+            )
+          : switch (progress.stage) {
+              ImportStage.reading => l.malImportReadingFiles,
+              ImportStage.fetchingAnime => l.malImportResolvingAnime,
+              ImportStage.fetchingManga => l.malImportResolvingManga,
+              ImportStage.completed => l.importComplete,
+              _ => l.importAddingItems,
+            },
+      progress: progress,
+      currentItemText: currentItem == null
+          ? null
+          : l.importProcessingItem(currentItem),
+      stats: <Widget>[
+        ImportStatRow.imported(l.importImportedCount(progress.imported)),
+        ImportStatRow.wishlisted(l.malImportWishlisted(progress.wishlisted)),
+        ImportStatRow.updated(l.importUpdatedCount(progress.updated)),
       ],
-    );
-  }
-
-  Widget _buildProgressSection(S l) {
-    final ImportProgress progress = _progress!;
-    final bool isRateLimitWait = progress.retryWaitSeconds != null;
-
-    final String stageText = isRateLimitWait
-        ? l.malImportRateLimitWait(
-            progress.retryWaitSeconds ?? 0,
-            progress.retryAttempt ?? 1,
-            progress.retryMaxAttempts ?? 3,
-          )
-        : switch (progress.stage) {
-            ImportStage.reading => l.malImportReadingFiles,
-            ImportStage.fetchingAnime => l.malImportResolvingAnime,
-            ImportStage.fetchingManga => l.malImportResolvingManga,
-            ImportStage.completed => l.importComplete,
-            _ => l.importAddingItems,
-          };
-
-    return SettingsGroup(
-      title: stageText,
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              LinearProgressIndicator(
-                value: isRateLimitWait || progress.total == 0
-                    ? null
-                    : progress.progress,
-              ),
-              if (progress.total > 0) ...<Widget>[
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  '${progress.current} / ${progress.total}',
-                  style: AppTypography.bodySmall,
-                ),
-              ],
-              if (progress.currentItem != null) ...<Widget>[
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l.importProcessingItem(progress.currentItem!),
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-              const SizedBox(height: AppSpacing.sm),
-              _buildStatRow(
-                Icons.check_circle,
-                AppColors.statusCompleted,
-                l.importImportedCount(progress.imported),
-              ),
-              _buildStatRow(
-                Icons.bookmark_add,
-                AppColors.brand,
-                l.malImportWishlisted(progress.wishlisted),
-              ),
-              _buildStatRow(
-                Icons.sync,
-                AppColors.statusInProgress,
-                l.importUpdatedCount(progress.updated),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStatRow(IconData icon, Color color, String text) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: <Widget>[
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(text, style: AppTypography.body),
-          ),
-        ],
-      ),
     );
   }
 
@@ -446,79 +248,26 @@ class _MalImportContentState extends ConsumerState<MalImportContent> {
   }
 
   Future<void> _startImport() async {
-    final S l = S.of(context);
-    final String authorName =
-        ref.read(settingsNotifierProvider).authorName;
+    final String authorName = ref.read(settingsNotifierProvider).authorName;
+    final MalImportService service = ref.read(malImportServiceProvider);
 
-    setState(() {
-      _isImporting = true;
-      _progress = null;
-    });
-
-    try {
-      final MalImportService service = ref.read(malImportServiceProvider);
-
-      final UniversalImportResult result = await service.import(
+    await runInlineImport(
+      source: ImportSourceKind.mal,
+      options: <String, Object?>{
+        CollectionImportOption.overwriteExisting: _overwriteExisting,
+      },
+      start: (void Function(ImportProgress) onProgress) => service.import(
         MalImportOptions(
           animeXml: _animePicked?.xml,
           mangaXml: _mangaPicked?.xml,
           author: authorName,
           newCollectionName: _newNameController.text.trim(),
           overwriteExistingItems: _overwriteExisting,
-          collectionId: _useNewCollection ? null : _selectedCollectionId,
+          collectionId: _target.collectionId,
         ),
-        onProgress: (ImportProgress progress) {
-          if (mounted) {
-            setState(() => _progress = progress);
-          }
-        },
-      );
-
-      if (!mounted) return;
-
-      if (!result.success) {
-        setState(() => _isImporting = false);
-        if (result.fatalError != null) {
-          context.showErrorSnack(result.fatalError!, detail: result.fatalDetail);
-        }
-        return;
-      }
-
-      final int? collectionId = result.effectiveCollectionId;
-      ref.invalidate(collectionsProvider);
-      unawaited(recordCollectionImport(
-        ref,
-        source: ImportSourceKind.mal,
-        collectionId: collectionId,
-        options: <String, Object?>{
-          CollectionImportOption.overwriteExisting: _overwriteExisting,
-        },
-      ));
-      if (collectionId != null) {
-        ref.invalidate(collectionStatsProvider(collectionId));
-        ref.invalidate(collectionCoversProvider(collectionId));
-        ref.invalidate(collectionItemsNotifierProvider(collectionId));
-        ref.invalidate(canvasNotifierProvider(collectionId));
-      }
-      ref.invalidate(allItemsNotifierProvider);
-      ref.invalidate(wishlistProvider);
-
-      setState(() => _isImporting = false);
-
-      if (!mounted) return;
-
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (BuildContext context) =>
-              ImportResultScreen(result: result),
-        ),
-      );
-    } on Exception catch (e) {
-      if (!mounted) return;
-      setState(() => _isImporting = false);
-      final ApiError err = extractApiError(e);
-      context.showErrorSnack(l.importFailed(err.message), detail: err.detail);
-    }
+        onProgress: onProgress,
+      ),
+    );
   }
 }
 

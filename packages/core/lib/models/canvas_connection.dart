@@ -1,4 +1,7 @@
 import 'exportable.dart';
+import 'model_annotations.dart';
+
+part 'canvas_connection.model.g.dart';
 
 enum ConnectionStyle {
   solid('solid'),
@@ -20,7 +23,8 @@ enum ConnectionStyle {
   }
 }
 
-class CanvasConnection with Exportable {
+@generateCopyWith
+class CanvasConnection with Exportable, _$CanvasConnectionCopyWith {
   const CanvasConnection({
     required this.id,
     required this.collectionId,
@@ -81,6 +85,7 @@ class CanvasConnection with Exportable {
 
   final int toItemId;
 
+  @Clearable()
   final String? label;
 
   /// Hex color, e.g. `#FF0000`.
@@ -89,7 +94,6 @@ class CanvasConnection with Exportable {
   final ConnectionStyle style;
 
   final DateTime createdAt;
-
 
   @override
   Set<String> get internalDbFields => const <String>{'collection_id'};
@@ -121,32 +125,6 @@ class CanvasConnection with Exportable {
       'style': style.value,
       'created_at': createdAt.millisecondsSinceEpoch ~/ 1000,
     };
-  }
-
-  /// [clearLabel] erases the label; `label: null` keeps the current one.
-  CanvasConnection copyWith({
-    int? id,
-    int? collectionId,
-    int? collectionItemId,
-    int? fromItemId,
-    int? toItemId,
-    String? label,
-    bool clearLabel = false,
-    String? color,
-    ConnectionStyle? style,
-    DateTime? createdAt,
-  }) {
-    return CanvasConnection(
-      id: id ?? this.id,
-      collectionId: collectionId ?? this.collectionId,
-      collectionItemId: collectionItemId ?? this.collectionItemId,
-      fromItemId: fromItemId ?? this.fromItemId,
-      toItemId: toItemId ?? this.toItemId,
-      label: clearLabel ? null : (label ?? this.label),
-      color: color ?? this.color,
-      style: style ?? this.style,
-      createdAt: createdAt ?? this.createdAt,
-    );
   }
 
   @override

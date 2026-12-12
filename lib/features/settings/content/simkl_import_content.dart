@@ -1,19 +1,19 @@
 import 'dart:async';
 
-import 'package:core/models/collection.dart';
 import 'package:core/models/collection_import.dart';
 import 'package:core/models/import_source_kind.dart';
-import 'package:core/models/universal_import_result.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/api/api_error_extract.dart';
 import '../../../core/api/simkl_api.dart';
+import '../../../core/import/import_progress.dart';
 import '../../../core/import/sources/anilist/anilist_import_service.dart'
     show ImportMode;
 import '../../../core/import/sources/simkl/simkl_import_service.dart';
+import '../../../core/selfhost/server_credentials.dart';
 import '../../../core/services/import_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/constants/api_defaults.dart';
@@ -22,19 +22,13 @@ import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/utils/url_launch.dart';
-import '../../../shared/widgets/collection_picker_field.dart';
-import '../../collections/providers/canvas_provider.dart';
-import '../../collections/providers/collection_covers_provider.dart';
-import '../../collections/providers/collection_imports_provider.dart';
-import '../../collections/providers/collections_provider.dart';
-import '../../home/providers/all_items_provider.dart';
-import '../../wishlist/providers/wishlist_provider.dart';
-import '../../../core/selfhost/server_credentials.dart';
 import '../providers/settings_provider.dart';
-import '../screens/import_result_screen.dart';
-import '../widgets/settings_group.dart';
+import '../widgets/import/import_mode_selector.dart';
+import '../widgets/import/import_progress_group.dart';
+import '../widgets/import/import_runner.dart';
+import '../widgets/import/import_source_scaffold.dart';
+import '../widgets/import/import_target_selector.dart';
 
-/// Auth is the Simkl PIN flow — the screen polls until the token arrives, and
 /// keeps it in memory only unless the user opts into persisting it.
 class SimklImportContent extends ConsumerStatefulWidget {
   const SimklImportContent({this.initialCollectionId, super.key});
@@ -42,11 +36,11 @@ class SimklImportContent extends ConsumerStatefulWidget {
   final int? initialCollectionId;
 
   @override
-  ConsumerState<SimklImportContent> createState() =>
-      _SimklImportContentState();
+  ConsumerState<SimklImportContent> createState() => _SimklImportContentState();
 }
 
-class _SimklImportContentState extends ConsumerState<SimklImportContent> {
+class _SimklImportContentState extends ConsumerState<SimklImportContent>
+    with InlineImportRunner<SimklImportContent> {
   final TextEditingController _newNameController = TextEditingController();
   final TextEditingController _clientIdController = TextEditingController();
 
@@ -64,11 +58,8 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent> {
   bool _polling = false;
 
   // -- Import state.
-  bool _isImporting = false;
-  ImportProgress? _progress;
   ImportMode _mode = ImportMode.newOnly;
-  late bool _useNewCollection = widget.initialCollectionId == null;
-  late int? _selectedCollectionId = widget.initialCollectionId;
+  late ImportTarget _target = ImportTarget.initial(widget.initialCollectionId);
 
   @override
   void initState() {
@@ -81,8 +72,7 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent> {
     _rememberClientId =
         prefs.getBool(SettingsKeys.simklRememberClientId) ?? true;
     if (_needsClientId) {
-      final String? savedClientId =
-          prefs.getString(SettingsKeys.simklClientId);
+      final String? savedClientId = prefs.getString(SettingsKeys.simklClientId);
       if (savedClientId != null && savedClientId.isNotEmpty) {
         api.setClientId(savedClientId);
         _clientIdController.text = savedClientId;
@@ -112,49 +102,44 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent> {
   bool get _needsClientId => !ApiDefaults.hasSimklClientId;
 
   bool get _canStart {
-    if (_isImporting) return false;
+    if (isImporting) return false;
     if (_token == null) return false;
-    if (_useNewCollection) return true;
-    return _selectedCollectionId != null;
+    return _target.isChosen;
   }
 
   @override
   Widget build(BuildContext context) {
     final S l = S.of(context);
+    final ImportProgress? progress = importProgress;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        _buildInputSection(l),
-        if (_isImporting && _progress != null) ...<Widget>[
-          const SizedBox(height: AppSpacing.md),
-          _buildProgressSection(l),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildInputSection(S l) {
-    return SettingsGroup(
+    return ImportSourceScaffold(
       title: l.simklImportTitle,
       subtitle: l.simklImportSubtitle,
-      children: <Widget>[
+      startLabel: l.importStart,
+      onStart: _canStart ? _startImport : null,
+      progress: isImporting && progress != null
+          ? _buildProgress(l, progress)
+          : null,
+      fields: <Widget>[
         _buildAccountSection(l),
-        _buildModeSection(l),
+        ImportModeSelector(
+          mode: _mode,
+          enabled: !isImporting,
+          overwriteSubtitle: l.simklImportModeOverwriteSubtitle,
+          onChanged: (ImportMode mode) => setState(() => _mode = mode),
+        ),
         const SizedBox(height: AppSpacing.sm),
-        _buildCollectionSelector(l),
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: FilledButton.icon(
-            onPressed: _canStart ? _startImport : null,
-            icon: const Icon(Icons.download),
-            label: Text(l.importStart),
-          ),
+        ImportTargetSelector(
+          target: _target,
+          enabled: !isImporting,
+          newNameController: _newNameController,
+          newNameHint: _defaultCollectionName(l),
+          onNewNameChanged: () => setState(() {}),
+          onChanged: (ImportTarget target) => setState(() => _target = target),
         ),
       ],
     );
   }
-
 
   Widget _buildAccountSection(S l) {
     return Column(
@@ -169,7 +154,7 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent> {
           _buildGetPinBlock(l),
         CheckboxListTile(
           value: _rememberToken,
-          onChanged: _isImporting
+          onChanged: isImporting
               ? null
               : (bool? v) => _setRememberToken(v ?? false),
           title: Text(l.simklRememberToken, style: AppTypography.bodySmall),
@@ -200,11 +185,7 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent> {
           if (_clientIdController.text.trim().isEmpty) ...<Widget>[
             Row(
               children: <Widget>[
-                Icon(
-                  Icons.key_off,
-                  size: 16,
-                  color: AppColors.warning,
-                ),
+                Icon(Icons.key_off, size: 16, color: AppColors.warning),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
@@ -220,7 +201,7 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent> {
           ],
           TextField(
             controller: _clientIdController,
-            enabled: !_isImporting && _pin == null,
+            enabled: !isImporting && _pin == null,
             decoration: InputDecoration(
               labelText: l.simklClientIdLabel,
               prefixIcon: const Icon(Icons.key_outlined),
@@ -237,11 +218,7 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Icon(
-                    Icons.open_in_new,
-                    size: 13,
-                    color: AppColors.brand,
-                  ),
+                  Icon(Icons.open_in_new, size: 13, color: AppColors.brand),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
                     l.simklGetClientId,
@@ -256,7 +233,7 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent> {
           ),
           CheckboxListTile(
             value: _rememberClientId,
-            onChanged: _isImporting
+            onChanged: isImporting
                 ? null
                 : (bool? v) => _setRememberClientId(v ?? true),
             title: Text(
@@ -284,17 +261,15 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent> {
           if (_pinExpired) ...<Widget>[
             Text(
               l.simklPinExpired,
-              style: AppTypography.bodySmall.copyWith(
-                color: AppColors.warning,
-              ),
+              style: AppTypography.bodySmall.copyWith(color: AppColors.warning),
             ),
             const SizedBox(height: AppSpacing.sm),
           ],
           OutlinedButton.icon(
-            onPressed: _requestingPin ||
-                    _isImporting ||
-                    (_needsClientId &&
-                        _clientIdController.text.trim().isEmpty)
+            onPressed:
+                _requestingPin ||
+                    isImporting ||
+                    (_needsClientId && _clientIdController.text.trim().isEmpty)
                 ? null
                 : _requestPin,
             icon: _requestingPin
@@ -369,11 +344,7 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Icon(
-                    Icons.open_in_new,
-                    size: 13,
-                    color: AppColors.brand,
-                  ),
+                  Icon(Icons.open_in_new, size: 13, color: AppColors.brand),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
                     l.simklOpenPinPage,
@@ -431,7 +402,7 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent> {
             ),
           ),
           TextButton.icon(
-            onPressed: _isImporting ? null : _disconnect,
+            onPressed: isImporting ? null : _disconnect,
             icon: const Icon(Icons.link_off, size: 16),
             label: Text(l.simklDisconnect),
           ),
@@ -440,253 +411,40 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent> {
     );
   }
 
-
-  Widget _buildModeSection(S l) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Text(
-            l.importMode,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ),
-        RadioGroup<ImportMode>(
-          groupValue: _mode,
-          onChanged: (ImportMode? value) {
-            if (value == null || _isImporting) return;
-            setState(() => _mode = value);
-          },
-          child: Column(
-            children: <Widget>[
-              ListTile(
-                title: Text(l.importModeNewOnly),
-                subtitle: Text(l.importModeNewOnlySubtitle),
-                leading: const Radio<ImportMode>(value: ImportMode.newOnly),
-                dense: true,
-                onTap: _isImporting
-                    ? null
-                    : () => setState(() => _mode = ImportMode.newOnly),
-              ),
-              ListTile(
-                title: Text(l.importModeOverwrite),
-                subtitle: Text(l.simklImportModeOverwriteSubtitle),
-                leading: const Radio<ImportMode>(value: ImportMode.overwrite),
-                dense: true,
-                onTap: _isImporting
-                    ? null
-                    : () => setState(() => _mode = ImportMode.overwrite),
-              ),
-            ],
-          ),
-        ),
+  Widget _buildProgress(S l, ImportProgress progress) {
+    final int? retryWait = progress.retryWaitSeconds;
+    final String? currentItem = progress.currentItem;
+    return ImportProgressGroup(
+      title: retryWait != null
+          ? l.simklImportRateLimitWait(
+              retryWait,
+              progress.retryAttempt ?? 1,
+              progress.retryMaxAttempts ?? 4,
+            )
+          : switch (progress.stage) {
+              ImportStage.reading => l.simklImportFetching,
+              ImportStage.fetchingMovies ||
+              ImportStage.fetchingTvShows ||
+              ImportStage.fetchingAnime => l.simklImportFetchingDetails,
+              ImportStage.restoringMedia => l.simklImportWatchHistory,
+              ImportStage.completed => l.importComplete,
+              _ => l.importAddingItems,
+            },
+      progress: progress,
+      currentItemText: currentItem == null
+          ? null
+          : l.importProcessingItem(currentItem),
+      stats: <Widget>[
+        ImportStatRow.imported(l.importImportedCount(progress.imported)),
+        ImportStatRow.updated(l.importUpdatedCount(progress.updated)),
       ],
     );
   }
-
-  Widget _buildCollectionSelector(S l) {
-    final AsyncValue<List<Collection>> collectionsAsync =
-        ref.watch(collectionsProvider);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Text(
-            l.importTargetCollection,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ),
-        RadioGroup<bool>(
-          groupValue: _useNewCollection,
-          onChanged: (bool? value) {
-            if (value == null || _isImporting) return;
-            setState(() {
-              _useNewCollection = value;
-              if (value) _selectedCollectionId = null;
-            });
-          },
-          child: Column(
-            children: <Widget>[
-              ListTile(
-                title: Text(l.importCreateNew),
-                leading: const Radio<bool>(value: true),
-                dense: true,
-                onTap: _isImporting
-                    ? null
-                    : () => setState(() {
-                          _useNewCollection = true;
-                          _selectedCollectionId = null;
-                        }),
-              ),
-              ListTile(
-                title: Text(l.importUseExistingCollection),
-                leading: const Radio<bool>(value: false),
-                dense: true,
-                onTap: _isImporting
-                    ? null
-                    : () => setState(() {
-                          _useNewCollection = false;
-                        }),
-              ),
-            ],
-          ),
-        ),
-        if (_useNewCollection)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: TextField(
-              controller: _newNameController,
-              enabled: !_isImporting,
-              decoration: InputDecoration(
-                labelText: l.importNewCollectionName,
-                hintText: _defaultCollectionName(l),
-              ),
-              onChanged: (_) => setState(() {}),
-            ),
-          )
-        else
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: collectionsAsync.when(
-              data: (List<Collection> collections) {
-                if (collections.isEmpty) {
-                  return Text(
-                    l.importNoCollections,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  );
-                }
-                final bool selectedExists = _selectedCollectionId != null &&
-                    collections.any(
-                      (Collection c) => c.id == _selectedCollectionId,
-                    );
-                return CollectionPickerField(
-                  value: selectedExists ? _selectedCollectionId : null,
-                  hint: l.importSelectCollection,
-                  title: l.importSelectCollection,
-                  enabled: !_isImporting,
-                  onChanged: (int? id) =>
-                      setState(() => _selectedCollectionId = id),
-                );
-              },
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (Object e, StackTrace s) => Text(
-                l.importErrorLoadingCollections,
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.statusDropped,
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildProgressSection(S l) {
-    final ImportProgress progress = _progress!;
-
-    final String stageText = progress.retryWaitSeconds != null
-        ? l.simklImportRateLimitWait(
-            progress.retryWaitSeconds ?? 0,
-            progress.retryAttempt ?? 1,
-            progress.retryMaxAttempts ?? 4,
-          )
-        : switch (progress.stage) {
-            ImportStage.reading => l.simklImportFetching,
-            ImportStage.fetchingMovies ||
-            ImportStage.fetchingTvShows ||
-            ImportStage.fetchingAnime =>
-              l.simklImportFetchingDetails,
-            ImportStage.restoringMedia => l.simklImportWatchHistory,
-            ImportStage.completed => l.importComplete,
-            _ => l.importAddingItems,
-          };
-
-    return SettingsGroup(
-      title: stageText,
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              LinearProgressIndicator(
-                value: progress.total > 0 ? progress.progress : null,
-              ),
-              if (progress.total > 0) ...<Widget>[
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  '${progress.current} / ${progress.total}',
-                  style: AppTypography.bodySmall,
-                ),
-              ],
-              if (progress.currentItem != null) ...<Widget>[
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  l.importProcessingItem(progress.currentItem!),
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-              const SizedBox(height: AppSpacing.sm),
-              _buildStatRow(
-                Icons.check_circle,
-                AppColors.statusCompleted,
-                l.importImportedCount(progress.imported),
-              ),
-              _buildStatRow(
-                Icons.sync,
-                AppColors.statusInProgress,
-                l.importUpdatedCount(progress.updated),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStatRow(IconData icon, Color color, String text) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: <Widget>[
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(text, style: AppTypography.body),
-          ),
-        ],
-      ),
-    );
-  }
-
 
   void _copyPin(String userCode) {
     Clipboard.setData(ClipboardData(text: userCode));
     context.showSnack(S.of(context).simklPinCopied);
   }
-
 
   Future<void> _requestPin() async {
     final String clientId = _needsClientId
@@ -736,8 +494,7 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent> {
     }
     _polling = true;
     try {
-      final String? token =
-          await ref.read(simklApiProvider).pollPin(userCode);
+      final String? token = await ref.read(simklApiProvider).pollPin(userCode);
       if (token == null || !mounted) return;
       _pollTimer?.cancel();
       await _onToken(token);
@@ -771,8 +528,7 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent> {
   Future<void> _verifyAccount() async {
     setState(() => _checkingAccount = true);
     try {
-      final SimklUser user =
-          await ref.read(simklApiProvider).getUserSettings();
+      final SimklUser user = await ref.read(simklApiProvider).getUserSettings();
       if (!mounted) return;
       setState(() {
         _accountName = user.name.isNotEmpty ? user.name : null;
@@ -795,8 +551,11 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent> {
   void _persistClientId(String clientId) {
     final SharedPreferences prefs = ref.read(sharedPreferencesProvider);
     if (_rememberClientId && clientId.isNotEmpty) {
-      unawaited(prefs.setString(SettingsKeys.simklClientId, clientId)
-          .then((_) => syncCredentialsToServer(prefs)));
+      unawaited(
+        prefs
+            .setString(SettingsKeys.simklClientId, clientId)
+            .then((_) => syncCredentialsToServer(prefs)),
+      );
     } else {
       unawaited(prefs.remove(SettingsKeys.simklClientId));
     }
@@ -833,7 +592,6 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent> {
     });
   }
 
-
   String _defaultCollectionName(S l) {
     return l.simklImportNewCollectionDefault(_accountName ?? 'Simkl');
   }
@@ -841,87 +599,24 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent> {
   Future<void> _startImport() async {
     final S l = S.of(context);
     final String authorName = ref.read(settingsNotifierProvider).authorName;
-    final String newCollectionName = _newNameController.text.trim().isEmpty
+    final String typedName = _newNameController.text.trim();
+    final String newCollectionName = typedName.isEmpty
         ? _defaultCollectionName(l)
-        : _newNameController.text.trim();
+        : typedName;
+    final SimklImportService service = ref.read(simklImportServiceProvider);
 
-    setState(() {
-      _isImporting = true;
-      _progress = null;
-    });
-
-    try {
-      final SimklImportService service =
-          ref.read(simklImportServiceProvider);
-
-      final UniversalImportResult result = await service.import(
+    await runInlineImport(
+      source: ImportSourceKind.simkl,
+      options: <String, Object?>{CollectionImportOption.mode: _mode.name},
+      start: (void Function(ImportProgress) onProgress) => service.import(
         SimklImportOptions(
           mode: _mode,
           author: authorName,
           newCollectionName: newCollectionName,
-          collectionId: _useNewCollection ? null : _selectedCollectionId,
+          collectionId: _target.collectionId,
         ),
-        onProgress: (ImportProgress progress) {
-          if (mounted) {
-            setState(() => _progress = progress);
-          }
-        },
-      );
-
-      if (!mounted) return;
-
-      if (!result.success) {
-        setState(() => _isImporting = false);
-        // A failure after the collection was created must still surface it,
-        // or a retry silently builds a duplicate next to an invisible one.
-        _invalidateAfterImport();
-        if (result.fatalError != null) {
-          context.showErrorSnack(
-            result.fatalError!,
-            detail: result.fatalDetail,
-          );
-        }
-        return;
-      }
-
-      final int? collectionId = result.effectiveCollectionId;
-      _invalidateAfterImport();
-      unawaited(recordCollectionImport(
-        ref,
-        source: ImportSourceKind.simkl,
-        collectionId: collectionId,
-        options: <String, Object?>{CollectionImportOption.mode: _mode.name},
-      ));
-      if (collectionId != null) {
-        ref.invalidate(collectionStatsProvider(collectionId));
-        ref.invalidate(collectionCoversProvider(collectionId));
-        ref.invalidate(collectionItemsNotifierProvider(collectionId));
-        ref.invalidate(canvasNotifierProvider(collectionId));
-      }
-
-      setState(() => _isImporting = false);
-
-      if (!mounted) return;
-
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (BuildContext context) =>
-              ImportResultScreen(result: result),
-        ),
-      );
-    } on Exception catch (e) {
-      if (!mounted) return;
-      setState(() => _isImporting = false);
-      // The service may have written the collection before throwing.
-      _invalidateAfterImport();
-      final ApiError err = extractApiError(e);
-      context.showErrorSnack(l.importFailed(err.message), detail: err.detail);
-    }
-  }
-
-  void _invalidateAfterImport() {
-    ref.invalidate(collectionsProvider);
-    ref.invalidate(allItemsNotifierProvider);
-    ref.invalidate(wishlistProvider);
+        onProgress: onProgress,
+      ),
+    );
   }
 }

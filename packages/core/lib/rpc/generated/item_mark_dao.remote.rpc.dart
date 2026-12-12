@@ -4,6 +4,7 @@
 import 'package:core/database/dao/item_mark_dao.dart';
 import 'package:core/models/item_mark.dart';
 import 'package:core/models/marked_unit.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -36,35 +37,7 @@ class RemoteItemMarkDao implements ItemMarkDao {
       'getAllMarks',
       <String, Object?>{},
     );
-    return asList(result)
-        .map(
-          (Object? e) => MarkedUnit(
-            mark: ItemMark(
-              id: decodeInt(asObject(asObject(e)['mark'])['id']),
-              itemId: decodeInt(asObject(asObject(e)['mark'])['itemId']),
-              unitType: asObject(asObject(e)['mark'])['unitType'] as String,
-              parentNumber: decodeInt(
-                asObject(asObject(e)['mark'])['parentNumber'],
-              ),
-              unitNumber: decodeInt(
-                asObject(asObject(e)['mark'])['unitNumber'],
-              ),
-              isFavorite: asObject(asObject(e)['mark'])['isFavorite'] as bool,
-              updatedAt: decodeDateTime(
-                asObject(asObject(e)['mark'])['updatedAt'],
-              ),
-              userComment:
-                  asObject(asObject(e)['mark'])['userComment'] as String?,
-              likedAt: decodeDateTimeOrNull(
-                asObject(asObject(e)['mark'])['likedAt'],
-              ),
-              userRating: (asObject(asObject(e)['mark'])['userRating'] as num?)
-                  ?.toDouble(),
-            ),
-            unitTitle: asObject(e)['unitTitle'] as String?,
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeMarkedUnit(e)).toList();
   }
 
   @override
@@ -74,22 +47,7 @@ class RemoteItemMarkDao implements ItemMarkDao {
       'getMarksForItem',
       <String, Object?>{'itemId': encodeInt(itemId)},
     );
-    return asList(result)
-        .map(
-          (Object? e) => ItemMark(
-            id: decodeInt(asObject(e)['id']),
-            itemId: decodeInt(asObject(e)['itemId']),
-            unitType: asObject(e)['unitType'] as String,
-            parentNumber: decodeInt(asObject(e)['parentNumber']),
-            unitNumber: decodeInt(asObject(e)['unitNumber']),
-            isFavorite: asObject(e)['isFavorite'] as bool,
-            updatedAt: decodeDateTime(asObject(e)['updatedAt']),
-            userComment: asObject(e)['userComment'] as String?,
-            likedAt: decodeDateTimeOrNull(asObject(e)['likedAt']),
-            userRating: (asObject(e)['userRating'] as num?)?.toDouble(),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeItemMark(e)).toList();
   }
 
   @override
@@ -101,43 +59,13 @@ class RemoteItemMarkDao implements ItemMarkDao {
         'itemIds': itemIds.map((int e) => encodeInt(e)).toList(),
       },
     );
-    return asList(result)
-        .map(
-          (Object? e) => ItemMark(
-            id: decodeInt(asObject(e)['id']),
-            itemId: decodeInt(asObject(e)['itemId']),
-            unitType: asObject(e)['unitType'] as String,
-            parentNumber: decodeInt(asObject(e)['parentNumber']),
-            unitNumber: decodeInt(asObject(e)['unitNumber']),
-            isFavorite: asObject(e)['isFavorite'] as bool,
-            updatedAt: decodeDateTime(asObject(e)['updatedAt']),
-            userComment: asObject(e)['userComment'] as String?,
-            likedAt: decodeDateTimeOrNull(asObject(e)['likedAt']),
-            userRating: (asObject(e)['userRating'] as num?)?.toDouble(),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeItemMark(e)).toList();
   }
 
   @override
   Future<void> insertMarks(List<ItemMark> marks) async {
     await _transport.call('ItemMarkDao', 'insertMarks', <String, Object?>{
-      'marks': marks
-          .map(
-            (ItemMark e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'itemId': encodeInt(e.itemId),
-              'unitType': e.unitType,
-              'parentNumber': encodeInt(e.parentNumber),
-              'unitNumber': encodeInt(e.unitNumber),
-              'isFavorite': e.isFavorite,
-              'updatedAt': encodeDateTime(e.updatedAt),
-              'userComment': e.userComment,
-              'likedAt': encodeDateTimeOrNull(e.likedAt),
-              'userRating': e.userRating,
-            },
-          )
-          .toList(),
+      'marks': marks.map((ItemMark e) => encodeItemMark(e)).toList(),
     });
     return;
   }
@@ -158,21 +86,7 @@ class RemoteItemMarkDao implements ItemMarkDao {
           'unit': encodeInt(unit),
           'comment': comment,
         });
-    return decodeNullable<ItemMark>(
-      result,
-      (Object? v) => ItemMark(
-        id: decodeInt(asObject(v)['id']),
-        itemId: decodeInt(asObject(v)['itemId']),
-        unitType: asObject(v)['unitType'] as String,
-        parentNumber: decodeInt(asObject(v)['parentNumber']),
-        unitNumber: decodeInt(asObject(v)['unitNumber']),
-        isFavorite: asObject(v)['isFavorite'] as bool,
-        updatedAt: decodeDateTime(asObject(v)['updatedAt']),
-        userComment: asObject(v)['userComment'] as String?,
-        likedAt: decodeDateTimeOrNull(asObject(v)['likedAt']),
-        userRating: (asObject(v)['userRating'] as num?)?.toDouble(),
-      ),
-    );
+    return decodeNullable<ItemMark>(result, decodeItemMark);
   }
 
   @override
@@ -191,21 +105,7 @@ class RemoteItemMarkDao implements ItemMarkDao {
           'unit': encodeInt(unit),
           'isFavorite': isFavorite,
         });
-    return decodeNullable<ItemMark>(
-      result,
-      (Object? v) => ItemMark(
-        id: decodeInt(asObject(v)['id']),
-        itemId: decodeInt(asObject(v)['itemId']),
-        unitType: asObject(v)['unitType'] as String,
-        parentNumber: decodeInt(asObject(v)['parentNumber']),
-        unitNumber: decodeInt(asObject(v)['unitNumber']),
-        isFavorite: asObject(v)['isFavorite'] as bool,
-        updatedAt: decodeDateTime(asObject(v)['updatedAt']),
-        userComment: asObject(v)['userComment'] as String?,
-        likedAt: decodeDateTimeOrNull(asObject(v)['likedAt']),
-        userRating: (asObject(v)['userRating'] as num?)?.toDouble(),
-      ),
-    );
+    return decodeNullable<ItemMark>(result, decodeItemMark);
   }
 
   @override
@@ -224,20 +124,6 @@ class RemoteItemMarkDao implements ItemMarkDao {
           'unit': encodeInt(unit),
           'rating': rating,
         });
-    return decodeNullable<ItemMark>(
-      result,
-      (Object? v) => ItemMark(
-        id: decodeInt(asObject(v)['id']),
-        itemId: decodeInt(asObject(v)['itemId']),
-        unitType: asObject(v)['unitType'] as String,
-        parentNumber: decodeInt(asObject(v)['parentNumber']),
-        unitNumber: decodeInt(asObject(v)['unitNumber']),
-        isFavorite: asObject(v)['isFavorite'] as bool,
-        updatedAt: decodeDateTime(asObject(v)['updatedAt']),
-        userComment: asObject(v)['userComment'] as String?,
-        likedAt: decodeDateTimeOrNull(asObject(v)['likedAt']),
-        userRating: (asObject(v)['userRating'] as num?)?.toDouble(),
-      ),
-    );
+    return decodeNullable<ItemMark>(result, decodeItemMark);
   }
 }

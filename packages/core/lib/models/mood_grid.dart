@@ -1,6 +1,11 @@
+import 'model_annotations.dart';
+
+part 'mood_grid.model.g.dart';
+
 /// Visual grid of category-labelled cells, each holding zero or one media
 /// item. Not tied to any collection; travels only in full app backups.
-class MoodGrid {
+@generateCopyWith
+class MoodGrid with _$MoodGridCopyWith {
   const MoodGrid({
     required this.id,
     required this.name,
@@ -62,10 +67,12 @@ class MoodGrid {
 
   /// Right-column caption template; tokens `{{name}}`, `{{year}}`,
   /// `{{genre}}`, `{{rating}}`. Null/empty disables captions.
+  @Clearable()
   final String? captionTemplate;
 
   /// Auto-fill template for empty cell labels on item pick. Same tokens as
   /// [captionTemplate]; null/empty disables auto-filling.
+  @Clearable()
   final String? cellLabelTemplate;
 
   int get cellCount => rows * cols;
@@ -94,36 +101,6 @@ class MoodGrid {
       'created_at': createdAt.millisecondsSinceEpoch ~/ 1000,
       'updated_at': updatedAt.millisecondsSinceEpoch ~/ 1000,
     };
-  }
-
-  /// Copy with the listed fields replaced; the `clear*Template` flags reset
-  /// the matching template to null.
-  MoodGrid copyWith({
-    int? id,
-    String? name,
-    int? rows,
-    int? cols,
-    String? captionTemplate,
-    bool clearCaptionTemplate = false,
-    String? cellLabelTemplate,
-    bool clearCellLabelTemplate = false,
-    DateTime? createdAt,
-    DateTime? updatedAt,
-  }) {
-    return MoodGrid(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      rows: rows ?? this.rows,
-      cols: cols ?? this.cols,
-      captionTemplate: clearCaptionTemplate
-          ? null
-          : (captionTemplate ?? this.captionTemplate),
-      cellLabelTemplate: clearCellLabelTemplate
-          ? null
-          : (cellLabelTemplate ?? this.cellLabelTemplate),
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-    );
   }
 
   @override

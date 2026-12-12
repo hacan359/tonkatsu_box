@@ -4,10 +4,14 @@ import 'data_source.dart';
 import '../utils/anime_manga_title_language.dart';
 import '../utils/kitsu_status.dart';
 import '../utils/stable_id.dart';
+import 'model_annotations.dart';
+
+part 'manga.model.g.dart';
 
 /// [id] is the provider-side id and is not unique across providers — the
 /// cache identity is the pair `(id, source)`.
-class Manga {
+@generateCopyWith
+class Manga with _$MangaCopyWith {
   const Manga({
     required this.id,
     required this.title,
@@ -588,62 +592,6 @@ class Manga {
     final Map<String, dynamic> data = toDb();
     data.remove('updated_at');
     return data;
-  }
-
-  Manga copyWith({
-    int? id,
-    DataSource? source,
-    String? title,
-    String? titleEnglish,
-    String? titleNative,
-    String? description,
-    String? coverUrl,
-    String? coverUrlMedium,
-    int? averageScore,
-    int? meanScore,
-    int? popularity,
-    String? status,
-    int? startYear,
-    int? startMonth,
-    int? startDay,
-    int? chapters,
-    int? volumes,
-    String? format,
-    String? countryOfOrigin,
-    List<String>? genres,
-    List<String>? tags,
-    List<String>? authors,
-    String? externalUrl,
-    int? updatedAt,
-    String? bannerUrl,
-  }) {
-    return Manga(
-      id: id ?? this.id,
-      source: source ?? this.source,
-      title: title ?? this.title,
-      titleEnglish: titleEnglish ?? this.titleEnglish,
-      titleNative: titleNative ?? this.titleNative,
-      description: description ?? this.description,
-      coverUrl: coverUrl ?? this.coverUrl,
-      coverUrlMedium: coverUrlMedium ?? this.coverUrlMedium,
-      averageScore: averageScore ?? this.averageScore,
-      meanScore: meanScore ?? this.meanScore,
-      popularity: popularity ?? this.popularity,
-      status: status ?? this.status,
-      startYear: startYear ?? this.startYear,
-      startMonth: startMonth ?? this.startMonth,
-      startDay: startDay ?? this.startDay,
-      chapters: chapters ?? this.chapters,
-      volumes: volumes ?? this.volumes,
-      format: format ?? this.format,
-      countryOfOrigin: countryOfOrigin ?? this.countryOfOrigin,
-      genres: genres ?? this.genres,
-      tags: tags ?? this.tags,
-      authors: authors ?? this.authors,
-      externalUrl: externalUrl ?? this.externalUrl,
-      updatedAt: updatedAt ?? this.updatedAt,
-      bannerUrl: bannerUrl ?? this.bannerUrl,
-    );
   }
 
   /// Picks the best MangaBaka title for a language code, preferring the

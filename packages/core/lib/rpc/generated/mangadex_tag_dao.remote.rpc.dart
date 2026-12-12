@@ -3,6 +3,7 @@
 
 import 'package:core/database/dao/mangadex_tag_dao.dart';
 import 'package:core/models/mangadex_tag.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -19,31 +20,13 @@ class RemoteMangaDexTagDao implements MangaDexTagDao {
       'getAll',
       <String, Object?>{},
     );
-    return asList(result)
-        .map(
-          (Object? e) => MangaDexTag(
-            id: asObject(e)['id'] as String,
-            name: asObject(e)['name'] as String,
-            group: asObject(e)['group'] as String,
-            updatedAt: decodeIntOrNull(asObject(e)['updatedAt']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeMangaDexTag(e)).toList();
   }
 
   @override
   Future<void> replaceAll(List<MangaDexTag> tags) async {
     await _transport.call('MangaDexTagDao', 'replaceAll', <String, Object?>{
-      'tags': tags
-          .map(
-            (MangaDexTag e) => <String, Object?>{
-              'id': e.id,
-              'name': e.name,
-              'group': e.group,
-              'updatedAt': encodeIntOrNull(e.updatedAt),
-            },
-          )
-          .toList(),
+      'tags': tags.map((MangaDexTag e) => encodeMangaDexTag(e)).toList(),
     });
     return;
   }

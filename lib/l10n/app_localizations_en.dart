@@ -1815,9 +1815,6 @@ class SEn extends S {
   }
 
   @override
-  String get importEmptyUsername => 'Enter a username';
-
-  @override
   String importFailed(String error) {
     return 'Import failed: $error';
   }
@@ -5139,12 +5136,6 @@ class SEn extends S {
   String aniListImportPrivateProfile(String username) {
     return 'AniList profile \"$username\" is private';
   }
-
-  @override
-  String get aniListImportEmptyUsername => 'Enter your AniList username';
-
-  @override
-  String get aniListImportSelectAtLeastOne => 'Select anime or manga to import';
 
   @override
   String get settingsCustomCardsImport => 'Custom cards';

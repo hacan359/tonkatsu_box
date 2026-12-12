@@ -1,5 +1,10 @@
+import 'model_annotations.dart';
+
+part 'steamgriddb_game.model.g.dart';
+
 /// A row from SteamGridDB's `/search/autocomplete`.
-class SteamGridDbGame {
+@generateCopyWith
+class SteamGridDbGame with _$SteamGridDbGameCopyWith {
   const SteamGridDbGame({
     required this.id,
     required this.name,
@@ -30,20 +35,6 @@ class SteamGridDbGame {
   final List<String>? types;
 
   final bool verified;
-
-  SteamGridDbGame copyWith({
-    int? id,
-    String? name,
-    List<String>? types,
-    bool? verified,
-  }) {
-    return SteamGridDbGame(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      types: types ?? this.types,
-      verified: verified ?? this.verified,
-    );
-  }
 
   @override
   bool operator ==(Object other) {

@@ -42,18 +42,18 @@ MarkedUnit _unit({
 void main() {
   late MockDatabaseService mockDb;
   late MockItemMarkDao marks;
-  late MockCollectionDao items;
+  late MockCollectionQueryDao queryDao;
 
   setUp(() {
     mockDb = MockDatabaseService();
     marks = MockItemMarkDao();
-    items = MockCollectionDao();
+    queryDao = MockCollectionQueryDao();
     when(() => mockDb.itemMarkDao).thenReturn(marks);
-    when(() => mockDb.collectionDao).thenReturn(items);
+    when(() => mockDb.collectionQueryDao).thenReturn(queryDao);
   });
 
   /// The replay half comes from the library list; these tests pin it so the
-  /// whole all-items stack (sort, prefs, collections) stays out of them.
+  /// whole all-queryDao stack (sort, prefs, collections) stays out of them.
   ProviderContainer makeContainer({
     List<CollectionItem> replayed = const <CollectionItem>[],
   }) {
@@ -78,7 +78,7 @@ void main() {
           _unit(itemId: 1, unit: 1, likedAtMs: 1000, updatedAtMs: 1000),
         ],
       );
-      when(() => items.getItemsWithDataByRowIds(any())).thenAnswer(
+      when(() => queryDao.getItemsWithDataByRowIds(any())).thenAnswer(
         (_) async => <CollectionItem>[
           createTestCollectionItem(id: 1, mediaType: MediaType.tvShow),
           createTestCollectionItem(id: 2, mediaType: MediaType.anime),
@@ -94,14 +94,14 @@ void main() {
         groups.last.units.map((MarkedUnit u) => u.mark.unitNumber),
         <int>[1, 3],
       );
-      verify(() => items.getItemsWithDataByRowIds(any())).called(1);
+      verify(() => queryDao.getItemsWithDataByRowIds(any())).called(1);
     });
 
     test('skips marks whose item did not come back', () async {
       when(marks.getAllMarks).thenAnswer(
         (_) async => <MarkedUnit>[_unit(itemId: 1), _unit(itemId: 42)],
       );
-      when(() => items.getItemsWithDataByRowIds(any())).thenAnswer(
+      when(() => queryDao.getItemsWithDataByRowIds(any())).thenAnswer(
         (_) async => <CollectionItem>[createTestCollectionItem(id: 1)],
       );
 
@@ -111,14 +111,14 @@ void main() {
       expect(groups.single.item.id, 1);
     });
 
-    test('does not query items when there are no marks', () async {
+    test('does not query queryDao when there are no marks', () async {
       when(marks.getAllMarks).thenAnswer((_) async => <MarkedUnit>[]);
 
       final List<MarkedUnitGroup> groups =
           await makeContainer().read(markedUnitsProvider.future);
 
       expect(groups, isEmpty);
-      verifyNever(() => items.getItemsWithDataByRowIds(any()));
+      verifyNever(() => queryDao.getItemsWithDataByRowIds(any()));
     });
   });
 
@@ -245,7 +245,7 @@ void main() {
       when(marks.getAllMarks).thenAnswer(
         (_) async => <MarkedUnit>[_unit(itemId: 1), _unit(itemId: 2)],
       );
-      when(() => items.getItemsWithDataByRowIds(any())).thenAnswer(
+      when(() => queryDao.getItemsWithDataByRowIds(any())).thenAnswer(
         (_) async => <CollectionItem>[
           createTestCollectionItem(id: 1, mediaType: MediaType.anime),
           createTestCollectionItem(id: 2, mediaType: MediaType.movie),
@@ -266,7 +266,7 @@ void main() {
       when(marks.getAllMarks).thenAnswer(
         (_) async => <MarkedUnit>[_unit(itemId: 1)],
       );
-      when(() => items.getItemsWithDataByRowIds(any())).thenAnswer(
+      when(() => queryDao.getItemsWithDataByRowIds(any())).thenAnswer(
         (_) async => <CollectionItem>[
           createTestCollectionItem(id: 1, mediaType: MediaType.anime),
         ],

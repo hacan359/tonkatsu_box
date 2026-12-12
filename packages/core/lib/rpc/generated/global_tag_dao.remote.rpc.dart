@@ -3,6 +3,7 @@
 
 import 'package:core/database/dao/global_tag_dao.dart';
 import 'package:core/models/tag.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -51,14 +52,7 @@ class RemoteGlobalTagDao implements GlobalTagDao {
           'color': encodeIntOrNull(color),
           'textColor': encodeIntOrNull(textColor),
         });
-    return Tag(
-      id: decodeInt(asObject(result)['id']),
-      name: asObject(result)['name'] as String,
-      createdAt: decodeInt(asObject(result)['createdAt']),
-      color: decodeIntOrNull(asObject(result)['color']),
-      textColor: decodeIntOrNull(asObject(result)['textColor']),
-      sortOrder: decodeInt(asObject(result)['sortOrder']),
-    );
+    return decodeTag(result);
   }
 
   @override
@@ -76,18 +70,7 @@ class RemoteGlobalTagDao implements GlobalTagDao {
       'getAll',
       <String, Object?>{},
     );
-    return asList(result)
-        .map(
-          (Object? e) => Tag(
-            id: decodeInt(asObject(e)['id']),
-            name: asObject(e)['name'] as String,
-            createdAt: decodeInt(asObject(e)['createdAt']),
-            color: decodeIntOrNull(asObject(e)['color']),
-            textColor: decodeIntOrNull(asObject(e)['textColor']),
-            sortOrder: decodeInt(asObject(e)['sortOrder']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeTag(e)).toList();
   }
 
   @override
@@ -112,17 +95,7 @@ class RemoteGlobalTagDao implements GlobalTagDao {
       'getById',
       <String, Object?>{'id': encodeInt(id)},
     );
-    return decodeNullable<Tag>(
-      result,
-      (Object? v) => Tag(
-        id: decodeInt(asObject(v)['id']),
-        name: asObject(v)['name'] as String,
-        createdAt: decodeInt(asObject(v)['createdAt']),
-        color: decodeIntOrNull(asObject(v)['color']),
-        textColor: decodeIntOrNull(asObject(v)['textColor']),
-        sortOrder: decodeInt(asObject(v)['sortOrder']),
-      ),
-    );
+    return decodeNullable<Tag>(result, decodeTag);
   }
 
   @override
@@ -255,18 +228,7 @@ class RemoteGlobalTagDao implements GlobalTagDao {
   @override
   Future<void> upsertAll(List<Tag> tags) async {
     await _transport.call('GlobalTagDao', 'upsertAll', <String, Object?>{
-      'tags': tags
-          .map(
-            (Tag e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'name': e.name,
-              'createdAt': encodeInt(e.createdAt),
-              'color': encodeIntOrNull(e.color),
-              'textColor': encodeIntOrNull(e.textColor),
-              'sortOrder': encodeInt(e.sortOrder),
-            },
-          )
-          .toList(),
+      'tags': tags.map((Tag e) => encodeTag(e)).toList(),
     });
     return;
   }

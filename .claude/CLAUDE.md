@@ -378,6 +378,12 @@ RPC layer has to be regenerated and the result committed:
 dart run tool/generate_rpc.dart  # from packages/core
 ```
 
+`copyWith` is generated as well: put `@generateCopyWith` on the model, mix in
+`_$<Name>CopyWith`, mark fields it may reset with `@Clearable()`, then run
+`dart run tool/generate_models.dart` (from `packages/core`) and commit the
+`*.model.g.dart` part. `fromDb` / `toDb` stay handwritten — their column rules
+differ per model.
+
 Forgetting is caught, not trusted to memory:
 
 - a changed signature stops the stub satisfying `implements <Name>Dao` —

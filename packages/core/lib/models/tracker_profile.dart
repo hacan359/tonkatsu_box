@@ -1,5 +1,9 @@
 import 'dart:convert';
 
+import 'model_annotations.dart';
+
+part 'tracker_profile.model.g.dart';
+
 enum TrackerType {
   ra('ra'),
 
@@ -20,7 +24,8 @@ enum TrackerType {
   }
 }
 
-class TrackerProfile {
+@generateCopyWith
+class TrackerProfile with _$TrackerProfileCopyWith {
   const TrackerProfile({
     required this.id,
     required this.trackerType,
@@ -114,39 +119,5 @@ class TrackerProfile {
       'last_synced_at': lastSyncedAt,
       'created_at': createdAt,
     };
-  }
-
-  TrackerProfile copyWith({
-    int? id,
-    TrackerType? trackerType,
-    String? userId,
-    String? displayName,
-    String? avatarUrl,
-    String? profileUrl,
-    int? totalPoints,
-    int? totalGames,
-    int? totalAchievements,
-    int? memberSince,
-    Map<String, dynamic>? profileData,
-    int? linkedCollectionId,
-    int? lastSyncedAt,
-    int? createdAt,
-  }) {
-    return TrackerProfile(
-      id: id ?? this.id,
-      trackerType: trackerType ?? this.trackerType,
-      userId: userId ?? this.userId,
-      displayName: displayName ?? this.displayName,
-      avatarUrl: avatarUrl ?? this.avatarUrl,
-      profileUrl: profileUrl ?? this.profileUrl,
-      totalPoints: totalPoints ?? this.totalPoints,
-      totalGames: totalGames ?? this.totalGames,
-      totalAchievements: totalAchievements ?? this.totalAchievements,
-      memberSince: memberSince ?? this.memberSince,
-      profileData: profileData ?? this.profileData,
-      linkedCollectionId: linkedCollectionId ?? this.linkedCollectionId,
-      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
-      createdAt: createdAt ?? this.createdAt,
-    );
   }
 }

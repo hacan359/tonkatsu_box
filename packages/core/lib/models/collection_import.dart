@@ -1,6 +1,9 @@
 import 'dart:convert';
 
 import 'import_source_kind.dart';
+import 'model_annotations.dart';
+
+part 'collection_import.model.g.dart';
 
 /// Keys of [CollectionImport.options]; credentials never go in there, they
 /// stay in the settings store.
@@ -21,7 +24,8 @@ abstract final class CollectionImportOption {
 
 /// The last run of one source into one collection, with the switches it was
 /// started with, so the run can be repeated from the collection itself.
-class CollectionImport {
+@generateCopyWith
+class CollectionImport with _$CollectionImportCopyWith {
   const CollectionImport({
     required this.collectionId,
     required this.source,
@@ -73,19 +77,7 @@ class CollectionImport {
     'last_run_at': lastRunAt.millisecondsSinceEpoch ~/ 1000,
   };
 
-  CollectionImport copyWith({
-    int? collectionId,
-    ImportSourceKind? source,
-    Map<String, Object?>? options,
-    DateTime? lastRunAt,
-  }) => CollectionImport(
-    collectionId: collectionId ?? this.collectionId,
-    source: source ?? this.source,
-    options: options ?? this.options,
-    lastRunAt: lastRunAt ?? this.lastRunAt,
-  );
-
-  // A hand-edited or truncated cell must not take the whole list down.
+// A hand-edited or truncated cell must not take the whole list down.
   static Map<String, Object?> _decodeOptions(Object? raw) {
     if (raw is! String || raw.isEmpty) return const <String, Object?>{};
     try {

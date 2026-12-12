@@ -679,7 +679,6 @@
       "username": {"type": "String"}
     }
   },
-  "importEmptyUsername": "Введите имя пользователя",
   "importFailed": "Импорт не удался: {error}",
   "@importFailed": {
     "placeholders": {
@@ -1922,8 +1921,6 @@
       "username": {"type": "String"}
     }
   },
-  "aniListImportEmptyUsername": "Введите имя пользователя AniList",
-  "aniListImportSelectAtLeastOne": "Выберите хотя бы один тип: аниме или манга",
   "settingsCustomCardsImport": "Кастомные карточки",
   "settingsCustomCardsImportSubtitle": "Импорт карточек из JSON или CSV файла",
   "customImportTitle": "Импорт кастомных карточек",

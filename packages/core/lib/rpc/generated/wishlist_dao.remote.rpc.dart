@@ -5,6 +5,7 @@ import 'package:core/database/dao/wishlist_dao.dart';
 import 'package:core/models/media_type.dart';
 import 'package:core/models/wishlist_item.dart';
 import 'package:core/models/wishlist_tag.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -31,19 +32,7 @@ class RemoteWishlistDao implements WishlistDao {
         'tag': tag,
       },
     );
-    return WishlistItem(
-      id: decodeInt(asObject(result)['id']),
-      text: asObject(result)['text'] as String,
-      createdAt: decodeDateTime(asObject(result)['createdAt']),
-      mediaTypeHint: decodeEnumOrNull<MediaType>(
-        asObject(result)['mediaTypeHint'],
-        MediaType.values,
-      ),
-      note: asObject(result)['note'] as String?,
-      isResolved: asObject(result)['isResolved'] as bool,
-      resolvedAt: decodeDateTimeOrNull(asObject(result)['resolvedAt']),
-      tag: asObject(result)['tag'] as String?,
-    );
+    return decodeWishlistItem(result);
   }
 
   @override
@@ -95,22 +84,7 @@ class RemoteWishlistDao implements WishlistDao {
       'findUnresolvedByText',
       <String, Object?>{'text': text},
     );
-    return decodeNullable<WishlistItem>(
-      result,
-      (Object? v) => WishlistItem(
-        id: decodeInt(asObject(v)['id']),
-        text: asObject(v)['text'] as String,
-        createdAt: decodeDateTime(asObject(v)['createdAt']),
-        mediaTypeHint: decodeEnumOrNull<MediaType>(
-          asObject(v)['mediaTypeHint'],
-          MediaType.values,
-        ),
-        note: asObject(v)['note'] as String?,
-        isResolved: asObject(v)['isResolved'] as bool,
-        resolvedAt: decodeDateTimeOrNull(asObject(v)['resolvedAt']),
-        tag: asObject(v)['tag'] as String?,
-      ),
-    );
+    return decodeNullable<WishlistItem>(result, decodeWishlistItem);
   }
 
   @override
@@ -132,23 +106,7 @@ class RemoteWishlistDao implements WishlistDao {
       'getWishlistItems',
       <String, Object?>{'includeResolved': includeResolved},
     );
-    return asList(result)
-        .map(
-          (Object? e) => WishlistItem(
-            id: decodeInt(asObject(e)['id']),
-            text: asObject(e)['text'] as String,
-            createdAt: decodeDateTime(asObject(e)['createdAt']),
-            mediaTypeHint: decodeEnumOrNull<MediaType>(
-              asObject(e)['mediaTypeHint'],
-              MediaType.values,
-            ),
-            note: asObject(e)['note'] as String?,
-            isResolved: asObject(e)['isResolved'] as bool,
-            resolvedAt: decodeDateTimeOrNull(asObject(e)['resolvedAt']),
-            tag: asObject(e)['tag'] as String?,
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeWishlistItem(e)).toList();
   }
 
   @override
@@ -156,42 +114,12 @@ class RemoteWishlistDao implements WishlistDao {
     bool includeResolved = true,
     WishlistTagFilter tagFilter = const WishlistTagFilter.all(),
   }) async {
-    final Object? result = await _transport.call(
-      'WishlistDao',
-      'getWishlistItemsFiltered',
-      <String, Object?>{
-        'includeResolved': includeResolved,
-        'tagFilter': switch (tagFilter) {
-          WishlistTagFilterAll() => <String, Object?>{
-            '_': 'WishlistTagFilterAll',
-          },
-          final WishlistTagFilterNamed s => <String, Object?>{
-            '_': 'WishlistTagFilterNamed',
-            ...<String, Object?>{'tag': s.tag},
-          },
-          WishlistTagFilterUntagged() => <String, Object?>{
-            '_': 'WishlistTagFilterUntagged',
-          },
-        },
-      },
-    );
-    return asList(result)
-        .map(
-          (Object? e) => WishlistItem(
-            id: decodeInt(asObject(e)['id']),
-            text: asObject(e)['text'] as String,
-            createdAt: decodeDateTime(asObject(e)['createdAt']),
-            mediaTypeHint: decodeEnumOrNull<MediaType>(
-              asObject(e)['mediaTypeHint'],
-              MediaType.values,
-            ),
-            note: asObject(e)['note'] as String?,
-            isResolved: asObject(e)['isResolved'] as bool,
-            resolvedAt: decodeDateTimeOrNull(asObject(e)['resolvedAt']),
-            tag: asObject(e)['tag'] as String?,
-          ),
-        )
-        .toList();
+    final Object? result = await _transport
+        .call('WishlistDao', 'getWishlistItemsFiltered', <String, Object?>{
+          'includeResolved': includeResolved,
+          'tagFilter': encodeWishlistTagFilter(tagFilter),
+        });
+    return asList(result).map((Object? e) => decodeWishlistItem(e)).toList();
   }
 
   @override

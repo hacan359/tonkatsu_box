@@ -714,7 +714,7 @@ class CollectionItemsNotifier
       if (itemId == null) return false;
 
       if (userComment != null) {
-        await _db.collectionDao.updateItemUserComment(itemId, userComment);
+        await _db.collectionItemsDao.updateItemUserComment(itemId, userComment);
       }
       if (tags.isNotEmpty) {
         await _applyItemTags(itemId, tags);

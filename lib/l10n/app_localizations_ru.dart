@@ -1857,9 +1857,6 @@ class SRu extends S {
   }
 
   @override
-  String get importEmptyUsername => 'Введите имя пользователя';
-
-  @override
   String importFailed(String error) {
     return 'Импорт не удался: $error';
   }
@@ -5229,13 +5226,6 @@ class SRu extends S {
   String aniListImportPrivateProfile(String username) {
     return 'Профиль AniList «$username» приватный';
   }
-
-  @override
-  String get aniListImportEmptyUsername => 'Введите имя пользователя AniList';
-
-  @override
-  String get aniListImportSelectAtLeastOne =>
-      'Выберите хотя бы один тип: аниме или манга';
 
   @override
   String get settingsCustomCardsImport => 'Кастомные карточки';

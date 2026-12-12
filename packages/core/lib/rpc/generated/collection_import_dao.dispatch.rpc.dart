@@ -4,6 +4,7 @@
 import 'package:core/database/dao/collection_import_dao.dart';
 import 'package:core/models/collection_import.dart';
 import 'package:core/models/import_source_kind.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 
 /// Server-side entry point: runs [method] on a real [CollectionImportDao].
@@ -28,42 +29,17 @@ Future<Object?> dispatchCollectionImportDao(
         decodeInt(args['collectionId']),
       );
       return value
-          .map(
-            (CollectionImport e) => <String, Object?>{
-              'collectionId': encodeInt(e.collectionId),
-              'source': encodeEnum(e.source),
-              'lastRunAt': encodeDateTime(e.lastRunAt),
-              'options': encodeRow(e.options),
-            },
-          )
+          .map((CollectionImport e) => encodeCollectionImport(e))
           .toList();
 
     case 'getLatestForSource':
       final CollectionImport? value = await dao.getLatestForSource(
         decodeEnum<ImportSourceKind>(args['source'], ImportSourceKind.values),
       );
-      return encodeNullable<CollectionImport>(
-        value,
-        (CollectionImport v) => <String, Object?>{
-          'collectionId': encodeInt(v.collectionId),
-          'source': encodeEnum(v.source),
-          'lastRunAt': encodeDateTime(v.lastRunAt),
-          'options': encodeRow(v.options),
-        },
-      );
+      return encodeNullable<CollectionImport>(value, encodeCollectionImport);
 
     case 'upsert':
-      await dao.upsert(
-        CollectionImport(
-          collectionId: decodeInt(asObject(args['record'])['collectionId']),
-          source: decodeEnum<ImportSourceKind>(
-            asObject(args['record'])['source'],
-            ImportSourceKind.values,
-          ),
-          lastRunAt: decodeDateTime(asObject(args['record'])['lastRunAt']),
-          options: decodeRow(asObject(args['record'])['options']),
-        ),
-      );
+      await dao.upsert(decodeCollectionImport(args['record']));
       return null;
 
     default:
