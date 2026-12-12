@@ -286,15 +286,15 @@ void main() {
   group('TierListDetailNotifier', () {
     late ProviderContainer container;
     late MockTierListDao mockTierListDao;
-    late MockCollectionDao mockCollectionDao;
+    late MockCollectionQueryDao mockCollectionQueryDao;
 
     setUp(() {
       mockTierListDao = MockTierListDao();
-      mockCollectionDao = MockCollectionDao();
+      mockCollectionQueryDao = MockCollectionQueryDao();
       container = ProviderContainer(
         overrides: <Override>[
           tierListDaoProvider.overrideWithValue(mockTierListDao),
-          collectionDaoProvider.overrideWithValue(mockCollectionDao),
+          collectionQueryDaoProvider.overrideWithValue(mockCollectionQueryDao),
         ],
       );
       addTearDown(container.dispose);
@@ -311,7 +311,7 @@ void main() {
           tierList ?? createTestTierList(id: tierListId, collectionId: 10);
       when(() => mockTierListDao.getTierListById(tierListId))
           .thenAnswer((_) async => tl);
-      when(() => mockCollectionDao.getCollectionItemsWithData(
+      when(() => mockCollectionQueryDao.getCollectionItemsWithData(
             tl.collectionId,
           )).thenAnswer((_) async => items);
       when(() => mockTierListDao.getTierDefinitions(tierListId))
@@ -334,7 +334,7 @@ void main() {
       final TierList tl = tierList ?? createTestTierList(id: tierListId);
       when(() => mockTierListDao.getTierListById(tierListId))
           .thenAnswer((_) async => tl);
-      when(() => mockCollectionDao.getAllCollectionItemsWithData())
+      when(() => mockCollectionQueryDao.getAllCollectionItemsWithData())
           .thenAnswer((_) async => items);
       when(() => mockTierListDao.getTierDefinitions(tierListId))
           .thenAnswer((_) async => definitions);
@@ -394,9 +394,9 @@ void main() {
         expect(state.items, hasLength(2));
         expect(state.definitions, hasLength(1));
         expect(state.entries, hasLength(1));
-        verify(() => mockCollectionDao.getCollectionItemsWithData(10))
+        verify(() => mockCollectionQueryDao.getCollectionItemsWithData(10))
             .called(1);
-        verifyNever(() => mockCollectionDao.getAllCollectionItemsWithData());
+        verifyNever(() => mockCollectionQueryDao.getAllCollectionItemsWithData());
       });
 
       test('should load global tier list', () async {
@@ -417,7 +417,7 @@ void main() {
         expect(state.isLoading, isFalse);
         expect(state.tierList.isGlobal, isTrue);
         expect(state.items, hasLength(1));
-        verify(() => mockCollectionDao.getAllCollectionItemsWithData())
+        verify(() => mockCollectionQueryDao.getAllCollectionItemsWithData())
             .called(1);
       });
 
@@ -471,7 +471,7 @@ void main() {
         final List<CollectionItem> newItems = <CollectionItem>[
           createTestCollectionItem(id: 5),
         ];
-        when(() => mockCollectionDao.getCollectionItemsWithData(10))
+        when(() => mockCollectionQueryDao.getCollectionItemsWithData(10))
             .thenAnswer((_) async => newItems);
 
         final TierListDetailNotifier notifier =

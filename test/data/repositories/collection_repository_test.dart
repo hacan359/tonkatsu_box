@@ -271,9 +271,9 @@ void main() {
 
     group('addItemsBatch', () {
       test('delegates to CollectionDao.addItemsBatch', () async {
-        final MockCollectionDao dao = MockCollectionDao();
-        when(() => mockDb.collectionDao).thenReturn(dao);
-        when(() => dao.addItemsBatch(any(), any())).thenAnswer((_) async => 3);
+        final MockCollectionBatchDao batchDao = MockCollectionBatchDao();
+        when(() => mockDb.collectionBatchDao).thenReturn(batchDao);
+        when(() => batchDao.addItemsBatch(any(), any())).thenAnswer((_) async => 3);
 
         final int inserted = await repository.addItemsBatch(
           1,
@@ -283,13 +283,13 @@ void main() {
         );
 
         expect(inserted, 3);
-        verify(() => dao.addItemsBatch(1, any())).called(1);
+        verify(() => batchDao.addItemsBatch(1, any())).called(1);
       });
 
       test('addItemsBatchReturningIds delegates to CollectionDao', () async {
-        final MockCollectionDao dao = MockCollectionDao();
-        when(() => mockDb.collectionDao).thenReturn(dao);
-        when(() => dao.addItemsBatchReturningIds(any(), any()))
+        final MockCollectionBatchDao batchDao = MockCollectionBatchDao();
+        when(() => mockDb.collectionBatchDao).thenReturn(batchDao);
+        when(() => batchDao.addItemsBatchReturningIds(any(), any()))
             .thenAnswer((_) async => <int?>[7, null]);
 
         final List<int?> ids = await repository.addItemsBatchReturningIds(
@@ -301,15 +301,15 @@ void main() {
         );
 
         expect(ids, <int?>[7, null]);
-        verify(() => dao.addItemsBatchReturningIds(1, any())).called(1);
+        verify(() => batchDao.addItemsBatchReturningIds(1, any())).called(1);
       });
     });
 
     group('updateItemFieldsBatch', () {
       test('delegates to CollectionDao.updateItemFieldsBatch', () async {
-        final MockCollectionDao dao = MockCollectionDao();
-        when(() => mockDb.collectionDao).thenReturn(dao);
-        when(() => dao.updateItemFieldsBatch(any())).thenAnswer((_) async {});
+        final MockCollectionBatchDao batchDao = MockCollectionBatchDao();
+        when(() => mockDb.collectionBatchDao).thenReturn(batchDao);
+        when(() => batchDao.updateItemFieldsBatch(any())).thenAnswer((_) async {});
 
         await repository.updateItemFieldsBatch(
           <(int, Map<String, dynamic>)>[
@@ -317,7 +317,7 @@ void main() {
           ],
         );
 
-        verify(() => dao.updateItemFieldsBatch(any())).called(1);
+        verify(() => batchDao.updateItemFieldsBatch(any())).called(1);
       });
     });
 

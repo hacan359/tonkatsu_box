@@ -2,11 +2,8 @@
 // Regenerate after any DAO signature change; CI checks the diff is empty.
 
 import 'package:core/database/dao/collection_dao.dart';
-import 'package:core/models/collected_item_info.dart';
 import 'package:core/models/collection.dart';
-import 'package:core/models/collection_item.dart';
 import 'package:core/models/cover_info.dart';
-import 'package:core/models/data_source.dart';
 import 'package:core/models/item_status.dart';
 import 'package:core/models/media_type.dart';
 import 'package:core/rpc/generated/model_codecs.rpc.dart';
@@ -18,57 +15,6 @@ class RemoteCollectionDao implements CollectionDao {
   RemoteCollectionDao(this._transport);
 
   final RpcTransport _transport;
-
-  @override
-  Future<int?> addItemToCollection({
-    required int? collectionId,
-    required MediaType mediaType,
-    required int externalId,
-    int? platformId,
-    DataSource? source,
-    String? authorComment,
-    ItemStatus status = ItemStatus.notStarted,
-    DateTime? addedAt,
-  }) async {
-    final Object? result = await _transport
-        .call('CollectionDao', 'addItemToCollection', <String, Object?>{
-          'collectionId': encodeIntOrNull(collectionId),
-          'mediaType': encodeEnum(mediaType),
-          'externalId': encodeInt(externalId),
-          'platformId': encodeIntOrNull(platformId),
-          'source': source?.name,
-          'authorComment': authorComment,
-          'status': encodeEnum(status),
-          'addedAt': encodeDateTimeOrNull(addedAt),
-        });
-    return decodeIntOrNull(result);
-  }
-
-  @override
-  Future<int> addItemsBatch(
-    int? collectionId,
-    List<Map<String, dynamic>> rows,
-  ) async {
-    final Object? result = await _transport
-        .call('CollectionDao', 'addItemsBatch', <String, Object?>{
-          'collectionId': encodeIntOrNull(collectionId),
-          'rows': rows.map((Map<String, dynamic> e) => encodeRow(e)).toList(),
-        });
-    return decodeInt(result);
-  }
-
-  @override
-  Future<List<int?>> addItemsBatchReturningIds(
-    int? collectionId,
-    List<Map<String, dynamic>> rows,
-  ) async {
-    final Object? result = await _transport
-        .call('CollectionDao', 'addItemsBatchReturningIds', <String, Object?>{
-          'collectionId': encodeIntOrNull(collectionId),
-          'rows': rows.map((Map<String, dynamic> e) => encodeRow(e)).toList(),
-        });
-    return asList(result).map((Object? e) => decodeIntOrNull(e)).toList();
-  }
 
   @override
   Future<void> clearAllData() async {
@@ -84,26 +30,6 @@ class RemoteCollectionDao implements CollectionDao {
       <String, Object?>{'collectionId': encodeIntOrNull(collectionId)},
     );
     return;
-  }
-
-  @override
-  Future<int?> cloneItemToCollection(int itemId, int targetCollectionId) async {
-    final Object? result = await _transport
-        .call('CollectionDao', 'cloneItemToCollection', <String, Object?>{
-          'itemId': encodeInt(itemId),
-          'targetCollectionId': encodeInt(targetCollectionId),
-        });
-    return decodeIntOrNull(result);
-  }
-
-  @override
-  Future<int> countItemsWithOverrideCover(String url) async {
-    final Object? result = await _transport.call(
-      'CollectionDao',
-      'countItemsWithOverrideCover',
-      <String, Object?>{'url': url},
-    );
-    return decodeInt(result);
   }
 
   @override
@@ -142,21 +68,6 @@ class RemoteCollectionDao implements CollectionDao {
   }
 
   @override
-  Future<List<CollectionItem>> findAllCollectionItems({
-    required MediaType mediaType,
-    required int externalId,
-    DataSource? source,
-  }) async {
-    final Object? result = await _transport
-        .call('CollectionDao', 'findAllCollectionItems', <String, Object?>{
-          'mediaType': encodeEnum(mediaType),
-          'externalId': encodeInt(externalId),
-          'source': source?.name,
-        });
-    return asList(result).map((Object? e) => decodeCollectionItem(e)).toList();
-  }
-
-  @override
   Future<Collection?> findCollectionByName(String name) async {
     final Object? result = await _transport.call(
       'CollectionDao',
@@ -167,68 +78,6 @@ class RemoteCollectionDao implements CollectionDao {
   }
 
   @override
-  Future<CollectionItem?> findCollectionItem({
-    required int? collectionId,
-    required MediaType mediaType,
-    required int externalId,
-    int? platformId,
-    DataSource? source,
-  }) async {
-    final Object? result = await _transport
-        .call('CollectionDao', 'findCollectionItem', <String, Object?>{
-          'collectionId': encodeIntOrNull(collectionId),
-          'mediaType': encodeEnum(mediaType),
-          'externalId': encodeInt(externalId),
-          'platformId': encodeIntOrNull(platformId),
-          'source': source?.name,
-        });
-    return decodeNullable<CollectionItem>(result, decodeCollectionItem);
-  }
-
-  @override
-  Future<CollectionItem?> findCollectionItemWithData({
-    required int? collectionId,
-    required MediaType mediaType,
-    required int externalId,
-    int? platformId,
-    DataSource? source,
-  }) async {
-    final Object? result = await _transport
-        .call('CollectionDao', 'findCollectionItemWithData', <String, Object?>{
-          'collectionId': encodeIntOrNull(collectionId),
-          'mediaType': encodeEnum(mediaType),
-          'externalId': encodeInt(externalId),
-          'platformId': encodeIntOrNull(platformId),
-          'source': source?.name,
-        });
-    return decodeNullable<CollectionItem>(result, decodeCollectionItem);
-  }
-
-  @override
-  Future<List<CollectionItem>> getAllCollectionItems({
-    MediaType? mediaType,
-  }) async {
-    final Object? result = await _transport.call(
-      'CollectionDao',
-      'getAllCollectionItems',
-      <String, Object?>{'mediaType': mediaType?.name},
-    );
-    return asList(result).map((Object? e) => decodeCollectionItem(e)).toList();
-  }
-
-  @override
-  Future<List<CollectionItem>> getAllCollectionItemsWithData({
-    MediaType? mediaType,
-  }) async {
-    final Object? result = await _transport.call(
-      'CollectionDao',
-      'getAllCollectionItemsWithData',
-      <String, Object?>{'mediaType': mediaType?.name},
-    );
-    return asList(result).map((Object? e) => decodeCollectionItem(e)).toList();
-  }
-
-  @override
   Future<List<Collection>> getAllCollections() async {
     final Object? result = await _transport.call(
       'CollectionDao',
@@ -236,23 +85,6 @@ class RemoteCollectionDao implements CollectionDao {
       <String, Object?>{},
     );
     return asList(result).map((Object? e) => decodeCollection(e)).toList();
-  }
-
-  @override
-  Future<Map<int, List<CollectedItemInfo>>> getCollectedItemInfos(
-    MediaType mediaType,
-  ) async {
-    final Object? result = await _transport.call(
-      'CollectionDao',
-      'getCollectedItemInfos',
-      <String, Object?>{'mediaType': encodeEnum(mediaType)},
-    );
-    return asObject(result).map(
-      (String k, Object? v) => MapEntry<int, List<CollectedItemInfo>>(
-        decodeInt(k),
-        asList(v).map((Object? e) => decodeCollectedItemInfo(e)).toList(),
-      ),
-    );
   }
 
   @override
@@ -306,16 +138,6 @@ class RemoteCollectionDao implements CollectionDao {
   }
 
   @override
-  Future<CollectionItem?> getCollectionItemById(int id) async {
-    final Object? result = await _transport.call(
-      'CollectionDao',
-      'getCollectionItemById',
-      <String, Object?>{'id': encodeInt(id)},
-    );
-    return decodeNullable<CollectionItem>(result, decodeCollectionItem);
-  }
-
-  @override
   Future<int> getCollectionItemCount(
     int? collectionId, {
     MediaType? mediaType,
@@ -344,38 +166,6 @@ class RemoteCollectionDao implements CollectionDao {
   }
 
   @override
-  Future<List<CollectionItem>> getCollectionItems(
-    int? collectionId, {
-    MediaType? mediaType,
-  }) async {
-    final Object? result = await _transport.call(
-      'CollectionDao',
-      'getCollectionItems',
-      <String, Object?>{
-        'collectionId': encodeIntOrNull(collectionId),
-        'mediaType': mediaType?.name,
-      },
-    );
-    return asList(result).map((Object? e) => decodeCollectionItem(e)).toList();
-  }
-
-  @override
-  Future<List<CollectionItem>> getCollectionItemsWithData(
-    int? collectionId, {
-    MediaType? mediaType,
-  }) async {
-    final Object? result = await _transport.call(
-      'CollectionDao',
-      'getCollectionItemsWithData',
-      <String, Object?>{
-        'collectionId': encodeIntOrNull(collectionId),
-        'mediaType': mediaType?.name,
-      },
-    );
-    return asList(result).map((Object? e) => decodeCollectionItem(e)).toList();
-  }
-
-  @override
   Future<List<Collection>> getCollectionsByType(CollectionType type) async {
     final Object? result = await _transport.call(
       'CollectionDao',
@@ -383,52 +173,6 @@ class RemoteCollectionDao implements CollectionDao {
       <String, Object?>{'type': encodeEnum(type)},
     );
     return asList(result).map((Object? e) => decodeCollection(e)).toList();
-  }
-
-  @override
-  Future<List<({int? collectionId, int id, int? platformId})>>
-  getItemIdsByExternalId(
-    int externalId,
-    String mediaType, {
-    int? platformId,
-    bool filterByPlatform = false,
-  }) async {
-    final Object? result = await _transport
-        .call('CollectionDao', 'getItemIdsByExternalId', <String, Object?>{
-          'externalId': encodeInt(externalId),
-          'mediaType': mediaType,
-          'platformId': encodeIntOrNull(platformId),
-          'filterByPlatform': filterByPlatform,
-        });
-    return asList(result)
-        .map(
-          (Object? e) => (
-            collectionId: decodeIntOrNull(asObject(e)['collectionId']),
-            id: decodeInt(asObject(e)['id']),
-            platformId: decodeIntOrNull(asObject(e)['platformId']),
-          ),
-        )
-        .toList();
-  }
-
-  @override
-  Future<List<CollectionItem>> getItemsWithDataByRowIds(List<int> ids) async {
-    final Object? result = await _transport.call(
-      'CollectionDao',
-      'getItemsWithDataByRowIds',
-      <String, Object?>{'ids': ids.map((int e) => encodeInt(e)).toList()},
-    );
-    return asList(result).map((Object? e) => decodeCollectionItem(e)).toList();
-  }
-
-  @override
-  Future<int> getNextSortOrder(int? collectionId) async {
-    final Object? result = await _transport.call(
-      'CollectionDao',
-      'getNextSortOrder',
-      <String, Object?>{'collectionId': encodeIntOrNull(collectionId)},
-    );
-    return decodeInt(result);
   }
 
   @override
@@ -462,73 +206,6 @@ class RemoteCollectionDao implements CollectionDao {
   }
 
   @override
-  Future<void> removeItemFromCollection(int id) async {
-    await _transport.call(
-      'CollectionDao',
-      'removeItemFromCollection',
-      <String, Object?>{'id': encodeInt(id)},
-    );
-    return;
-  }
-
-  @override
-  Future<void> reorderItems(int? collectionId, List<int> orderedItemIds) async {
-    await _transport.call('CollectionDao', 'reorderItems', <String, Object?>{
-      'collectionId': encodeIntOrNull(collectionId),
-      'orderedItemIds': orderedItemIds.map((int e) => encodeInt(e)).toList(),
-    });
-    return;
-  }
-
-  @override
-  Future<List<CollectionItem>> resolveCardLink({
-    required MediaType mediaType,
-    required int externalId,
-    DataSource? source,
-    int? platformId,
-    int? collectionId,
-  }) async {
-    final Object? result = await _transport
-        .call('CollectionDao', 'resolveCardLink', <String, Object?>{
-          'mediaType': encodeEnum(mediaType),
-          'externalId': encodeInt(externalId),
-          'source': source?.name,
-          'platformId': encodeIntOrNull(platformId),
-          'collectionId': encodeIntOrNull(collectionId),
-        });
-    return asList(result).map((Object? e) => decodeCollectionItem(e)).toList();
-  }
-
-  @override
-  Future<void> setItemFavorite(int id, {required bool isFavorite}) async {
-    await _transport.call('CollectionDao', 'setItemFavorite', <String, Object?>{
-      'id': encodeInt(id),
-      'isFavorite': isFavorite,
-    });
-    return;
-  }
-
-  @override
-  Future<void> setItemOverrideCoverUrl(int id, String? url) async {
-    await _transport.call(
-      'CollectionDao',
-      'setItemOverrideCoverUrl',
-      <String, Object?>{'id': encodeInt(id), 'url': url},
-    );
-    return;
-  }
-
-  @override
-  Future<void> setItemOverrideName(int id, String? name) async {
-    await _transport.call(
-      'CollectionDao',
-      'setItemOverrideName',
-      <String, Object?>{'id': encodeInt(id), 'name': name},
-    );
-    return;
-  }
-
-  @override
   Future<void> updateCollection(
     int id, {
     String? name,
@@ -548,144 +225,6 @@ class RemoteCollectionDao implements CollectionDao {
           'clearHeroImage': clearHeroImage,
           'clearDescription': clearDescription,
         });
-    return;
-  }
-
-  @override
-  Future<void> updateItemActivityDates(
-    int id, {
-    DateTime? startedAt,
-    DateTime? completedAt,
-    DateTime? lastActivityAt,
-    bool clearStartedAt = false,
-    bool clearCompletedAt = false,
-  }) async {
-    await _transport
-        .call('CollectionDao', 'updateItemActivityDates', <String, Object?>{
-          'id': encodeInt(id),
-          'startedAt': encodeDateTimeOrNull(startedAt),
-          'completedAt': encodeDateTimeOrNull(completedAt),
-          'lastActivityAt': encodeDateTimeOrNull(lastActivityAt),
-          'clearStartedAt': clearStartedAt,
-          'clearCompletedAt': clearCompletedAt,
-        });
-    return;
-  }
-
-  @override
-  Future<void> updateItemAuthorComment(int id, String? comment) async {
-    await _transport.call(
-      'CollectionDao',
-      'updateItemAuthorComment',
-      <String, Object?>{'id': encodeInt(id), 'comment': comment},
-    );
-    return;
-  }
-
-  @override
-  Future<bool> updateItemCollectionId(int id, int? collectionId) async {
-    final Object? result = await _transport.call(
-      'CollectionDao',
-      'updateItemCollectionId',
-      <String, Object?>{
-        'id': encodeInt(id),
-        'collectionId': encodeIntOrNull(collectionId),
-      },
-    );
-    return result as bool;
-  }
-
-  @override
-  Future<void> updateItemFieldsBatch(
-    List<(int, Map<String, dynamic>)> updates,
-  ) async {
-    await _transport.call(
-      'CollectionDao',
-      'updateItemFieldsBatch',
-      <String, Object?>{
-        'updates': updates
-            .map(
-              ((int, Map<String, dynamic>) e) => <String, Object?>{
-                r'$1': encodeInt(e.$1),
-                r'$2': encodeRow(e.$2),
-              },
-            )
-            .toList(),
-      },
-    );
-    return;
-  }
-
-  @override
-  Future<void> updateItemProgress(
-    int id, {
-    int? currentSeason,
-    int? currentEpisode,
-  }) async {
-    await _transport
-        .call('CollectionDao', 'updateItemProgress', <String, Object?>{
-          'id': encodeInt(id),
-          'currentSeason': encodeIntOrNull(currentSeason),
-          'currentEpisode': encodeIntOrNull(currentEpisode),
-        });
-    return;
-  }
-
-  @override
-  Future<void> updateItemRewatchCount(int id, int? count) async {
-    await _transport.call(
-      'CollectionDao',
-      'updateItemRewatchCount',
-      <String, Object?>{'id': encodeInt(id), 'count': encodeIntOrNull(count)},
-    );
-    return;
-  }
-
-  @override
-  Future<void> updateItemStatus(
-    int id,
-    ItemStatus status, {
-    required MediaType mediaType,
-  }) async {
-    await _transport
-        .call('CollectionDao', 'updateItemStatus', <String, Object?>{
-          'id': encodeInt(id),
-          'status': encodeEnum(status),
-          'mediaType': encodeEnum(mediaType),
-        });
-    return;
-  }
-
-  @override
-  Future<void> updateItemTimeSpent(int id, int totalMinutes) async {
-    await _transport.call(
-      'CollectionDao',
-      'updateItemTimeSpent',
-      <String, Object?>{
-        'id': encodeInt(id),
-        'totalMinutes': encodeInt(totalMinutes),
-      },
-    );
-    return;
-  }
-
-  @override
-  Future<void> updateItemUserComment(int id, String? comment) async {
-    await _transport.call(
-      'CollectionDao',
-      'updateItemUserComment',
-      <String, Object?>{'id': encodeInt(id), 'comment': comment},
-    );
-    return;
-  }
-
-  @override
-  Future<void> updateItemUserRating(int id, double? rating) async {
-    await _transport.call(
-      'CollectionDao',
-      'updateItemUserRating',
-      <String, Object?>{'id': encodeInt(id), 'rating': rating},
-    );
     return;
   }
 }

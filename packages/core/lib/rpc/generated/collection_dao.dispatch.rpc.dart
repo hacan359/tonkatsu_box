@@ -2,11 +2,8 @@
 // Regenerate after any DAO signature change; CI checks the diff is empty.
 
 import 'package:core/database/dao/collection_dao.dart';
-import 'package:core/models/collected_item_info.dart';
 import 'package:core/models/collection.dart';
-import 'package:core/models/collection_item.dart';
 import 'package:core/models/cover_info.dart';
-import 'package:core/models/data_source.dart';
 import 'package:core/models/item_status.dart';
 import 'package:core/models/media_type.dart';
 import 'package:core/rpc/generated/model_codecs.rpc.dart';
@@ -19,35 +16,6 @@ Future<Object?> dispatchCollectionDao(
   Map<String, Object?> args,
 ) async {
   switch (method) {
-    case 'addItemToCollection':
-      final int? value = await dao.addItemToCollection(
-        collectionId: decodeIntOrNull(args['collectionId']),
-        mediaType: decodeEnum<MediaType>(args['mediaType'], MediaType.values),
-        externalId: decodeInt(args['externalId']),
-        platformId: decodeIntOrNull(args['platformId']),
-        source: decodeEnumOrNull<DataSource>(args['source'], DataSource.values),
-        authorComment: args['authorComment'] as String?,
-        status: args.containsKey('status')
-            ? decodeEnum<ItemStatus>(args['status'], ItemStatus.values)
-            : ItemStatus.notStarted,
-        addedAt: decodeDateTimeOrNull(args['addedAt']),
-      );
-      return encodeIntOrNull(value);
-
-    case 'addItemsBatch':
-      final int value = await dao.addItemsBatch(
-        decodeIntOrNull(args['collectionId']),
-        asList(args['rows']).map((Object? e) => decodeRow(e)).toList(),
-      );
-      return encodeInt(value);
-
-    case 'addItemsBatchReturningIds':
-      final List<int?> value = await dao.addItemsBatchReturningIds(
-        decodeIntOrNull(args['collectionId']),
-        asList(args['rows']).map((Object? e) => decodeRow(e)).toList(),
-      );
-      return value.map((int? e) => encodeIntOrNull(e)).toList();
-
     case 'clearAllData':
       await dao.clearAllData();
       return null;
@@ -55,19 +23,6 @@ Future<Object?> dispatchCollectionDao(
     case 'clearCollectionItems':
       await dao.clearCollectionItems(decodeIntOrNull(args['collectionId']));
       return null;
-
-    case 'cloneItemToCollection':
-      final int? value = await dao.cloneItemToCollection(
-        decodeInt(args['itemId']),
-        decodeInt(args['targetCollectionId']),
-      );
-      return encodeIntOrNull(value);
-
-    case 'countItemsWithOverrideCover':
-      final int value = await dao.countItemsWithOverrideCover(
-        args['url'] as String,
-      );
-      return encodeInt(value);
 
     case 'createCollection':
       final Collection value = await dao.createCollection(
@@ -90,74 +45,15 @@ Future<Object?> dispatchCollectionDao(
       await dao.deleteCollection(decodeInt(args['id']));
       return null;
 
-    case 'findAllCollectionItems':
-      final List<CollectionItem> value = await dao.findAllCollectionItems(
-        mediaType: decodeEnum<MediaType>(args['mediaType'], MediaType.values),
-        externalId: decodeInt(args['externalId']),
-        source: decodeEnumOrNull<DataSource>(args['source'], DataSource.values),
-      );
-      return value.map((CollectionItem e) => encodeCollectionItem(e)).toList();
-
     case 'findCollectionByName':
       final Collection? value = await dao.findCollectionByName(
         args['name'] as String,
       );
       return encodeNullable<Collection>(value, encodeCollection);
 
-    case 'findCollectionItem':
-      final CollectionItem? value = await dao.findCollectionItem(
-        collectionId: decodeIntOrNull(args['collectionId']),
-        mediaType: decodeEnum<MediaType>(args['mediaType'], MediaType.values),
-        externalId: decodeInt(args['externalId']),
-        platformId: decodeIntOrNull(args['platformId']),
-        source: decodeEnumOrNull<DataSource>(args['source'], DataSource.values),
-      );
-      return encodeNullable<CollectionItem>(value, encodeCollectionItem);
-
-    case 'findCollectionItemWithData':
-      final CollectionItem? value = await dao.findCollectionItemWithData(
-        collectionId: decodeIntOrNull(args['collectionId']),
-        mediaType: decodeEnum<MediaType>(args['mediaType'], MediaType.values),
-        externalId: decodeInt(args['externalId']),
-        platformId: decodeIntOrNull(args['platformId']),
-        source: decodeEnumOrNull<DataSource>(args['source'], DataSource.values),
-      );
-      return encodeNullable<CollectionItem>(value, encodeCollectionItem);
-
-    case 'getAllCollectionItems':
-      final List<CollectionItem> value = await dao.getAllCollectionItems(
-        mediaType: decodeEnumOrNull<MediaType>(
-          args['mediaType'],
-          MediaType.values,
-        ),
-      );
-      return value.map((CollectionItem e) => encodeCollectionItem(e)).toList();
-
-    case 'getAllCollectionItemsWithData':
-      final List<CollectionItem> value = await dao
-          .getAllCollectionItemsWithData(
-            mediaType: decodeEnumOrNull<MediaType>(
-              args['mediaType'],
-              MediaType.values,
-            ),
-          );
-      return value.map((CollectionItem e) => encodeCollectionItem(e)).toList();
-
     case 'getAllCollections':
       final List<Collection> value = await dao.getAllCollections();
       return value.map((Collection e) => encodeCollection(e)).toList();
-
-    case 'getCollectedItemInfos':
-      final Map<int, List<CollectedItemInfo>> value = await dao
-          .getCollectedItemInfos(
-            decodeEnum<MediaType>(args['mediaType'], MediaType.values),
-          );
-      return value.map(
-        (int k, List<CollectedItemInfo> v) => MapEntry<String, Object?>(
-          encodeInt(k),
-          v.map((CollectedItemInfo e) => encodeCollectedItemInfo(e)).toList(),
-        ),
-      );
 
     case 'getCollectionById':
       final Collection? value = await dao.getCollectionById(
@@ -184,12 +80,6 @@ Future<Object?> dispatchCollectionDao(
       );
       return value.map((int? e) => encodeIntOrNull(e)).toList();
 
-    case 'getCollectionItemById':
-      final CollectionItem? value = await dao.getCollectionItemById(
-        decodeInt(args['id']),
-      );
-      return encodeNullable<CollectionItem>(value, encodeCollectionItem);
-
     case 'getCollectionItemCount':
       final int value = await dao.getCollectionItemCount(
         decodeIntOrNull(args['collectionId']),
@@ -208,64 +98,11 @@ Future<Object?> dispatchCollectionDao(
         (String k, int v) => MapEntry<String, Object?>(k, encodeInt(v)),
       );
 
-    case 'getCollectionItems':
-      final List<CollectionItem> value = await dao.getCollectionItems(
-        decodeIntOrNull(args['collectionId']),
-        mediaType: decodeEnumOrNull<MediaType>(
-          args['mediaType'],
-          MediaType.values,
-        ),
-      );
-      return value.map((CollectionItem e) => encodeCollectionItem(e)).toList();
-
-    case 'getCollectionItemsWithData':
-      final List<CollectionItem> value = await dao.getCollectionItemsWithData(
-        decodeIntOrNull(args['collectionId']),
-        mediaType: decodeEnumOrNull<MediaType>(
-          args['mediaType'],
-          MediaType.values,
-        ),
-      );
-      return value.map((CollectionItem e) => encodeCollectionItem(e)).toList();
-
     case 'getCollectionsByType':
       final List<Collection> value = await dao.getCollectionsByType(
         decodeEnum<CollectionType>(args['type'], CollectionType.values),
       );
       return value.map((Collection e) => encodeCollection(e)).toList();
-
-    case 'getItemIdsByExternalId':
-      final List<({int? collectionId, int id, int? platformId})> value =
-          await dao.getItemIdsByExternalId(
-            decodeInt(args['externalId']),
-            args['mediaType'] as String,
-            platformId: decodeIntOrNull(args['platformId']),
-            filterByPlatform: args.containsKey('filterByPlatform')
-                ? args['filterByPlatform'] as bool
-                : false,
-          );
-      return value
-          .map(
-            (({int? collectionId, int id, int? platformId}) e) =>
-                <String, Object?>{
-                  'collectionId': encodeIntOrNull(e.collectionId),
-                  'id': encodeInt(e.id),
-                  'platformId': encodeIntOrNull(e.platformId),
-                },
-          )
-          .toList();
-
-    case 'getItemsWithDataByRowIds':
-      final List<CollectionItem> value = await dao.getItemsWithDataByRowIds(
-        asList(args['ids']).map((Object? e) => decodeInt(e)).toList(),
-      );
-      return value.map((CollectionItem e) => encodeCollectionItem(e)).toList();
-
-    case 'getNextSortOrder':
-      final int value = await dao.getNextSortOrder(
-        decodeIntOrNull(args['collectionId']),
-      );
-      return encodeInt(value);
 
     case 'getTotalItemCount':
       final int value = await dao.getTotalItemCount();
@@ -281,50 +118,6 @@ Future<Object?> dispatchCollectionDao(
       );
       return value.map((int e) => encodeInt(e)).toList();
 
-    case 'removeItemFromCollection':
-      await dao.removeItemFromCollection(decodeInt(args['id']));
-      return null;
-
-    case 'reorderItems':
-      await dao.reorderItems(
-        decodeIntOrNull(args['collectionId']),
-        asList(
-          args['orderedItemIds'],
-        ).map((Object? e) => decodeInt(e)).toList(),
-      );
-      return null;
-
-    case 'resolveCardLink':
-      final List<CollectionItem> value = await dao.resolveCardLink(
-        mediaType: decodeEnum<MediaType>(args['mediaType'], MediaType.values),
-        externalId: decodeInt(args['externalId']),
-        source: decodeEnumOrNull<DataSource>(args['source'], DataSource.values),
-        platformId: decodeIntOrNull(args['platformId']),
-        collectionId: decodeIntOrNull(args['collectionId']),
-      );
-      return value.map((CollectionItem e) => encodeCollectionItem(e)).toList();
-
-    case 'setItemFavorite':
-      await dao.setItemFavorite(
-        decodeInt(args['id']),
-        isFavorite: args['isFavorite'] as bool,
-      );
-      return null;
-
-    case 'setItemOverrideCoverUrl':
-      await dao.setItemOverrideCoverUrl(
-        decodeInt(args['id']),
-        args['url'] as String?,
-      );
-      return null;
-
-    case 'setItemOverrideName':
-      await dao.setItemOverrideName(
-        decodeInt(args['id']),
-        args['name'] as String?,
-      );
-      return null;
-
     case 'updateCollection':
       await dao.updateCollection(
         decodeInt(args['id']),
@@ -338,92 +131,6 @@ Future<Object?> dispatchCollectionDao(
         clearDescription: args.containsKey('clearDescription')
             ? args['clearDescription'] as bool
             : false,
-      );
-      return null;
-
-    case 'updateItemActivityDates':
-      await dao.updateItemActivityDates(
-        decodeInt(args['id']),
-        startedAt: decodeDateTimeOrNull(args['startedAt']),
-        completedAt: decodeDateTimeOrNull(args['completedAt']),
-        lastActivityAt: decodeDateTimeOrNull(args['lastActivityAt']),
-        clearStartedAt: args.containsKey('clearStartedAt')
-            ? args['clearStartedAt'] as bool
-            : false,
-        clearCompletedAt: args.containsKey('clearCompletedAt')
-            ? args['clearCompletedAt'] as bool
-            : false,
-      );
-      return null;
-
-    case 'updateItemAuthorComment':
-      await dao.updateItemAuthorComment(
-        decodeInt(args['id']),
-        args['comment'] as String?,
-      );
-      return null;
-
-    case 'updateItemCollectionId':
-      final bool value = await dao.updateItemCollectionId(
-        decodeInt(args['id']),
-        decodeIntOrNull(args['collectionId']),
-      );
-      return value;
-
-    case 'updateItemFieldsBatch':
-      await dao.updateItemFieldsBatch(
-        asList(args['updates'])
-            .map(
-              (Object? e) => (
-                decodeInt(asObject(e)[r'$1']),
-                decodeRow(asObject(e)[r'$2']),
-              ),
-            )
-            .toList(),
-      );
-      return null;
-
-    case 'updateItemProgress':
-      await dao.updateItemProgress(
-        decodeInt(args['id']),
-        currentSeason: decodeIntOrNull(args['currentSeason']),
-        currentEpisode: decodeIntOrNull(args['currentEpisode']),
-      );
-      return null;
-
-    case 'updateItemRewatchCount':
-      await dao.updateItemRewatchCount(
-        decodeInt(args['id']),
-        decodeIntOrNull(args['count']),
-      );
-      return null;
-
-    case 'updateItemStatus':
-      await dao.updateItemStatus(
-        decodeInt(args['id']),
-        decodeEnum<ItemStatus>(args['status'], ItemStatus.values),
-        mediaType: decodeEnum<MediaType>(args['mediaType'], MediaType.values),
-      );
-      return null;
-
-    case 'updateItemTimeSpent':
-      await dao.updateItemTimeSpent(
-        decodeInt(args['id']),
-        decodeInt(args['totalMinutes']),
-      );
-      return null;
-
-    case 'updateItemUserComment':
-      await dao.updateItemUserComment(
-        decodeInt(args['id']),
-        args['comment'] as String?,
-      );
-      return null;
-
-    case 'updateItemUserRating':
-      await dao.updateItemUserRating(
-        decodeInt(args['id']),
-        (args['rating'] as num?)?.toDouble(),
       );
       return null;
 

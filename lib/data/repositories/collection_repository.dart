@@ -232,7 +232,7 @@ class CollectionRepository {
     int? collectionId,
     List<Map<String, dynamic>> rows,
   ) {
-    return _db.collectionDao.addItemsBatch(collectionId, rows);
+    return _db.collectionBatchDao.addItemsBatch(collectionId, rows);
   }
 
   /// Same bulk insert as [addItemsBatch], but returns the new row id for
@@ -241,15 +241,14 @@ class CollectionRepository {
     int? collectionId,
     List<Map<String, dynamic>> rows,
   ) {
-    return _db.collectionDao.addItemsBatchReturningIds(collectionId, rows);
+    return _db.collectionBatchDao.addItemsBatchReturningIds(collectionId, rows);
   }
 
   /// Batch-updates selected columns of existing items in one transaction.
-  /// Delegates to `CollectionDao`.
   Future<void> updateItemFieldsBatch(
     List<(int id, Map<String, dynamic> fields)> updates,
   ) {
-    return _db.collectionDao.updateItemFieldsBatch(updates);
+    return _db.collectionBatchDao.updateItemFieldsBatch(updates);
   }
 
   /// True on success, false when the target already holds the same

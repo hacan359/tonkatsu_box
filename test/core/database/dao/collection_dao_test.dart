@@ -1,4 +1,7 @@
+import 'package:core/database/dao/collection_batch_dao.dart';
 import 'package:core/database/dao/collection_dao.dart';
+import 'package:core/database/dao/collection_items_dao.dart';
+import 'package:core/database/dao/collection_query_dao.dart';
 import 'package:core/models/collected_item_info.dart';
 import 'package:core/models/collection.dart';
 import 'package:core/models/collection_item.dart';
@@ -58,6 +61,9 @@ void main() {
   late MockAnimeDao mockAnimeDao;
   late MockCustomMediaDao mockCustomMediaDao;
   late CollectionDao dao;
+  late CollectionItemsDao itemsDao;
+  late CollectionBatchDao batchDao;
+  late CollectionQueryDao queryDao;
 
   setUp(() {
     mockDb = TransactionMockDatabase();
@@ -71,7 +77,10 @@ void main() {
     mockAudioDao = MockAudioDao();
     mockAnimeDao = MockAnimeDao();
     mockCustomMediaDao = MockCustomMediaDao();
-    dao = CollectionDao(
+    dao = CollectionDao(() async => mockDb);
+    itemsDao = CollectionItemsDao(() async => mockDb);
+    batchDao = CollectionBatchDao(() async => mockDb);
+    queryDao = CollectionQueryDao(
       () async => mockDb,
       gameDao: mockGameDao,
       movieDao: mockMovieDao,
@@ -81,7 +90,7 @@ void main() {
       mangaDao: mockMangaDao,
       bookDao: mockBookDao,
       audioDao: mockAudioDao,
-      customMediaDao: mockCustomMediaDao,
+      customMediaDao: mockCustomMediaDao,
     );
   });
 
@@ -310,7 +319,7 @@ void main() {
           (_) async => <Map<String, dynamic>>[_itemRow()],
         );
 
-        final List<CollectionItem> result = await dao.getCollectionItems(1);
+        final List<CollectionItem> result = await queryDao.getCollectionItems(1);
 
         expect(result.length, 1);
       });
@@ -325,7 +334,7 @@ void main() {
           ),
         ).thenAnswer((_) async => <Map<String, dynamic>>[]);
 
-        final List<CollectionItem> result = await dao.getCollectionItems(null);
+        final List<CollectionItem> result = await queryDao.getCollectionItems(null);
 
         expect(result, isEmpty);
       });
@@ -340,7 +349,7 @@ void main() {
           ),
         ).thenAnswer((_) async => <Map<String, dynamic>>[]);
 
-        await dao.getCollectionItems(1, mediaType: MediaType.game);
+        await queryDao.getCollectionItems(1, mediaType: MediaType.game);
 
         verify(
           () => mockDb.query(
@@ -365,7 +374,7 @@ void main() {
         ).thenAnswer((_) async => <Map<String, dynamic>>[]);
 
         final List<CollectionItem> result =
-            await dao.getCollectionItemsWithData(1);
+            await queryDao.getCollectionItemsWithData(1);
 
         expect(result, isEmpty);
       });
@@ -391,7 +400,7 @@ void main() {
             .thenAnswer((_) async => <Platform>[]);
 
         final List<CollectionItem> result =
-            await dao.getCollectionItemsWithData(1);
+            await queryDao.getCollectionItemsWithData(1);
 
         expect(result.length, 1);
         expect(result.first.game, isNotNull);
@@ -419,7 +428,7 @@ void main() {
             .thenAnswer((_) async => <String, String>{});
 
         final List<CollectionItem> result =
-            await dao.getCollectionItemsWithData(1);
+            await queryDao.getCollectionItemsWithData(1);
 
         expect(result.length, 1);
         expect(result.first.movie, isNotNull);
@@ -449,7 +458,7 @@ void main() {
             .thenAnswer((_) async => <String, String>{});
 
         final List<CollectionItem> result =
-            await dao.getCollectionItemsWithData(1);
+            await queryDao.getCollectionItemsWithData(1);
 
         expect(result.length, 1);
         expect(result.first.tvShow, isNotNull);
@@ -477,7 +486,7 @@ void main() {
         );
 
         final List<CollectionItem> result =
-            await dao.getCollectionItemsWithData(1);
+            await queryDao.getCollectionItemsWithData(1);
 
         expect(result.length, 1);
         expect(result.first.visualNovel, isNotNull);
@@ -511,7 +520,7 @@ void main() {
         );
 
         final List<CollectionItem> result =
-            await dao.getCollectionItemsWithData(1);
+            await queryDao.getCollectionItemsWithData(1);
 
         expect(result.first.movie!.genres, <String>['Action', 'Drama']);
       });
@@ -528,7 +537,7 @@ void main() {
           ),
         ).thenAnswer((_) async => <Map<String, dynamic>>[]);
 
-        final List<CollectionItem> result = await dao.getAllCollectionItems();
+        final List<CollectionItem> result = await queryDao.getAllCollectionItems();
 
         expect(result, isEmpty);
       });
@@ -543,7 +552,7 @@ void main() {
           ),
         ).thenAnswer((_) async => <Map<String, dynamic>>[]);
 
-        await dao.getAllCollectionItems(mediaType: MediaType.movie);
+        await queryDao.getAllCollectionItems(mediaType: MediaType.movie);
 
         verify(
           () => mockDb.query(
@@ -567,7 +576,7 @@ void main() {
           ),
         ).thenAnswer((_) async => <Map<String, dynamic>>[]);
 
-        expect(await dao.getCollectionItemById(999), isNull);
+        expect(await queryDao.getCollectionItemById(999), isNull);
       });
 
       test('returns item when found', () async {
@@ -580,7 +589,7 @@ void main() {
           ),
         ).thenAnswer((_) async => <Map<String, dynamic>>[_itemRow()]);
 
-        final CollectionItem? result = await dao.getCollectionItemById(1);
+        final CollectionItem? result = await queryDao.getCollectionItemById(1);
 
         expect(result, isNotNull);
         expect(result!.id, 1);
@@ -598,7 +607,7 @@ void main() {
           ),
         ).thenAnswer((_) async => <Map<String, dynamic>>[_itemRow()]);
 
-        final CollectionItem? result = await dao.findCollectionItem(
+        final CollectionItem? result = await queryDao.findCollectionItem(
           collectionId: 1,
           mediaType: MediaType.game,
           externalId: 100,
@@ -617,7 +626,7 @@ void main() {
           ),
         ).thenAnswer((_) async => <Map<String, dynamic>>[]);
 
-        final CollectionItem? result = await dao.findCollectionItem(
+        final CollectionItem? result = await queryDao.findCollectionItem(
           collectionId: null,
           mediaType: MediaType.game,
           externalId: 100,
@@ -643,7 +652,7 @@ void main() {
         when(() => mockDb.insert('collection_items', any()))
             .thenAnswer((_) async => 10);
 
-        final int? id = await dao.addItemToCollection(
+        final int? id = await itemsDao.addItemToCollection(
           collectionId: 1,
           mediaType: MediaType.game,
           externalId: 100,
@@ -667,7 +676,7 @@ void main() {
         when(() => mockDb.insert('collection_items', any()))
             .thenThrow(FakeDatabaseException());
 
-        final int? id = await dao.addItemToCollection(
+        final int? id = await itemsDao.addItemToCollection(
           collectionId: 1,
           mediaType: MediaType.game,
           externalId: 100,
@@ -691,7 +700,7 @@ void main() {
           ],
         );
 
-        expect(await dao.getNextSortOrder(1), 6);
+        expect(await itemsDao.getNextSortOrder(1), 6);
       });
 
       test('returns 0 when collection is empty', () async {
@@ -707,7 +716,7 @@ void main() {
           ],
         );
 
-        expect(await dao.getNextSortOrder(1), 0);
+        expect(await itemsDao.getNextSortOrder(1), 0);
       });
 
       test('handles null collectionId for uncategorized', () async {
@@ -723,13 +732,13 @@ void main() {
           ],
         );
 
-        expect(await dao.getNextSortOrder(null), 0);
+        expect(await itemsDao.getNextSortOrder(null), 0);
       });
     });
 
     group('reorderItems', () {
       test('does nothing for empty list', () async {
-        await dao.reorderItems(1, <int>[]);
+        await batchDao.reorderItems(1, <int>[]);
 
         verifyNever(() => mockTxn.batch());
       });
@@ -749,7 +758,7 @@ void main() {
         when(() => mockBatch.commit(noResult: true))
             .thenAnswer((_) async => <Object?>[]);
 
-        await dao.reorderItems(1, <int>[30, 20, 10]);
+        await batchDao.reorderItems(1, <int>[30, 20, 10]);
 
         verify(
           () => mockBatch.update(
@@ -782,7 +791,7 @@ void main() {
     group('addItemsBatch', () {
       test('returns 0 and skips the transaction for empty rows', () async {
         final int inserted =
-            await dao.addItemsBatch(1, <Map<String, dynamic>>[]);
+            await batchDao.addItemsBatch(1, <Map<String, dynamic>>[]);
 
         expect(inserted, 0);
         verifyNever(() => mockTxn.batch());
@@ -803,7 +812,7 @@ void main() {
         when(() => mockBatch.commit())
             .thenAnswer((_) async => <Object?>[10, 0, 11]);
 
-        final int inserted = await dao.addItemsBatch(7, <Map<String, dynamic>>[
+        final int inserted = await batchDao.addItemsBatch(7, <Map<String, dynamic>>[
           <String, dynamic>{'media_type': 'movie', 'external_id': 1},
           <String, dynamic>{'media_type': 'movie', 'external_id': 2},
           <String, dynamic>{'media_type': 'movie', 'external_id': 3},
@@ -830,7 +839,7 @@ void main() {
             .thenAnswer((_) async => <Object?>[10, 0, 11]);
 
         final List<int?> ids =
-            await dao.addItemsBatchReturningIds(7, <Map<String, dynamic>>[
+            await batchDao.addItemsBatchReturningIds(7, <Map<String, dynamic>>[
           <String, dynamic>{'media_type': 'movie', 'external_id': 1},
           <String, dynamic>{'media_type': 'movie', 'external_id': 2},
           <String, dynamic>{'media_type': 'movie', 'external_id': 3},
@@ -864,7 +873,7 @@ void main() {
         when(() => mockBatch.commit())
             .thenAnswer((_) async => <Object?>[10, 11]);
 
-        await dao.addItemsBatch(7, <Map<String, dynamic>>[
+        await batchDao.addItemsBatch(7, <Map<String, dynamic>>[
           <String, dynamic>{
             'media_type': 'book',
             'external_id': 1,
@@ -886,7 +895,7 @@ void main() {
 
     group('updateItemFieldsBatch', () {
       test('does nothing for empty updates', () async {
-        await dao.updateItemFieldsBatch(<(int, Map<String, dynamic>)>[]);
+        await batchDao.updateItemFieldsBatch(<(int, Map<String, dynamic>)>[]);
 
         verifyNever(() => mockTxn.batch());
       });
@@ -901,7 +910,7 @@ void main() {
         when(() => mockBatch.commit(noResult: true))
             .thenAnswer((_) async => <Object?>[]);
 
-        await dao.updateItemFieldsBatch(<(int, Map<String, dynamic>)>[
+        await batchDao.updateItemFieldsBatch(<(int, Map<String, dynamic>)>[
           (42, <String, dynamic>{'user_rating': 9.0}),
           (43, <String, dynamic>{}),
         ]);
@@ -939,7 +948,7 @@ void main() {
             ]);
         when(() => mockTxn.rawDelete(any(), any())).thenAnswer((_) async => 1);
 
-        await dao.removeItemFromCollection(1);
+        await itemsDao.removeItemFromCollection(1);
 
         verify(
           () => mockTxn.delete(
@@ -983,7 +992,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.updateItemStatus(
+        await itemsDao.updateItemStatus(
           1,
           ItemStatus.notStarted,
           mediaType: MediaType.game,
@@ -1029,7 +1038,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.updateItemStatus(
+        await itemsDao.updateItemStatus(
           1,
           ItemStatus.inProgress,
           mediaType: MediaType.game,
@@ -1074,7 +1083,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.updateItemStatus(
+        await itemsDao.updateItemStatus(
           1,
           ItemStatus.completed,
           mediaType: MediaType.game,
@@ -1119,7 +1128,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.updateItemStatus(
+        await itemsDao.updateItemStatus(
           1,
           ItemStatus.completed,
           mediaType: MediaType.game,
@@ -1171,7 +1180,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.updateItemStatus(1, newStatus, mediaType: MediaType.game);
+        await itemsDao.updateItemStatus(1, newStatus, mediaType: MediaType.game);
 
         final VerificationResult captured = verify(
           () => mockDb.update(
@@ -1236,8 +1245,8 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.updateItemRewatchCount(1, 5);
-        await dao.updateItemRewatchCount(1, null);
+        await itemsDao.updateItemRewatchCount(1, 5);
+        await itemsDao.updateItemRewatchCount(1, null);
 
         final VerificationResult captured = verify(
           () => mockDb.update(
@@ -1271,7 +1280,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.updateItemActivityDates(1, startedAt: date);
+        await itemsDao.updateItemActivityDates(1, startedAt: date);
 
         verify(
           () => mockDb.update(
@@ -1286,7 +1295,7 @@ void main() {
       });
 
       test('skips when no dates provided', () async {
-        await dao.updateItemActivityDates(1);
+        await itemsDao.updateItemActivityDates(1);
 
         verifyNever(
           () => mockDb.update(
@@ -1308,7 +1317,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.updateItemActivityDates(
+        await itemsDao.updateItemActivityDates(
           1,
           clearStartedAt: true,
           clearCompletedAt: true,
@@ -1337,7 +1346,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.updateItemActivityDates(
+        await itemsDao.updateItemActivityDates(
           1,
           completedAt: DateTime(2024, 6, 15),
           clearCompletedAt: true,
@@ -1365,7 +1374,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.updateItemProgress(1, currentSeason: 3, currentEpisode: 5);
+        await itemsDao.updateItemProgress(1, currentSeason: 3, currentEpisode: 5);
 
         verify(
           () => mockDb.update(
@@ -1378,7 +1387,7 @@ void main() {
       });
 
       test('skips when no progress provided', () async {
-        await dao.updateItemProgress(1);
+        await itemsDao.updateItemProgress(1);
 
         verifyNever(
           () => mockDb.update(
@@ -1402,7 +1411,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.updateItemAuthorComment(1, 'Nice');
+        await itemsDao.updateItemAuthorComment(1, 'Nice');
 
         verify(
           () => mockDb.update(
@@ -1426,7 +1435,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.updateItemUserComment(1, 'My note');
+        await itemsDao.updateItemUserComment(1, 'My note');
 
         verify(
           () => mockDb.update(
@@ -1450,7 +1459,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.updateItemUserRating(1, 9);
+        await itemsDao.updateItemUserRating(1, 9);
 
         verify(
           () => mockDb.update(
@@ -1472,7 +1481,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.updateItemUserRating(1, null);
+        await itemsDao.updateItemUserRating(1, null);
 
         verify(
           () => mockDb.update(
@@ -1527,7 +1536,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        final bool result = await dao.updateItemCollectionId(1, 2);
+        final bool result = await itemsDao.updateItemCollectionId(1, 2);
 
         expect(result, true);
       });
@@ -1554,7 +1563,7 @@ void main() {
           ),
         ).thenThrow(FakeDatabaseException());
 
-        final bool result = await dao.updateItemCollectionId(1, 2);
+        final bool result = await itemsDao.updateItemCollectionId(1, 2);
 
         expect(result, false);
       });
@@ -1766,7 +1775,7 @@ void main() {
         );
 
         final Map<int, List<CollectedItemInfo>> result =
-            await dao.getCollectedItemInfos(MediaType.game);
+            await queryDao.getCollectedItemInfos(MediaType.game);
 
         expect(result.keys.length, 2);
         expect(result[100]!.length, 2);
@@ -1787,7 +1796,7 @@ void main() {
         );
 
         final Map<int, List<CollectedItemInfo>> result =
-            await dao.getCollectedItemInfos(MediaType.manga);
+            await queryDao.getCollectedItemInfos(MediaType.manga);
 
         expect(result[100]!.single.source, DataSource.anilist);
       });
@@ -1806,7 +1815,7 @@ void main() {
         );
 
         final Map<int, List<CollectedItemInfo>> result =
-            await dao.getCollectedItemInfos(MediaType.tvShow);
+            await queryDao.getCollectedItemInfos(MediaType.tvShow);
 
         expect(result[100]!.single.source, DataSource.tvmaze);
       });
@@ -1892,7 +1901,7 @@ void main() {
         when(() => mockDb.insert('collection_items', any()))
             .thenAnswer((_) async => 101);
 
-        final int? newId = await dao.cloneItemToCollection(1, 2);
+        final int? newId = await itemsDao.cloneItemToCollection(1, 2);
 
         expect(newId, 101);
         final Map<String, dynamic> inserted = verify(
@@ -1913,7 +1922,7 @@ void main() {
           ),
         ).thenAnswer((_) async => <Map<String, dynamic>>[]);
 
-        expect(await dao.cloneItemToCollection(1, 2), isNull);
+        expect(await itemsDao.cloneItemToCollection(1, 2), isNull);
       });
     });
 
@@ -1928,7 +1937,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.setItemOverrideName(1, '  FF7R  ');
+        await itemsDao.setItemOverrideName(1, '  FF7R  ');
 
         verify(
           () => mockDb.update(
@@ -1950,7 +1959,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.setItemOverrideName(1, '');
+        await itemsDao.setItemOverrideName(1, '');
 
         verify(
           () => mockDb.update(
@@ -1972,7 +1981,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.setItemOverrideName(1, '   ');
+        await itemsDao.setItemOverrideName(1, '   ');
 
         verify(
           () => mockDb.update(
@@ -1994,7 +2003,7 @@ void main() {
           ),
         ).thenAnswer((_) async => 1);
 
-        await dao.setItemOverrideName(1, null);
+        await itemsDao.setItemOverrideName(1, null);
 
         verify(
           () => mockDb.update(
@@ -2028,7 +2037,7 @@ void main() {
       test('returns empty when nothing matches', () async {
         stubQuery(<Map<String, dynamic>>[]);
 
-        final List<CollectionItem> result = await dao.resolveCardLink(
+        final List<CollectionItem> result = await queryDao.resolveCardLink(
           mediaType: MediaType.game,
           externalId: 100,
         );
@@ -2043,7 +2052,7 @@ void main() {
         ]);
         stubGameHydration();
 
-        final List<CollectionItem> result = await dao.resolveCardLink(
+        final List<CollectionItem> result = await queryDao.resolveCardLink(
           mediaType: MediaType.game,
           externalId: 100,
           collectionId: 2,
@@ -2061,7 +2070,7 @@ void main() {
         ]);
         stubGameHydration();
 
-        final List<CollectionItem> result = await dao.resolveCardLink(
+        final List<CollectionItem> result = await queryDao.resolveCardLink(
           mediaType: MediaType.game,
           externalId: 100,
           collectionId: 99,
@@ -2080,7 +2089,7 @@ void main() {
           ),
         ).thenAnswer((_) async => <Map<String, dynamic>>[]);
 
-        final List<CollectionItem> result = await dao.resolveCardLink(
+        final List<CollectionItem> result = await queryDao.resolveCardLink(
           mediaType: MediaType.anime,
           externalId: 100,
           source: DataSource.kitsu,
@@ -2095,7 +2104,7 @@ void main() {
         ]);
         stubGameHydration();
 
-        final List<CollectionItem> result = await dao.resolveCardLink(
+        final List<CollectionItem> result = await queryDao.resolveCardLink(
           mediaType: MediaType.game,
           externalId: 100,
           source: DataSource.igdb,

@@ -747,7 +747,7 @@ class ExportService {
 
     // Collection items for the id → (external_id, media_type) mapping.
     final List<CollectionItem> items =
-        await db.collectionDao.getCollectionItems(collectionId);
+        await db.collectionQueryDao.getCollectionItems(collectionId);
     final Map<int, CollectionItem> itemsById = <int, CollectionItem>{
       for (final CollectionItem item in items) item.id: item,
     };

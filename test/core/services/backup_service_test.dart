@@ -381,10 +381,10 @@ void main() {
 
     test('restores watch progress onto matching collection items', () async {
       final MockTvShowDao tvDao = MockTvShowDao();
-      final MockCollectionDao collDao = MockCollectionDao();
+      final MockCollectionQueryDao collQueryDao = MockCollectionQueryDao();
       when(() => database.tvShowDao).thenReturn(tvDao);
-      when(() => database.collectionDao).thenReturn(collDao);
-      when(() => collDao.findAllCollectionItems(
+      when(() => database.collectionQueryDao).thenReturn(collQueryDao);
+      when(() => collQueryDao.findAllCollectionItems(
             mediaType: MediaType.tvShow,
             externalId: 200,
             source: DataSource.tmdb,
@@ -396,7 +396,7 @@ void main() {
               externalId: 200,
             ),
           ]);
-      when(() => collDao.findAllCollectionItems(
+      when(() => collQueryDao.findAllCollectionItems(
             mediaType: MediaType.animation,
             externalId: 200,
             source: DataSource.tmdb,
@@ -427,10 +427,10 @@ void main() {
     test('looks up a show once when restoring several of its episodes',
         () async {
       final MockTvShowDao tvDao = MockTvShowDao();
-      final MockCollectionDao collDao = MockCollectionDao();
+      final MockCollectionQueryDao collQueryDao = MockCollectionQueryDao();
       when(() => database.tvShowDao).thenReturn(tvDao);
-      when(() => database.collectionDao).thenReturn(collDao);
-      when(() => collDao.findAllCollectionItems(
+      when(() => database.collectionQueryDao).thenReturn(collQueryDao);
+      when(() => collQueryDao.findAllCollectionItems(
             mediaType: MediaType.tvShow,
             externalId: 200,
             source: DataSource.tmdb,
@@ -442,7 +442,7 @@ void main() {
               externalId: 200,
             ),
           ]);
-      when(() => collDao.findAllCollectionItems(
+      when(() => collQueryDao.findAllCollectionItems(
             mediaType: MediaType.animation,
             externalId: 200,
             source: DataSource.tmdb,
@@ -467,7 +467,7 @@ void main() {
 
       await makeService().restoreFromBackup(zipBytes: path);
 
-      verify(() => collDao.findAllCollectionItems(
+      verify(() => collQueryDao.findAllCollectionItems(
             mediaType: MediaType.tvShow,
             externalId: 200,
             source: DataSource.tmdb,
@@ -480,10 +480,10 @@ void main() {
     test('restores listened tracks as one batch per collection and album',
         () async {
       final MockAudioDao audioDao = MockAudioDao();
-      final MockCollectionDao collDao = MockCollectionDao();
+      final MockCollectionQueryDao collQueryDao = MockCollectionQueryDao();
       when(() => database.audioDao).thenReturn(audioDao);
-      when(() => database.collectionDao).thenReturn(collDao);
-      when(() => collDao.findAllCollectionItems(
+      when(() => database.collectionQueryDao).thenReturn(collQueryDao);
+      when(() => collQueryDao.findAllCollectionItems(
             mediaType: MediaType.audio,
             externalId: 1,
             source: DataSource.musicBrainz,
@@ -515,7 +515,7 @@ void main() {
             1,
             <(int, int, int?)>[(1, 1, 1000), (1, 2, null)],
           )).called(1);
-      verify(() => collDao.findAllCollectionItems(
+      verify(() => collQueryDao.findAllCollectionItems(
             mediaType: MediaType.audio,
             externalId: 1,
             source: DataSource.musicBrainz,

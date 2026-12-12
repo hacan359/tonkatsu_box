@@ -1,6 +1,9 @@
 import 'dart:convert';
 
+import 'package:core/database/dao/collection_batch_dao.dart';
 import 'package:core/database/dao/collection_dao.dart';
+import 'package:core/database/dao/collection_items_dao.dart';
+import 'package:core/database/dao/collection_query_dao.dart';
 import 'package:core/database/migrations/migration.dart';
 import 'package:core/database/migrations/migration_registry.dart';
 import 'package:core/models/collection.dart';
@@ -8,8 +11,14 @@ import 'package:core/models/collection_item.dart';
 import 'package:core/models/data_source.dart';
 import 'package:core/models/item_status.dart';
 import 'package:core/models/media_type.dart';
+import 'package:core/rpc/generated/collection_batch_dao.dispatch.rpc.dart';
+import 'package:core/rpc/generated/collection_batch_dao.remote.rpc.dart';
 import 'package:core/rpc/generated/collection_dao.dispatch.rpc.dart';
 import 'package:core/rpc/generated/collection_dao.remote.rpc.dart';
+import 'package:core/rpc/generated/collection_items_dao.dispatch.rpc.dart';
+import 'package:core/rpc/generated/collection_items_dao.remote.rpc.dart';
+import 'package:core/rpc/generated/collection_query_dao.dispatch.rpc.dart';
+import 'package:core/rpc/generated/collection_query_dao.remote.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -18,9 +27,16 @@ import 'package:test/test.dart';
 /// Runs the dispatcher in-process but forces every payload through real JSON,
 /// so anything the wire cannot carry fails here instead of in a browser.
 class _JsonLoopbackTransport implements RpcTransport {
-  _JsonLoopbackTransport(this.dao);
+  _JsonLoopbackTransport(Future<Database> Function() getDb)
+      : dao = CollectionDao(getDb),
+        itemsDao = CollectionItemsDao(getDb),
+        batchDao = CollectionBatchDao(getDb),
+        queryDao = CollectionQueryDao.withMediaDaos(getDb);
 
   final CollectionDao dao;
+  final CollectionItemsDao itemsDao;
+  final CollectionBatchDao batchDao;
+  final CollectionQueryDao queryDao;
 
   @override
   Future<Object?> call(
@@ -29,11 +45,13 @@ class _JsonLoopbackTransport implements RpcTransport {
     Map<String, Object?> args,
   ) async {
     final Object? sent = jsonDecode(jsonEncode(args));
-    final Object? result = await dispatchCollectionDao(
-      dao,
-      method,
-      asObject(sent),
-    );
+    final Map<String, Object?> a = asObject(sent);
+    final Object? result = await switch (daoName) {
+      'CollectionItemsDao' => dispatchCollectionItemsDao(itemsDao, method, a),
+      'CollectionBatchDao' => dispatchCollectionBatchDao(batchDao, method, a),
+      'CollectionQueryDao' => dispatchCollectionQueryDao(queryDao, method, a),
+      _ => dispatchCollectionDao(dao, method, a),
+    };
     return jsonDecode(jsonEncode(result));
   }
 }
@@ -41,7 +59,11 @@ class _JsonLoopbackTransport implements RpcTransport {
 void main() {
   late Database db;
   late CollectionDao dao;
+  late CollectionQueryDao queryDao;
   late RemoteCollectionDao remote;
+  late RemoteCollectionItemsDao remoteItems;
+  late RemoteCollectionBatchDao remoteBatch;
+  late RemoteCollectionQueryDao remoteQuery;
 
   setUpAll(sqfliteFfiInit);
 
@@ -58,8 +80,14 @@ void main() {
         onConfigure: (Database d) => d.execute('PRAGMA foreign_keys = ON'),
       ),
     );
-    dao = CollectionDao.withMediaDaos(() async => db);
-    remote = RemoteCollectionDao(_JsonLoopbackTransport(dao));
+    final _JsonLoopbackTransport transport =
+        _JsonLoopbackTransport(() async => db);
+    dao = transport.dao;
+    queryDao = transport.queryDao;
+    remote = RemoteCollectionDao(transport);
+    remoteItems = RemoteCollectionItemsDao(transport);
+    remoteBatch = RemoteCollectionBatchDao(transport);
+    remoteQuery = RemoteCollectionQueryDao(transport);
   });
 
   tearDown(() => db.close());
@@ -87,7 +115,7 @@ void main() {
         'source': DataSource.tmdb.name,
         'title': 'The Matrix',
       });
-      await remote.addItemToCollection(
+      await remoteItems.addItemToCollection(
         collectionId: c.id,
         mediaType: MediaType.movie,
         externalId: 603,
@@ -96,9 +124,9 @@ void main() {
       );
 
       final List<CollectionItem> viaRpc =
-          await remote.getCollectionItemsWithData(c.id);
+          await remoteQuery.getCollectionItemsWithData(c.id);
       final List<CollectionItem> direct =
-          await dao.getCollectionItemsWithData(c.id);
+          await queryDao.getCollectionItemsWithData(c.id);
 
       expect(viaRpc, hasLength(1));
       // The regression that `toDb()` would have caused: media stripped.
@@ -115,7 +143,7 @@ void main() {
       final Collection c =
           await remote.createCollection(name: 'Books', author: 'ann');
 
-      final List<int?> ids = await remote.addItemsBatchReturningIds(
+      final List<int?> ids = await remoteBatch.addItemsBatchReturningIds(
         c.id,
         <Map<String, dynamic>>[
           <String, dynamic>{
@@ -127,14 +155,14 @@ void main() {
       );
 
       expect(ids, hasLength(1));
-      final List<CollectionItem> items = await remote.getCollectionItems(c.id);
+      final List<CollectionItem> items = await remoteQuery.getCollectionItems(c.id);
       expect(items.single.externalId, stableId);
     });
 
     test('should round-trip a record-returning query', () async {
       final Collection c =
           await remote.createCollection(name: 'Games', author: 'ann');
-      await remote.addItemToCollection(
+      await remoteItems.addItemToCollection(
         collectionId: c.id,
         mediaType: MediaType.game,
         externalId: 42,
@@ -143,7 +171,7 @@ void main() {
       );
 
       final List<({int? collectionId, int id, int? platformId})> rows =
-          await remote.getItemIdsByExternalId(42, MediaType.game.value);
+          await remoteQuery.getItemIdsByExternalId(42, MediaType.game.value);
 
       expect(rows, hasLength(1));
       expect(rows.single.collectionId, c.id);
@@ -153,7 +181,7 @@ void main() {
     test('should round-trip a map keyed by int', () async {
       final Collection c =
           await remote.createCollection(name: 'Shows', author: 'ann');
-      await remote.addItemToCollection(
+      await remoteItems.addItemToCollection(
         collectionId: c.id,
         mediaType: MediaType.tvShow,
         externalId: 1399,
@@ -161,7 +189,7 @@ void main() {
       );
 
       final Map<int, List<dynamic>> infos =
-          await remote.getCollectedItemInfos(MediaType.tvShow);
+          await remoteQuery.getCollectedItemInfos(MediaType.tvShow);
 
       expect(infos.keys, contains(1399));
       expect(infos[1399], hasLength(1));
@@ -173,7 +201,7 @@ void main() {
 
       await remote.clearCollectionItems(c.id);
 
-      expect(await remote.getCollectionItems(c.id), isEmpty);
+      expect(await remoteQuery.getCollectionItems(c.id), isEmpty);
     });
 
     test('should reject a method the DAO does not have', () async {

@@ -124,7 +124,7 @@ class ReleasesNotifier extends AsyncNotifier<ReleasesCalendarData> {
     DateTime today,
   ) async {
     final CollectionItem? item =
-        await db.collectionDao.findCollectionItemWithData(
+        await db.collectionQueryDao.findCollectionItemWithData(
       collectionId: null,
       mediaType: entry.mediaType,
       externalId: entry.externalId,
@@ -190,7 +190,7 @@ class ReleasesNotifier extends AsyncNotifier<ReleasesCalendarData> {
     // The reads are independent — start them together.
     final Future<TvShow?> showF =
         db.tvShowDao.getTvShowByTmdbId(t.externalId, source: t.source);
-    final Future<CollectionItem?> itemF = db.collectionDao.findCollectionItem(
+    final Future<CollectionItem?> itemF = db.collectionQueryDao.findCollectionItem(
       collectionId: null,
       mediaType: t.mediaType,
       externalId: t.externalId,

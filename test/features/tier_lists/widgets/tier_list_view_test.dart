@@ -178,15 +178,15 @@ void main() {
 
     group('tier reorder via options sheet', () {
       late MockTierListDao mockTierListDao;
-      late MockCollectionDao mockCollectionDao;
+      late MockCollectionQueryDao mockCollectionQueryDao;
 
       setUp(() {
         mockTierListDao = MockTierListDao();
-        mockCollectionDao = MockCollectionDao();
+        mockCollectionQueryDao = MockCollectionQueryDao();
         when(() => mockTierListDao.getTierListById(1)).thenAnswer(
           (_) async => createTestTierList(id: 1, collectionId: 10),
         );
-        when(() => mockCollectionDao.getCollectionItemsWithData(10))
+        when(() => mockCollectionQueryDao.getCollectionItemsWithData(10))
             .thenAnswer((_) async => <CollectionItem>[]);
         when(() => mockTierListDao.getTierDefinitions(1))
             .thenAnswer((_) async => state.definitions);
@@ -205,7 +205,7 @@ void main() {
           TierListView(tierListId: 1, state: state),
           overrides: <Override>[
             tierListDaoProvider.overrideWithValue(mockTierListDao),
-            collectionDaoProvider.overrideWithValue(mockCollectionDao),
+            collectionQueryDaoProvider.overrideWithValue(mockCollectionQueryDao),
           ],
           settle: false,
         );
