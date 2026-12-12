@@ -1,5 +1,10 @@
+import 'model_annotations.dart';
+
+part 'tier_list_entry.model.g.dart';
+
 /// Places a collection item in a tier and fixes its order there.
-class TierListEntry {
+@generateCopyWith
+class TierListEntry with _$TierListEntryCopyWith {
   const TierListEntry({
     required this.collectionItemId,
     required this.tierKey,
@@ -44,18 +49,6 @@ class TierListEntry {
       'tier_key': tierKey,
       'sort_order': sortOrder,
     };
-  }
-
-  TierListEntry copyWith({
-    int? collectionItemId,
-    String? tierKey,
-    int? sortOrder,
-  }) {
-    return TierListEntry(
-      collectionItemId: collectionItemId ?? this.collectionItemId,
-      tierKey: tierKey ?? this.tierKey,
-      sortOrder: sortOrder ?? this.sortOrder,
-    );
   }
 
   @override

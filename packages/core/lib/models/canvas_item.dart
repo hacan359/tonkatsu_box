@@ -11,9 +11,12 @@ import 'book.dart';
 import 'custom_media.dart';
 import 'game.dart';
 import 'manga.dart';
+import 'model_annotations.dart';
 import 'movie.dart';
 import 'tv_show.dart';
 import 'visual_novel.dart';
+
+part 'canvas_item.model.g.dart';
 
 enum CanvasItemType {
   game('game'),
@@ -91,7 +94,8 @@ enum CanvasItemType {
       this == custom;
 }
 
-class CanvasItem with Exportable {
+@generateCopyWith
+class CanvasItem with Exportable, _$CanvasItemCopyWith {
   const CanvasItem({
     required this.id,
     required this.collectionId,
@@ -225,9 +229,11 @@ class CanvasItem with Exportable {
 
   /// Joined `collection_items.override_name` for the matching media entry in
   /// the same collection — transient, never written back to `canvas_items`.
+  @Clearable()
   final String? overrideName;
 
   /// Joined `collection_items.override_cover_url`, transient like [overrideName].
+  @Clearable()
   final String? overrideCoverUrl;
 
   String? get mediaTitle {
@@ -391,63 +397,6 @@ class CanvasItem with Exportable {
       'data': data,
       'created_at': createdAt.millisecondsSinceEpoch ~/ 1000,
     };
-  }
-
-  CanvasItem copyWith({
-    int? id,
-    int? collectionId,
-    int? collectionItemId,
-    CanvasItemType? itemType,
-    int? itemRefId,
-    double? x,
-    double? y,
-    double? width,
-    double? height,
-    int? zIndex,
-    Map<String, dynamic>? data,
-    DateTime? createdAt,
-    Game? game,
-    Movie? movie,
-    TvShow? tvShow,
-    VisualNovel? visualNovel,
-    Anime? anime,
-    Manga? manga,
-    Book? book,
-    AudioItem? audioItem,
-    CustomMedia? customMedia,
-    String? overrideName,
-    bool clearOverrideName = false,
-    String? overrideCoverUrl,
-    bool clearOverrideCoverUrl = false,
-  }) {
-    return CanvasItem(
-      id: id ?? this.id,
-      collectionId: collectionId ?? this.collectionId,
-      collectionItemId: collectionItemId ?? this.collectionItemId,
-      itemType: itemType ?? this.itemType,
-      itemRefId: itemRefId ?? this.itemRefId,
-      x: x ?? this.x,
-      y: y ?? this.y,
-      width: width ?? this.width,
-      height: height ?? this.height,
-      zIndex: zIndex ?? this.zIndex,
-      data: data ?? this.data,
-      createdAt: createdAt ?? this.createdAt,
-      game: game ?? this.game,
-      movie: movie ?? this.movie,
-      tvShow: tvShow ?? this.tvShow,
-      visualNovel: visualNovel ?? this.visualNovel,
-      anime: anime ?? this.anime,
-      manga: manga ?? this.manga,
-      book: book ?? this.book,
-      audioItem: audioItem ?? this.audioItem,
-      customMedia: customMedia ?? this.customMedia,
-      overrideName:
-          clearOverrideName ? null : (overrideName ?? this.overrideName),
-      overrideCoverUrl: clearOverrideCoverUrl
-          ? null
-          : (overrideCoverUrl ?? this.overrideCoverUrl),
-    );
   }
 
   @override

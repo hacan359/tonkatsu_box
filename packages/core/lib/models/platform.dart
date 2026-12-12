@@ -1,4 +1,9 @@
-class Platform {
+import 'model_annotations.dart';
+
+part 'platform.model.g.dart';
+
+@generateCopyWith
+class Platform with _$PlatformCopyWith {
   const Platform({
     required this.id,
     required this.name,
@@ -148,16 +153,4 @@ class Platform {
     123: 'wonderswan_color.png', // WonderSwan Color
     39: 'ios.png', // iOS
   };
-
-  Platform copyWith({
-    int? id,
-    String? name,
-    String? abbreviation,
-  }) {
-    return Platform(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      abbreviation: abbreviation ?? this.abbreviation,
-    );
-  }
 }

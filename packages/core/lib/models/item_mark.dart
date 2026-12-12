@@ -1,3 +1,7 @@
+import 'model_annotations.dart';
+
+part 'item_mark.model.g.dart';
+
 /// Preset unit type: a TV / anime episode.
 const String kUnitEpisode = 'episode';
 
@@ -42,7 +46,8 @@ const List<String> kUnitPresets = <String>[
 
 /// A like, note and/or rating on one unit of a collection item. Anchored on
 /// `collection_items.id` so it works for every media type without duplication.
-class ItemMark {
+@generateCopyWith
+class ItemMark with _$ItemMarkCopyWith {
   const ItemMark({
     required this.id,
     required this.itemId,
@@ -134,15 +139,18 @@ class ItemMark {
   final bool isFavorite;
 
   /// Free-text note, or null.
+  @Clearable()
   final String? userComment;
 
   /// When the like was set, or null.
+  @Clearable()
   final DateTime? likedAt;
 
   /// Last modification time.
   final DateTime updatedAt;
 
   /// 1.0..10.0 (step 0.1), null when not rated.
+  @Clearable()
   final double? userRating;
 
   /// The number shown to the user: [parentNumber] for season/volume marks,
@@ -193,37 +201,6 @@ class ItemMark {
       'updated_at': updatedAt.millisecondsSinceEpoch ~/ 1000,
       if (userRating != null) 'user_rating': userRating,
     };
-  }
-
-  /// Returns a copy with the given fields replaced.
-  ItemMark copyWith({
-    int? id,
-    int? itemId,
-    String? unitType,
-    int? parentNumber,
-    int? unitNumber,
-    bool? isFavorite,
-    String? userComment,
-    bool clearUserComment = false,
-    DateTime? likedAt,
-    bool clearLikedAt = false,
-    DateTime? updatedAt,
-    double? userRating,
-    bool clearUserRating = false,
-  }) {
-    return ItemMark(
-      id: id ?? this.id,
-      itemId: itemId ?? this.itemId,
-      unitType: unitType ?? this.unitType,
-      parentNumber: parentNumber ?? this.parentNumber,
-      unitNumber: unitNumber ?? this.unitNumber,
-      isFavorite: isFavorite ?? this.isFavorite,
-      userComment:
-          clearUserComment ? null : (userComment ?? this.userComment),
-      likedAt: clearLikedAt ? null : (likedAt ?? this.likedAt),
-      updatedAt: updatedAt ?? this.updatedAt,
-      userRating: clearUserRating ? null : (userRating ?? this.userRating),
-    );
   }
 
   @override

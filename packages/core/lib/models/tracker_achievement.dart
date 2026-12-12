@@ -1,6 +1,10 @@
+import 'model_annotations.dart';
 import 'tracker_profile.dart';
 
-class TrackerAchievement {
+part 'tracker_achievement.model.g.dart';
+
+@generateCopyWith
+class TrackerAchievement with _$TrackerAchievementCopyWith {
   const TrackerAchievement({
     required this.id,
     required this.trackerType,
@@ -129,35 +133,5 @@ class TrackerAchievement {
       'earned': earned ? 1 : 0,
       'earned_at': earnedAt,
     };
-  }
-
-  TrackerAchievement copyWith({
-    int? id,
-    TrackerType? trackerType,
-    String? trackerGameId,
-    String? achievementId,
-    String? title,
-    String? description,
-    int? points,
-    String? badgeName,
-    String? type,
-    int? displayOrder,
-    bool? earned,
-    int? earnedAt,
-  }) {
-    return TrackerAchievement(
-      id: id ?? this.id,
-      trackerType: trackerType ?? this.trackerType,
-      trackerGameId: trackerGameId ?? this.trackerGameId,
-      achievementId: achievementId ?? this.achievementId,
-      title: title ?? this.title,
-      description: description ?? this.description,
-      points: points ?? this.points,
-      badgeName: badgeName ?? this.badgeName,
-      type: type ?? this.type,
-      displayOrder: displayOrder ?? this.displayOrder,
-      earned: earned ?? this.earned,
-      earnedAt: earnedAt ?? this.earnedAt,
-    );
   }
 }

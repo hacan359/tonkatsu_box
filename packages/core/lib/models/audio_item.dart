@@ -5,10 +5,14 @@ import '../utils/json_list.dart';
 import '../utils/stable_id.dart';
 import 'audio_kind.dart';
 import 'data_source.dart';
+import 'model_annotations.dart';
+
+part 'audio_item.model.g.dart';
 
 /// A MusicBrainz release-group or a Podcast Index feed, told apart by [kind].
 /// Albums hash their MBID into [id]; feed ids are small ints, stored as-is.
-class AudioItem {
+@generateCopyWith
+class AudioItem with _$AudioItemCopyWith {
   const AudioItem({
     required this.id,
     required this.source,
@@ -276,68 +280,6 @@ class AudioItem {
     final Map<String, dynamic> data = toDb();
     data.remove('cached_at');
     return data;
-  }
-
-  AudioItem copyWith({
-    int? id,
-    DataSource? source,
-    AudioKind? kind,
-    String? nativeId,
-    String? title,
-    List<String>? artists,
-    List<String>? artistMbids,
-    String? description,
-    String? language,
-    String? primaryType,
-    List<String>? secondaryTypes,
-    int? releaseYear,
-    String? firstReleaseDate,
-    List<String>? genres,
-    List<String>? tags,
-    double? rating,
-    int? ratingCount,
-    int? listenCount,
-    String? releaseMbid,
-    String? releaseTitle,
-    String? label,
-    String? format,
-    int? trackCount,
-    int? discCount,
-    int? totalLengthMs,
-    String? coverUrl,
-    String? externalUrl,
-    int? cachedAt,
-  }) {
-    return AudioItem(
-      id: id ?? this.id,
-      source: source ?? this.source,
-      kind: kind ?? this.kind,
-      nativeId: nativeId ?? this.nativeId,
-      title: title ?? this.title,
-      artists: artists ?? this.artists,
-      artistMbids: artistMbids ?? this.artistMbids,
-      description: description ?? this.description,
-      language: language ?? this.language,
-      primaryType: primaryType ?? this.primaryType,
-      secondaryTypes: secondaryTypes ?? this.secondaryTypes,
-      releaseYear: releaseYear ?? this.releaseYear,
-      firstReleaseDate: firstReleaseDate ?? this.firstReleaseDate,
-      genres: genres ?? this.genres,
-      tags: tags ?? this.tags,
-      rating: rating ?? this.rating,
-      ratingCount: ratingCount ?? this.ratingCount,
-      listenCount: listenCount ?? this.listenCount,
-      releaseMbid: releaseMbid ?? this.releaseMbid,
-      releaseTitle: releaseTitle ?? this.releaseTitle,
-      label: label ?? this.label,
-      format: format ?? this.format,
-      trackCount: trackCount ?? this.trackCount,
-      discCount: discCount ?? this.discCount,
-      totalLengthMs: totalLengthMs ?? this.totalLengthMs,
-      coverUrl: coverUrl ?? this.coverUrl,
-      externalUrl: externalUrl ?? this.externalUrl,
-      cachedAt: cachedAt ?? this.cachedAt,
-    );
   }
 
   /// Overlays a detail lookup onto a lightweight search row, keeping the

@@ -1,7 +1,11 @@
 import '../utils/json_list.dart';
 import 'game_time_to_beat.dart';
+import 'model_annotations.dart';
 
-class Game {
+part 'game.model.g.dart';
+
+@generateCopyWith
+class Game with _$GameCopyWith {
   const Game({
     required this.id,
     required this.name,
@@ -230,41 +234,5 @@ class Game {
       'developers': developers,
       'publishers': publishers,
     };
-  }
-
-  Game copyWith({
-    int? id,
-    String? name,
-    String? summary,
-    String? coverUrl,
-    DateTime? releaseDate,
-    double? rating,
-    int? ratingCount,
-    List<String>? genres,
-    List<int>? platformIds,
-    String? externalUrl,
-    int? cachedAt,
-    String? artworkUrl,
-    List<String>? developers,
-    List<String>? publishers,
-    GameTimeToBeat? timeToBeat,
-  }) {
-    return Game(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      summary: summary ?? this.summary,
-      coverUrl: coverUrl ?? this.coverUrl,
-      releaseDate: releaseDate ?? this.releaseDate,
-      rating: rating ?? this.rating,
-      ratingCount: ratingCount ?? this.ratingCount,
-      genres: genres ?? this.genres,
-      platformIds: platformIds ?? this.platformIds,
-      externalUrl: externalUrl ?? this.externalUrl,
-      cachedAt: cachedAt ?? this.cachedAt,
-      artworkUrl: artworkUrl ?? this.artworkUrl,
-      developers: developers ?? this.developers,
-      publishers: publishers ?? this.publishers,
-      timeToBeat: timeToBeat ?? this.timeToBeat,
-    );
   }
 }

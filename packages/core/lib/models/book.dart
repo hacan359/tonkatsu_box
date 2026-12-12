@@ -5,12 +5,16 @@ import '../utils/json_list.dart';
 import '../utils/stable_id.dart';
 import 'book_kind.dart';
 import 'data_source.dart';
+import 'model_annotations.dart';
 
 export '../utils/stable_id.dart' show fnv1a64;
 
+part 'book.model.g.dart';
+
 /// Identity mirrors [Manga]: cache key is `(id, source)`. [id] holds the
 /// provider's numeric id; its native form (`OL27448W`) stays in [nativeId].
-class Book {
+@generateCopyWith
+class Book with _$BookCopyWith {
   const Book({
     required this.id,
     required this.source,
@@ -523,58 +527,6 @@ class Book {
     return data;
   }
 
-  Book copyWith({
-    String? id,
-    DataSource? source,
-    String? nativeId,
-    String? title,
-    String? originalTitle,
-    List<String>? authors,
-    String? description,
-    String? coverUrl,
-    int? pageCount,
-    int? publishYear,
-    List<String>? publishers,
-    String? isbn10,
-    String? isbn13,
-    List<String>? languages,
-    List<String>? subjects,
-    String? workType,
-    String? series,
-    List<String>? awards,
-    double? rating,
-    int? ratingCount,
-    String? externalUrl,
-    int? cachedAt,
-    BookKind? kind,
-  }) {
-    return Book(
-      id: id ?? this.id,
-      source: source ?? this.source,
-      nativeId: nativeId ?? this.nativeId,
-      title: title ?? this.title,
-      originalTitle: originalTitle ?? this.originalTitle,
-      authors: authors ?? this.authors,
-      description: description ?? this.description,
-      coverUrl: coverUrl ?? this.coverUrl,
-      pageCount: pageCount ?? this.pageCount,
-      publishYear: publishYear ?? this.publishYear,
-      publishers: publishers ?? this.publishers,
-      isbn10: isbn10 ?? this.isbn10,
-      isbn13: isbn13 ?? this.isbn13,
-      languages: languages ?? this.languages,
-      subjects: subjects ?? this.subjects,
-      workType: workType ?? this.workType,
-      series: series ?? this.series,
-      awards: awards ?? this.awards,
-      rating: rating ?? this.rating,
-      ratingCount: ratingCount ?? this.ratingCount,
-      externalUrl: externalUrl ?? this.externalUrl,
-      cachedAt: cachedAt ?? this.cachedAt,
-      kind: kind ?? this.kind,
-    );
-  }
-
   /// Overlays a full fetch onto a lightweight search row, keeping the row's
   /// year / pages / languages / rating.
   Book withWorkDetails(Book full) => copyWith(
@@ -686,7 +638,6 @@ class Book {
     return clean.isEmpty ? null : clean;
   }
 
-
   /// Strips an HTML description (tags + entities) to plain text — used by the
   /// ComicVine and Google Books factories, whose descriptions come as HTML.
   static String? _stripHtmlText(Object? raw) {
@@ -731,7 +682,6 @@ class Book {
   static const int _comicVineMaxPeople = 12;
   static const int _comicVineMaxCharacters = 15;
 
-
   /// Splits a Google Books `industryIdentifiers` array into ISBN-10 / ISBN-13,
   /// keeping the first of each type.
   static (String? isbn10, String? isbn13) _googleIsbns(Object? raw) {
@@ -764,7 +714,6 @@ class Book {
     }
     return null;
   }
-
 
   /// `https://hardcover.app/id/book/{id}` — permanent id URL (302 to the
   /// current slug), immune to slug renames.
@@ -874,7 +823,6 @@ class Book {
     }
     return best;
   }
-
 
   /// `https://fantlab.ru/work{id}` — the canonical work page.
   static String _fantlabWorkUrl(String id) => 'https://fantlab.ru/work$id';
