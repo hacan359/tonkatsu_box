@@ -789,7 +789,6 @@
       "username": {"type": "String"}
     }
   },
-  "importEmptyUsername": "Enter a username",
   "importFailed": "Import failed: {error}",
   "@importFailed": {
     "placeholders": {
@@ -2289,8 +2288,6 @@
       "username": {"type": "String"}
     }
   },
-  "aniListImportEmptyUsername": "Enter your AniList username",
-  "aniListImportSelectAtLeastOne": "Select anime or manga to import",
   "settingsCustomCardsImport": "Custom cards",
   "settingsCustomCardsImportSubtitle": "Import cards from a JSON or CSV file",
   "customImportTitle": "Import custom cards",

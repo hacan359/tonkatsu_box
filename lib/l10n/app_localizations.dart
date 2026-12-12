@@ -3233,12 +3233,6 @@ abstract class S {
   /// **'User \"{username}\" was not found'**
   String importUserNotFound(String username);
 
-  /// No description provided for @importEmptyUsername.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a username'**
-  String get importEmptyUsername;
-
   /// No description provided for @importFailed.
   ///
   /// In en, this message translates to:
@@ -9130,18 +9124,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'AniList profile \"{username}\" is private'**
   String aniListImportPrivateProfile(String username);
-
-  /// No description provided for @aniListImportEmptyUsername.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your AniList username'**
-  String get aniListImportEmptyUsername;
-
-  /// No description provided for @aniListImportSelectAtLeastOne.
-  ///
-  /// In en, this message translates to:
-  /// **'Select anime or manga to import'**
-  String get aniListImportSelectAtLeastOne;
 
   /// No description provided for @settingsCustomCardsImport.
   ///

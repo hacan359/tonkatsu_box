@@ -1701,9 +1701,6 @@ class SZh extends S {
   }
 
   @override
-  String get importEmptyUsername => '请输入用户名';
-
-  @override
   String importFailed(String error) {
     return '导入失败：$error';
   }
@@ -4881,12 +4878,6 @@ class SZh extends S {
   String aniListImportPrivateProfile(String username) {
     return 'AniList 个人资料「$username」为私密';
   }
-
-  @override
-  String get aniListImportEmptyUsername => '请输入您的 AniList 用户名';
-
-  @override
-  String get aniListImportSelectAtLeastOne => '请选择要导入的动漫或漫画';
 
   @override
   String get settingsCustomCardsImport => '自定义卡片';

@@ -1843,9 +1843,6 @@ class SPt extends S {
   }
 
   @override
-  String get importEmptyUsername => 'Informe um nome de usuário';
-
-  @override
   String importFailed(String error) {
     return 'Falha na importação: $error';
   }
@@ -5190,13 +5187,6 @@ class SPt extends S {
   String aniListImportPrivateProfile(String username) {
     return 'Perfil AniList \"$username\" é privado';
   }
-
-  @override
-  String get aniListImportEmptyUsername => 'Digite seu nome de usuário AniList';
-
-  @override
-  String get aniListImportSelectAtLeastOne =>
-      'Selecione anime ou manga para importar';
 
   @override
   String get settingsCustomCardsImport => 'Cards personalizados';

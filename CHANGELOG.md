@@ -7,6 +7,36 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
 
 ## [Unreleased]
 
+### Changed
+
+- **Import screens share one layout and one completion path**
+
+  Every import source shows the same target-collection picker, notice banner
+  and start button. After an import, each source refreshes collections, the
+  board and the wishlist. A failed Steam import reports the error in a
+  snackbar, and a finished one opens the result screen.
+
+  * lib/features/settings/widgets/import/import_source_scaffold.dart
+    (ImportSourceScaffold), import_target_selector.dart (ImportTarget,
+    ImportTargetSelector), import_mode_selector.dart (ImportModeSelector),
+    import_progress_group.dart (ImportProgressGroup, ImportStatRow),
+    import_file_field.dart (ImportFileField), import_notice.dart
+    (ImportNotice), import_helper_link.dart (ImportHelperLink),
+    import_section_label.dart (ImportSectionLabel), import_start_button.dart
+    (ImportStartButton): New.
+  * lib/features/settings/widgets/import/import_runner.dart
+    (InlineImportRunner, completeImport, runImportInDialog,
+    invalidateAfterImport): New.
+  * lib/features/settings/content/anilist_import_content.dart,
+    hardcover_import_content.dart, mal_import_content.dart,
+    ra_import_content.dart, simkl_import_content.dart,
+    steam_import_content.dart, kinorium_import_content.dart,
+    trakt_import_content.dart, igdb_list_import_content.dart,
+    custom_cards_import_content.dart: Built from the shared widgets.
+  * lib/l10n/app_en.arb, app_es.arb, app_fr.arb, app_pt.arb, app_ru.arb,
+    app_zh.arb: Remove `importEmptyUsername`, `aniListImportEmptyUsername`,
+    `aniListImportSelectAtLeastOne`.
+
 ## [0.47.0] - 2026-12-07
 
 ### Added

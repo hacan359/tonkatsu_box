@@ -1855,9 +1855,6 @@ class SEs extends S {
   }
 
   @override
-  String get importEmptyUsername => 'Introduce un nombre de usuario';
-
-  @override
   String importFailed(String error) {
     return 'La importación falló: $error';
   }
@@ -5208,14 +5205,6 @@ class SEs extends S {
   String aniListImportPrivateProfile(String username) {
     return 'El perfil de AniList \"$username\" es privado';
   }
-
-  @override
-  String get aniListImportEmptyUsername =>
-      'Introduce tu nombre de usuario de AniList';
-
-  @override
-  String get aniListImportSelectAtLeastOne =>
-      'Selecciona anime o manga para importar';
 
   @override
   String get settingsCustomCardsImport => 'Tarjetas personalizadas';

@@ -769,7 +769,6 @@
       "username": {"type": "String"}
     }
   },
-  "importEmptyUsername": "请输入用户名",
   "importFailed": "导入失败：{error}",
   "@importFailed": {
     "placeholders": {
@@ -2251,8 +2250,6 @@
       "username": {"type": "String"}
     }
   },
-  "aniListImportEmptyUsername": "请输入您的 AniList 用户名",
-  "aniListImportSelectAtLeastOne": "请选择要导入的动漫或漫画",
   "settingsCustomCardsImport": "自定义卡片",
   "settingsCustomCardsImportSubtitle": "从 JSON 或 CSV 文件导入卡片",
   "customImportTitle": "导入自定义卡片",
