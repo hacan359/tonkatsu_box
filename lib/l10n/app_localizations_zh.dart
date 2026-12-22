@@ -1804,10 +1804,10 @@ class SZh extends S {
   String get customItemGenresHint => '例如：RPG、动作、益智';
 
   @override
-  String get customItemAuthors => '作者';
+  String get customItemAuthorsHint => '例如：小岛秀夫、新川洋司';
 
   @override
-  String get customItemAuthorsHint => '例如：小岛秀夫、新川洋司';
+  String get customItemStudiosHint => '例如：Madhouse、MAPPA';
 
   @override
   String get creatorDirector => '导演';

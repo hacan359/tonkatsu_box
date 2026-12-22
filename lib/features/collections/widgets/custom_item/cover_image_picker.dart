@@ -54,7 +54,7 @@ Future<CoverPickResult?> pickCustomCoverImage(
       title: l.customItemCoverSource,
       children: <Widget>[
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           child: Text(
             l.customItemCoverRatio,
             style: AppTypography.caption.copyWith(
@@ -247,7 +247,7 @@ class _CoverPlaceholder extends StatelessWidget {
           size: 32,
           color: AppColors.textTertiary,
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         Text(
           l.customItemAddCover,
           style: AppTypography.caption.copyWith(color: AppColors.textTertiary),

@@ -96,6 +96,12 @@ final Provider<FocusNode> appTopBarFocusProvider = Provider<FocusNode>((
   return node;
 });
 
+/// Bumped by Ctrl+F: [AppTopBar] unfolds, takes focus and selects its text so
+/// typing replaces the old query.
+final StateProvider<int> appTopBarSelectAllRequestProvider = StateProvider<int>(
+  (Ref ref) => 0,
+);
+
 /// Empty means the normal "open details, pick a collection" flow; a non-empty
 /// set makes a tap add the result straight into every collection listed.
 final StateProvider<Set<int>> searchTargetCollectionsProvider =

@@ -508,7 +508,7 @@ class _PillButtonState extends State<_PillButton> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 100),
           height: widget.height,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           decoration: BoxDecoration(
             color: _hovered
                 ? AppColors.brand.withAlpha(40)
@@ -538,7 +538,7 @@ class _PillButtonState extends State<_PillButton> {
                     // The pill sits in an overlay with no Material ancestor,
                     // where Android falls back to a monospace face.
                     fontFamily: AppTypography.fontFamily,
-                    fontSize: 13,
+                    fontSize: AppTypography.bodySize,
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w500,
                     decoration: TextDecoration.none,
@@ -547,7 +547,7 @@ class _PillButtonState extends State<_PillButton> {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.sm),
               Icon(
                 widget.item.icon,
                 size: 20,

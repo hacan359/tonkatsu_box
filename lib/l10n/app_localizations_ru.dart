@@ -1964,10 +1964,10 @@ class SRu extends S {
   String get customItemGenresHint => 'напр. RPG, Экшен, Головоломка';
 
   @override
-  String get customItemAuthors => 'Авторы';
+  String get customItemAuthorsHint => 'напр. Хидэо Кодзима, Ёдзи Синкава';
 
   @override
-  String get customItemAuthorsHint => 'напр. Хидэо Кодзима, Ёдзи Синкава';
+  String get customItemStudiosHint => 'напр. Madhouse, MAPPA';
 
   @override
   String get creatorDirector => 'Режиссёр';

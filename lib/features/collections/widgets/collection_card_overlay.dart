@@ -115,7 +115,11 @@ class CollectionCardOverlay extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              loading: () => const SizedBox(height: 14),
+              // An empty line of the stats style: the card keeps its height.
+              loading: () => Text(
+                '',
+                style: AppTypography.caption.copyWith(fontSize: m.statsSize),
+              ),
               error: (Object error, StackTrace stack) => Text(
                 S.of(context).collectionTileError,
                 style: AppTypography.caption.copyWith(

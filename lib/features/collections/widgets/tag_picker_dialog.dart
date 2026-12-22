@@ -105,7 +105,7 @@ class _TagPickerDialogState extends ConsumerState<TagPickerDialog> {
       ),
       title: Text(widget.title ?? l.tagPickerTitle),
       content: SizedBox(
-        width: 400,
+        width: AppSpacing.dialogNarrowWidth,
         child: TagSearchList(
           onCreate: _createTag,
           onSubmitExisting: (Tag tag) => setState(() => _selected.add(tag.id)),
@@ -118,7 +118,6 @@ class _TagPickerDialogState extends ConsumerState<TagPickerDialog> {
               height: 24,
               child: Checkbox(
                 value: _selected.contains(tag.id),
-                visualDensity: VisualDensity.compact,
                 onChanged: (_) => _toggle(tag.id),
               ),
             ),

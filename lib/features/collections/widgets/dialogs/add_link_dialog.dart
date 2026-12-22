@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/glass_dialog.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 /// Pops a `Map<String, dynamic>` with `url` and `label` keys,
 /// or `null` if the user cancelled.
@@ -76,7 +77,7 @@ class _AddLinkDialogState extends State<AddLinkDialog> {
       scrollable: true,
       title: Text(_isEditing ? l.editLinkTitle : l.canvasAddLink),
       content: SizedBox(
-        width: 400,
+        width: AppSpacing.dialogNarrowWidth,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -92,7 +93,7 @@ class _AddLinkDialogState extends State<AddLinkDialog> {
                 onChanged: (_) => setState(() {}),
                 onSubmitted: (_) => _submit(),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               TextField(
                 controller: _labelController,
                 decoration: InputDecoration(

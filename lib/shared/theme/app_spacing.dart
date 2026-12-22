@@ -4,11 +4,17 @@ import 'app_typography.dart';
 
 /// Base step is 4px; the main values are multiples of it.
 abstract final class AppSpacing {
+  /// 2px — hairline gap (icon to its label inside a badge).
+  static const double xxs = 2;
+
   /// 4px — minimal padding.
   static const double xs = 4;
 
   /// 8px — small padding.
   static const double sm = 8;
+
+  /// 12px — between small and standard (chip and tile insets).
+  static const double ms = 12;
 
   /// 16px — standard padding.
   static const double md = 16;
@@ -49,6 +55,16 @@ abstract final class AppSpacing {
 
   /// 28px — dense chip-like button height (filter sheets).
   static const double buttonHeightDense = 28;
+
+
+  /// Width of a dialog holding a list or a short form.
+  static const double dialogNarrowWidth = 420;
+
+  /// Width cap of a regular dialog; narrower screens shrink it to fit.
+  static const double dialogMaxWidth = 560;
+
+  /// Height cap of a dialog that scrolls a list inside itself.
+  static const double dialogListMaxHeight = 500;
 
 
   /// 16px — gap between grid cards.

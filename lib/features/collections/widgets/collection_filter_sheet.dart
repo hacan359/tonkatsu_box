@@ -214,7 +214,6 @@ class _CollectionFilterSheetState extends ConsumerState<CollectionFilterSheet> {
                                       ),
                                       tapTargetSize:
                                           MaterialTapTargetSize.shrinkWrap,
-                                      visualDensity: VisualDensity.compact,
                                     ),
                                     onPressed: () => _handleTagToggle(null),
                                     child: Text(
@@ -330,7 +329,6 @@ class _CollectionFilterSheetState extends ConsumerState<CollectionFilterSheet> {
                                 AppSpacing.buttonHeightDense,
                               ),
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              visualDensity: VisualDensity.compact,
                             ),
                             onPressed: () => ref
                                 .read(
@@ -413,7 +411,6 @@ class _TagSearchField extends StatelessWidget {
         suffixIcon: hasQuery
             ? IconButton(
                 icon: const Icon(Icons.clear, size: 16),
-                visualDensity: VisualDensity.compact,
                 onPressed: () {
                   controller.clear();
                   onChanged();
@@ -463,7 +460,7 @@ class _TagChip extends StatelessWidget {
             children: <Widget>[
               if (selected) ...<Widget>[
                 Icon(Icons.check, size: 14, color: fg),
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpacing.xs),
               ],
               Text(
                 tag.name,

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -562,6 +563,34 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(savedValue, 'My note');
+      });
+
+      testWidgets('should save notes on a mouse click outside the editor', (
+        WidgetTester tester,
+      ) async {
+        String? savedValue;
+        await tester.pumpWidget(
+          buildTestWidget(
+            isEditable: true,
+            onUserCommentSave: (String? value) => savedValue = value,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.edit).first);
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'My note');
+
+        final Rect editor = tester.getRect(find.byType(TextField));
+        final TestGesture click = await tester.startGesture(
+          Offset(editor.center.dx, editor.top - 120),
+          kind: PointerDeviceKind.mouse,
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+        await click.up();
+        await tester.pumpAndSettle();
+
+        expect(savedValue, 'My note');
+        expect(find.byType(TextField), findsNothing);
       });
     });
 

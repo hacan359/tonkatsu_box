@@ -8,6 +8,7 @@ import '../../../shared/widgets/mini_markdown_text.dart';
 import '../../../shared/constants/media_type_ui.dart';
 import '../../../shared/constants/platform_features.dart';
 import '../../../shared/utils/menu_position.dart';
+import '../../../shared/widgets/context_menu_item.dart';
 
 enum _TileAction { search, edit, resolve, delete }
 
@@ -47,7 +48,7 @@ class WishlistTile extends StatelessWidget {
           trailing: _buildActions(context),
           onLongPress: () => _showContextMenu(
             context,
-            _centerOfContext(context),
+            centerOf(context),
           ),
           onTap: onTap,
         ),
@@ -55,68 +56,36 @@ class WishlistTile extends StatelessWidget {
     );
   }
 
-  Offset _centerOfContext(BuildContext context) {
-    final RenderBox? box = context.findRenderObject() as RenderBox?;
-    if (box == null) return Offset.zero;
-    return box.localToGlobal(box.size.center(Offset.zero));
-  }
-
   Future<void> _showContextMenu(
     BuildContext context,
     Offset position,
   ) async {
     final S l = S.of(context);
-    final RenderBox overlay =
-        Overlay.of(context).context.findRenderObject()! as RenderBox;
-
     final _TileAction? picked = await showMenu<_TileAction>(
       context: context,
-      position: RelativeRect.fromRect(
-        toMenuSpace(context, position) & const Size(1, 1),
-        Offset.zero & overlay.size,
-      ),
+      position: menuRectAt(context, position),
       items: <PopupMenuEntry<_TileAction>>[
-        PopupMenuItem<_TileAction>(
+        contextMenuItem<_TileAction>(
           value: _TileAction.search,
-          child: ListTile(
-            leading: const Icon(Icons.search),
-            title: Text(l.search),
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-          ),
+          icon: Icons.search,
+          label: l.search,
         ),
-        PopupMenuItem<_TileAction>(
+        contextMenuItem<_TileAction>(
           value: _TileAction.edit,
-          child: ListTile(
-            leading: const Icon(Icons.edit),
-            title: Text(l.edit),
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-          ),
+          icon: Icons.edit,
+          label: l.edit,
         ),
-        PopupMenuItem<_TileAction>(
+        contextMenuItem<_TileAction>(
           value: _TileAction.resolve,
-          child: ListTile(
-            leading: Icon(
-              item.isResolved ? Icons.undo : Icons.check_circle_outline,
-            ),
-            title: Text(item.isResolved
-                ? l.wishlistUnresolve
-                : l.wishlistMarkResolved),
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-          ),
+          icon: item.isResolved ? Icons.undo : Icons.check_circle_outline,
+          label: item.isResolved ? l.wishlistUnresolve : l.wishlistMarkResolved,
         ),
         const PopupMenuDivider(),
-        PopupMenuItem<_TileAction>(
+        contextMenuItem<_TileAction>(
           value: _TileAction.delete,
-          child: ListTile(
-            leading: Icon(Icons.delete, color: AppColors.error),
-            title:
-                Text(l.delete, style: TextStyle(color: AppColors.error)),
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-          ),
+          icon: Icons.delete,
+          label: l.delete,
+          color: AppColors.error,
         ),
       ],
     );
@@ -146,10 +115,9 @@ class WishlistTile extends StatelessWidget {
           icon: const Icon(Icons.more_vert),
           tooltip: l.showMore,
           iconSize: 20,
-          visualDensity: VisualDensity.compact,
           onPressed: () => _showContextMenu(
             buttonContext,
-            _centerOfContext(buttonContext),
+            centerOf(buttonContext),
           ),
         ),
       );
@@ -162,21 +130,18 @@ class WishlistTile extends StatelessWidget {
           tooltip:
               item.isResolved ? l.wishlistUnresolve : l.wishlistMarkResolved,
           iconSize: 20,
-          visualDensity: VisualDensity.compact,
           onPressed: onResolve,
         ),
         IconButton(
           icon: const Icon(Icons.edit),
           tooltip: l.edit,
           iconSize: 20,
-          visualDensity: VisualDensity.compact,
           onPressed: onEdit,
         ),
         IconButton(
           icon: Icon(Icons.delete, color: AppColors.error),
           tooltip: l.delete,
           iconSize: 20,
-          visualDensity: VisualDensity.compact,
           onPressed: onDelete,
         ),
       ],

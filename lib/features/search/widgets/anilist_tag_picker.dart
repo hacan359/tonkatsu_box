@@ -276,7 +276,7 @@ class _AniListTagPickerState extends ConsumerState<_AniListTagPicker> {
                       size: 18,
                       color: AppColors.textSecondary,
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: Text(
                         cat,
@@ -303,8 +303,8 @@ class _AniListTagPickerState extends ConsumerState<_AniListTagPicker> {
                   vertical: AppSpacing.xs,
                 ),
                 child: Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
                   children: <Widget>[
                     for (final AniListTag t in tags)
                       FilterChip(

@@ -3,6 +3,7 @@ export 'package:core/models/data_source.dart';
 import 'package:core/models/data_source.dart';
 
 import '../constants/data_source_ui.dart';
+import '../theme/app_spacing.dart';
 
 /// An [onTap] makes the badge clickable and adds an external-link icon.
 class SourceBadge extends StatelessWidget {
@@ -81,11 +82,26 @@ class SourceBadge extends StatelessWidget {
 }
 
 enum SourceBadgeSize {
-  small(fontSize: 8, horizontalPadding: 4, verticalPadding: 2, borderRadius: 3),
+  small(
+    fontSize: 8,
+    horizontalPadding: AppSpacing.xs,
+    verticalPadding: AppSpacing.xxs,
+    borderRadius: 3,
+  ),
 
-  medium(fontSize: 10, horizontalPadding: 6, verticalPadding: 3, borderRadius: 4),
+  medium(
+    fontSize: 10,
+    horizontalPadding: AppSpacing.xs,
+    verticalPadding: AppSpacing.xxs,
+    borderRadius: AppSpacing.radiusXs,
+  ),
 
-  large(fontSize: 12, horizontalPadding: 8, verticalPadding: 4, borderRadius: 6);
+  large(
+    fontSize: 12,
+    horizontalPadding: AppSpacing.sm,
+    verticalPadding: AppSpacing.xs,
+    borderRadius: 6,
+  );
 
   const SourceBadgeSize({
     required this.fontSize,

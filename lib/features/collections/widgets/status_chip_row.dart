@@ -9,6 +9,7 @@ import '../../../shared/theme/app_durations.dart';
 import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/constants/item_status_ui.dart';
 import '../../../shared/widgets/glass_panel.dart';
+import '../../../shared/theme/app_typography.dart';
 
 const String _kStatusMenuPrefix = 'status:';
 
@@ -35,7 +36,7 @@ List<PopupMenuEntry<String>> statusChipPopupMenuEntries({
       child: Text(
         l.status.toUpperCase(),
         style: TextStyle(
-          fontSize: 11,
+          fontSize: AppTypography.captionSize,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.6,
           color: AppColors.textTertiary,
@@ -76,7 +77,7 @@ class StatusChipRow extends StatelessWidget {
     const List<ItemStatus> statuses = ItemStatus.values;
     final int selectedIndex = statuses.indexOf(status);
     return Container(
-      padding: const EdgeInsets.all(3),
+      padding: const EdgeInsets.all(AppSpacing.xxs),
       decoration: BoxDecoration(
         color: glassChipColor(),
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),

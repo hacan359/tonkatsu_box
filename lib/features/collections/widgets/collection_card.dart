@@ -11,6 +11,7 @@ import '../providers/rich_collections_provider.dart';
 import 'collection_card_shell.dart';
 import 'deck/deck_collection_card.dart';
 import 'rich/rich_collection_card.dart';
+import '../../../shared/theme/app_spacing.dart';
 
 /// Dispatches to [DeckCollectionCard], or [RichCollectionCard] when rich mode
 /// is on and a hero image exists.
@@ -28,7 +29,7 @@ class CollectionCard extends ConsumerWidget {
 
   final VoidCallback? onTap;
 
-  final VoidCallback? onLongPress;
+  final void Function(Offset globalPosition)? onLongPress;
 
   /// Right-click callback; the position is global, ready for showMenu.
   final void Function(Offset globalPosition)? onSecondaryTap;
@@ -112,7 +113,9 @@ class UncategorizedCard extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.ms,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
@@ -121,7 +124,7 @@ class UncategorizedCard extends StatelessWidget {
                         color: AppColors.error,
                         size: 48,
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       Text(
                         l.uncategorizedDeprecationBadge,
                         style: AppTypography.h3.copyWith(
@@ -136,7 +139,7 @@ class UncategorizedCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             l.collectionsUncategorized,
             style: AppTypography.h3,

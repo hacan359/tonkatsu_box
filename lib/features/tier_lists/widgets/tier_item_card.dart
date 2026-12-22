@@ -8,6 +8,7 @@ import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/widgets/cached_image.dart';
 import '../../../shared/constants/platform_ui.dart';
 import '../../../shared/widgets/image_placeholder.dart';
+import '../../../shared/theme/app_typography.dart';
 
 const double kTierItemWidth = 90;
 const double kTierItemImageHeight = 120;
@@ -119,7 +120,7 @@ class TierItemCard extends StatelessWidget {
                         right: 2,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 3,
+                            horizontal: AppSpacing.xxs,
                             vertical: 1,
                           ),
                           decoration: BoxDecoration(
@@ -153,7 +154,10 @@ class TierItemCard extends StatelessWidget {
                     bottomRight: Radius.circular(AppSpacing.radiusXs),
                   ),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xxs,
+                  vertical: AppSpacing.xxs,
+                ),
                 alignment: Alignment.center,
                 child: Text(
                   displayName,
@@ -164,7 +168,7 @@ class TierItemCard extends StatelessWidget {
                   // system font scaling overflows on Android.
                   textScaler: TextScaler.noScaling,
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: AppTypography.microSize,
                     height: 1.2,
                     color: AppColors.onOverlay,
                   ),

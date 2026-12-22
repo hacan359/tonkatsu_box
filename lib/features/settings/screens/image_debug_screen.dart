@@ -13,6 +13,7 @@ import '../../../shared/widgets/frame_page.dart';
 import '../../collections/providers/collections_provider.dart';
 import '../../collections/extensions/item_display_name.dart';
 import '../../../shared/constants/media_type_ui.dart';
+import '../../../shared/theme/app_typography.dart';
 
 class ImageDebugScreen extends ConsumerStatefulWidget {
   const ImageDebugScreen({super.key});
@@ -55,11 +56,11 @@ class _ImageDebugScreenState extends ConsumerState<ImageDebugScreen> {
       child: Column(
       children: <Widget>[
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: <Widget>[
               Text('Collection: ', style: theme.textTheme.titleSmall),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: DropdownButton<int>(
                   value: _selectedCollectionId,
@@ -141,9 +142,12 @@ class _ImageDebugTile extends ConsumerWidget {
     final String? thumbUrl = item.thumbnailUrl;
 
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AppSpacing.ms),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -156,7 +160,7 @@ class _ImageDebugTile extends ConsumerWidget {
                   size: 18,
                   color: colorScheme.primary,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     ref.displayNameOf(item),
@@ -167,7 +171,10 @@ class _ImageDebugTile extends ConsumerWidget {
                 ),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: AppSpacing.xxs,
+                      ),
                   decoration: BoxDecoration(
                     color: colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
@@ -180,7 +187,7 @@ class _ImageDebugTile extends ConsumerWidget {
               ],
             ),
 
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
 
             // External ID
             _buildInfoRow(
@@ -206,12 +213,12 @@ class _ImageDebugTile extends ConsumerWidget {
             // Full URL
             _buildUrlRow(context, 'Full URL (w500)', fullUrl),
 
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
 
             // Thumbnail URL
             _buildUrlRow(context, 'Thumb URL (w154)', thumbUrl),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.ms),
 
             Row(
               children: <Widget>[
@@ -223,7 +230,7 @@ class _ImageDebugTile extends ConsumerWidget {
                   48,
                   64,
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: AppSpacing.md),
                 // Full preview
                 _buildImagePreview(
                   context,
@@ -250,7 +257,7 @@ class _ImageDebugTile extends ConsumerWidget {
     final ColorScheme colorScheme = theme.colorScheme;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
       child: Row(
         children: <Widget>[
           SizedBox(
@@ -298,7 +305,7 @@ class _ImageDebugTile extends ConsumerWidget {
                   url,
                   style: theme.textTheme.bodySmall?.copyWith(
                     fontFamily: 'monospace',
-                    fontSize: 11,
+                    fontSize: AppTypography.captionSize,
                   ),
                 )
               : Text(
@@ -343,7 +350,7 @@ class _ImageDebugTile extends ConsumerWidget {
             color: colorScheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppSpacing.xs),
         ClipRRect(
           borderRadius: BorderRadius.circular(AppSpacing.radiusXs),
           child: SizedBox(

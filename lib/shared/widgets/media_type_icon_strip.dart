@@ -107,7 +107,7 @@ class MediaTypeIconTile extends StatelessWidget {
                 right: -4,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 5,
+                    horizontal: AppSpacing.xs,
                     vertical: 1,
                   ),
                   decoration: BoxDecoration(

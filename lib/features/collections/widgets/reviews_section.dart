@@ -189,7 +189,7 @@ class _ReviewCardState extends State<_ReviewCard> {
               ),
               if (widget.review.authorRating != null) ...<Widget>[
                 Icon(Icons.star, size: 14, color: AppColors.ratingStar),
-                const SizedBox(width: 2),
+                const SizedBox(width: AppSpacing.xxs),
                 Text(
                   '${widget.review.formattedRating}/10',
                   style: AppTypography.caption.copyWith(

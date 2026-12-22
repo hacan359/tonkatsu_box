@@ -44,7 +44,9 @@ class _CreateProfileDialogState extends State<CreateProfileDialog> {
       scrollable: true,
       title: Text(l.createProfile),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 360),
+        constraints: const BoxConstraints(
+          maxWidth: AppSpacing.dialogNarrowWidth,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -113,7 +115,7 @@ class _ProfileColorPickerButton extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[

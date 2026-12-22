@@ -464,7 +464,7 @@ class _AudioTrackerSectionState extends ConsumerState<AudioTrackerSection> {
               style: AppTypography.bodySmall
                   .copyWith(color: AppColors.textSecondary),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             ClipRRect(
               borderRadius: BorderRadius.circular(2),
               child: LinearProgressIndicator(

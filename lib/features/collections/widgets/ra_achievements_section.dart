@@ -117,7 +117,7 @@ class _RaAchievementsSectionState extends ConsumerState<RaAchievementsSection> {
       children: <Widget>[
         // Header: logo + title + buttons
         _buildHeader(data),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
 
         // Stats block like RA: 2 lines
         _buildStatsBlock(data, state.achievements),
@@ -127,12 +127,12 @@ class _RaAchievementsSectionState extends ConsumerState<RaAchievementsSection> {
             !state.isLoadingAchievements &&
             state.achievements!.isNotEmpty) ...<Widget>[
           _buildBeatenProgress(state.achievements!),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           _buildFilterChips(state.achievements!),
         ],
 
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
           child: Divider(
             color: AppColors.surfaceBorder.withAlpha(80),
             height: 1,
@@ -141,7 +141,7 @@ class _RaAchievementsSectionState extends ConsumerState<RaAchievementsSection> {
 
         if (state.isLoadingAchievements)
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.ms),
             child: Center(
               child: SizedBox(
                 width: 18,
@@ -192,9 +192,9 @@ class _RaAchievementsSectionState extends ConsumerState<RaAchievementsSection> {
         .length;
 
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Container(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(AppSpacing.sm),
         decoration: BoxDecoration(
           color: AppColors.textPrimary.withAlpha(6),
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
@@ -207,12 +207,12 @@ class _RaAchievementsSectionState extends ConsumerState<RaAchievementsSection> {
             Text(
               S.of(context).raBeatenProgress,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: AppTypography.captionSize,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textSecondary,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             // Bars
             Row(
               children: <Widget>[
@@ -228,7 +228,7 @@ class _RaAchievementsSectionState extends ConsumerState<RaAchievementsSection> {
                     ),
                   ),
                 if (progression.isNotEmpty && winCondition.isNotEmpty)
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpacing.sm),
                 if (winCondition.isNotEmpty)
                   Expanded(
                     child: _beatenBar(
@@ -265,12 +265,12 @@ class _RaAchievementsSectionState extends ConsumerState<RaAchievementsSection> {
         Row(
           children: <Widget>[
             Icon(icon, size: 13, color: color),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: Text(
                 label,
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: AppTypography.microSize,
                   color: AppColors.textTertiary.withAlpha(180),
                 ),
                 maxLines: 1,
@@ -279,17 +279,17 @@ class _RaAchievementsSectionState extends ConsumerState<RaAchievementsSection> {
             ),
           ],
         ),
-        const SizedBox(height: 3),
+        const SizedBox(height: AppSpacing.xxs),
         // Count
         Text(
           '$earned/$total',
           style: TextStyle(
-            fontSize: 14,
+            fontSize: AppTypography.h3Size,
             fontWeight: FontWeight.w700,
             color: complete ? AppColors.success : AppColors.textPrimary,
           ),
         ),
-        const SizedBox(height: 3),
+        const SizedBox(height: AppSpacing.xxs),
         // Progress bar
         Container(
           height: 4,
@@ -331,21 +331,21 @@ class _RaAchievementsSectionState extends ConsumerState<RaAchievementsSection> {
           tooltip: l.all,
           filter: _AchievementFilter.all,
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: AppSpacing.xs),
         _filterChip(
           icon: Icons.lock_open,
           tooltip: l.raFilterEarned,
           filter: _AchievementFilter.earned,
           color: AppColors.success,
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: AppSpacing.xs),
         _filterChip(
           icon: Icons.lock_outline,
           tooltip: l.raFilterLocked,
           filter: _AchievementFilter.locked,
         ),
         if (hasMissable) ...<Widget>[
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.xs),
           _filterChip(
             icon: Icons.error_outline,
             tooltip: l.raFilterMissable,
@@ -354,7 +354,7 @@ class _RaAchievementsSectionState extends ConsumerState<RaAchievementsSection> {
           ),
         ],
         if (hasProgression) ...<Widget>[
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.xs),
           _filterChip(
             icon: Icons.check_circle_outline,
             tooltip: l.raFilterProgression,
@@ -363,7 +363,7 @@ class _RaAchievementsSectionState extends ConsumerState<RaAchievementsSection> {
           ),
         ],
         if (hasWinCondition) ...<Widget>[
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.xs),
           _filterChip(
             icon: Icons.stars_outlined,
             tooltip: l.raFilterWinCondition,
@@ -462,7 +462,7 @@ class _RaAchievementsSectionState extends ConsumerState<RaAchievementsSection> {
                   filterQuality: FilterQuality.medium,
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.xs),
               Flexible(
                 child: Text(
                   'RetroAchievements',
@@ -509,7 +509,7 @@ class _RaAchievementsSectionState extends ConsumerState<RaAchievementsSection> {
       height: 28,
       child: isLoading
           ? const Padding(
-              padding: EdgeInsets.all(6),
+              padding: EdgeInsets.all(AppSpacing.xs),
               child: CircularProgressIndicator(
                 strokeWidth: 1.5,
                 color: _raBlue,
@@ -574,7 +574,7 @@ class _RaAchievementsSectionState extends ConsumerState<RaAchievementsSection> {
             ],
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: AppSpacing.xxs),
         // Line 2: "Unlocked 12 worth 98  HC 12" + award badge
         Row(
           children: <Widget>[
@@ -616,7 +616,7 @@ class _RaAchievementsSectionState extends ConsumerState<RaAchievementsSection> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             // Completion % + award
             Text(
               pct,
@@ -628,7 +628,7 @@ class _RaAchievementsSectionState extends ConsumerState<RaAchievementsSection> {
               ),
             ),
             if (data.hasAward) ...<Widget>[
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.xs),
               _buildAwardBadge(data),
             ],
           ],

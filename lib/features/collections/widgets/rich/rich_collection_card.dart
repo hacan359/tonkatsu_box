@@ -28,7 +28,7 @@ class RichCollectionCard extends ConsumerWidget {
 
   final VoidCallback? onTap;
 
-  final VoidCallback? onLongPress;
+  final void Function(Offset globalPosition)? onLongPress;
 
   /// Right-click callback; receives global coordinates for `showMenu`.
   final void Function(Offset globalPosition)? onSecondaryTap;

@@ -3431,17 +3431,17 @@ abstract class S {
   /// **'e.g. RPG, Action, Puzzle'**
   String get customItemGenresHint;
 
-  /// No description provided for @customItemAuthors.
-  ///
-  /// In en, this message translates to:
-  /// **'Authors'**
-  String get customItemAuthors;
-
   /// No description provided for @customItemAuthorsHint.
   ///
   /// In en, this message translates to:
   /// **'e.g. Hideo Kojima, Yoji Shinkawa'**
   String get customItemAuthorsHint;
+
+  /// No description provided for @customItemStudiosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Madhouse, MAPPA'**
+  String get customItemStudiosHint;
 
   /// No description provided for @creatorDirector.
   ///

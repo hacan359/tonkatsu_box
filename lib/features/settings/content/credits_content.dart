@@ -284,18 +284,18 @@ class _ProviderCard extends StatelessWidget {
             border: Border.all(color: accent.withAlpha(60)),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppSpacing.ms),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Row(
                   children: <Widget>[
                     SourceLogo(source: provider.source, size: 30, showGlow: true),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
                         provider.source.brandName,
-                        style: AppTypography.h3.copyWith(fontSize: 14),
+                        style: AppTypography.h3,
                       ),
                     ),
                     Text(
@@ -308,17 +308,17 @@ class _ProviderCard extends StatelessWidget {
                   ],
                 ),
                 if (mediaTypes.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
                     children: <Widget>[
                       for (final MediaType mt in mediaTypes)
                         _MediaTag(type: mt),
                     ],
                   ),
                 ],
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
                   provider.description,
                   style: AppTypography.bodySmall.copyWith(
@@ -353,7 +353,10 @@ class _MediaTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color color = MediaTypeTheme.colorFor(type);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xxs,
+      ),
       decoration: BoxDecoration(
         color: color.withAlpha(22),
         border: Border.all(color: color.withAlpha(50)),
@@ -362,7 +365,7 @@ class _MediaTag extends StatelessWidget {
       child: Text(
         type.localizedLabel(S.of(context)),
         style: TextStyle(
-          fontSize: 11,
+          fontSize: AppTypography.captionSize,
           fontWeight: FontWeight.w600,
           color: color,
         ),

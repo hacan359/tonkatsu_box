@@ -159,7 +159,6 @@ class _MarkRowState extends ConsumerState<_MarkRow> {
                 icon: const Icon(Icons.delete_outline, size: 18),
                 tooltip: l.delete,
                 color: AppColors.textTertiary,
-                visualDensity: VisualDensity.compact,
                 constraints: const BoxConstraints(),
                 padding: const EdgeInsets.all(AppSpacing.xs),
                 onPressed: () => ref

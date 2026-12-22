@@ -555,6 +555,7 @@ class _MediaDetailViewState extends ConsumerState<MediaDetailView> {
                 ? _finishEditing
                 : () => _startEditing(_EditingField.author))
           : null,
+      onTapOutside: isEditing ? _finishEditing : null,
       controller: _authorController,
       hint: l.detailWriteReviewHint,
       onTap: widget.isEditable
@@ -584,6 +585,7 @@ class _MediaDetailViewState extends ConsumerState<MediaDetailView> {
       onToggleEdit: isEditing
           ? _finishEditing
           : () => _startEditing(_EditingField.user),
+      onTapOutside: isEditing ? _finishEditing : null,
       controller: _userController,
       hint: l.detailWriteNotesHint,
       onTap: () => _startEditing(_EditingField.user),

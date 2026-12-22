@@ -10,6 +10,7 @@ import '../../../shared/widgets/collection_picker_field.dart';
 import '../../collections/providers/collections_provider.dart';
 import '../providers/tier_lists_provider.dart';
 import '../../../shared/widgets/glass_dialog.dart';
+import '../../../shared/theme/app_typography.dart';
 
 class CreateTierListDialog extends ConsumerStatefulWidget {
   /// A non-null [preselectedCollectionId] locks the scope to that collection
@@ -54,16 +55,17 @@ class _CreateTierListDialogState extends ConsumerState<CreateTierListDialog> {
 
     final double screenWidth = MediaQuery.sizeOf(context).width;
     final bool isDesktop = screenWidth >= 800;
-    final double dialogWidth = isDesktop ? 520 : 400;
+    final double dialogWidth = isDesktop
+        ? AppSpacing.dialogMaxWidth
+        : AppSpacing.dialogNarrowWidth;
+    final double edge = dialogEdge(context);
 
     return GlassAlertDialog(
       title: Text(l.tierListCreate),
-      contentPadding: isDesktop
-          ? const EdgeInsets.fromLTRB(28, 20, 28, 0)
-          : const EdgeInsets.fromLTRB(24, 20, 24, 0),
+      contentPadding: EdgeInsets.fromLTRB(edge, AppSpacing.md, edge, 0),
       actionsPadding: isDesktop
-          ? const EdgeInsets.fromLTRB(28, 16, 28, 20)
-          : const EdgeInsets.fromLTRB(24, 8, 24, 12),
+          ? EdgeInsets.fromLTRB(edge, AppSpacing.md, edge, AppSpacing.md)
+          : EdgeInsets.fromLTRB(edge, AppSpacing.sm, edge, AppSpacing.ms),
       content: SizedBox(
         width: dialogWidth,
         child: SingleChildScrollView(
@@ -74,7 +76,6 @@ class _CreateTierListDialogState extends ConsumerState<CreateTierListDialog> {
               TextField(
                 controller: _nameController,
                 autofocus: true,
-                style: isDesktop ? const TextStyle(fontSize: 16) : null,
                 decoration: InputDecoration(
                   hintText: l.tierListNameHint,
                   errorText: _nameError,
@@ -156,7 +157,7 @@ class _CreateTierListDialogState extends ConsumerState<CreateTierListDialog> {
                                   _collectionError!,
                                   style: TextStyle(
                                     color: Theme.of(context).colorScheme.error,
-                                    fontSize: 12,
+                                    fontSize: AppTypography.bodySmallSize,
                                   ),
                                 ),
                               ),

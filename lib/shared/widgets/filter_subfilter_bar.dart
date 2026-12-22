@@ -151,7 +151,7 @@ class FilterTabChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.sm,
-            vertical: 6,
+            vertical: AppSpacing.xs,
           ),
           decoration: BoxDecoration(
             border: Border(

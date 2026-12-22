@@ -327,7 +327,6 @@ class _SimklImportContentState extends ConsumerState<SimklImportContent>
                   onPressed: () => _copyPin(pin.userCode),
                   icon: const Icon(Icons.copy, size: 18),
                   tooltip: l.copy,
-                  visualDensity: VisualDensity.compact,
                   constraints: const BoxConstraints(),
                   padding: const EdgeInsets.all(AppSpacing.xs),
                   color: AppColors.textSecondary,

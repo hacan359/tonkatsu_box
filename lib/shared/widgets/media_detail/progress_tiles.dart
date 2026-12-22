@@ -35,7 +35,7 @@ class ProgressTile extends StatelessWidget {
           Row(
             children: <Widget>[
               Icon(icon, size: 12, color: AppColors.textTertiary),
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpacing.xs),
               Flexible(
                 child: Text(
                   label,
@@ -48,7 +48,7 @@ class ProgressTile extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Row(
             children: <Widget>[
               Flexible(
@@ -65,7 +65,7 @@ class ProgressTile extends StatelessWidget {
                 ),
               ),
               if (onTap != null) ...<Widget>[
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpacing.xs),
                 Icon(Icons.edit_outlined, size: 12, color: AppColors.brand),
               ],
             ],
@@ -184,14 +184,14 @@ class ProgressFactRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextStyle base = AppTypography.bodySmall;
     final Widget row = Container(
-      padding: const EdgeInsets.symmetric(vertical: 7),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: glassTileBorderColor())),
       ),
       child: Row(
         children: <Widget>[
           Icon(fact.icon, size: 15, color: AppColors.textTertiary),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
               fact.label,
@@ -214,7 +214,7 @@ class ProgressFactRow extends StatelessWidget {
             ),
           ),
           if (fact.onTap != null) ...<Widget>[
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpacing.xs),
             Icon(Icons.edit_outlined, size: 13, color: AppColors.brand),
           ],
         ],

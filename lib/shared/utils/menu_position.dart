@@ -13,3 +13,11 @@ RelativeRect menuRectAt(BuildContext context, Offset global) {
   final Offset at = toMenuSpace(context, global);
   return RelativeRect.fromLTRB(at.dx, at.dy, at.dx, at.dy);
 }
+
+/// Anchor for a long-press menu: [InkWell.onLongPress] carries no position,
+/// so the menu opens from the middle of the pressed widget.
+Offset centerOf(BuildContext context) {
+  final RenderObject? box = context.findRenderObject();
+  if (box is! RenderBox || !box.hasSize) return Offset.zero;
+  return box.localToGlobal(box.size.center(Offset.zero));
+}

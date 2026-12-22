@@ -30,7 +30,7 @@ import '../providers/collections_provider.dart';
 import '../providers/item_tags_provider.dart';
 import '../extensions/item_display_name.dart';
 import 'collection_table/collection_table_view.dart';
-import 'context_menu_item.dart';
+import '../../../shared/widgets/context_menu_item.dart';
 import 'tag_picker_dialog.dart';
 import 'selectable_poster_card.dart';
 import 'status_chip_row.dart';
@@ -513,8 +513,6 @@ class CollectionItemsView extends ConsumerWidget {
     CollectionItem item,
   ) {
     final S l = S.of(context);
-    final RenderBox overlay =
-        Overlay.of(context).context.findRenderObject()! as RenderBox;
     final CollectionSortMode sortMode = ref.read(
       collectionSortProvider(collectionId),
     );
@@ -522,10 +520,7 @@ class CollectionItemsView extends ConsumerWidget {
 
     showMenu<String>(
       context: context,
-      position: RelativeRect.fromRect(
-        toMenuSpace(context, position) & const Size(1, 1),
-        Offset.zero & overlay.size,
-      ),
+      position: menuRectAt(context, position),
       items: <PopupMenuEntry<String>>[
         if (canEdit) ...<PopupMenuEntry<String>>[
           contextMenuItem<String>(

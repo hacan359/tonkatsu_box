@@ -114,7 +114,7 @@ class _FormatCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.xxs),
           // Bare count: the format label above already says what is counted.
           Text(
             numberFormat.format(format.count),

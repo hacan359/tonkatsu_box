@@ -22,6 +22,7 @@ import '../widgets/mood_grid_view.dart';
 import '../../../shared/widgets/glass_dialog.dart';
 import '../../../shared/widgets/glass_panel.dart';
 import '../../../shared/utils/menu_position.dart';
+import '../../../shared/widgets/context_menu_item.dart';
 
 /// Detail screen for a single mood grid.
 class MoodGridDetailScreen extends ConsumerStatefulWidget {
@@ -277,36 +278,25 @@ class _MoodGridDetailScreenState extends ConsumerState<MoodGridDetailScreen> {
       context: context,
       position: position,
       items: <PopupMenuEntry<String>>[
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'label',
-          child: ListTile(
-            leading: const Icon(Icons.text_fields),
-            title: Text(l.moodGridEditLabel),
-            contentPadding: EdgeInsets.zero,
-          ),
+          icon: Icons.text_fields,
+          label: l.moodGridEditLabel,
         ),
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'pick',
-          child: ListTile(
-            leading: const Icon(Icons.image_search),
-            title: Text(
-              cell.isEmpty ? l.moodGridPickItem : l.moodGridReplaceItem,
-            ),
-            contentPadding: EdgeInsets.zero,
-          ),
+          icon: Icons.image_search,
+          label: cell.isEmpty ? l.moodGridPickItem : l.moodGridReplaceItem,
         ),
-        if (!cell.isEmpty)
-          PopupMenuItem<String>(
+        if (!cell.isEmpty) ...<PopupMenuEntry<String>>[
+          const PopupMenuDivider(),
+          contextMenuItem<String>(
             value: 'clear',
-            child: ListTile(
-              leading: Icon(Icons.clear, color: AppColors.error),
-              title: Text(
-                l.moodGridClearItem,
-                style: TextStyle(color: AppColors.error),
-              ),
-              contentPadding: EdgeInsets.zero,
-            ),
+            icon: Icons.clear,
+            label: l.moodGridClearItem,
+            color: AppColors.error,
           ),
+        ],
       ],
     );
     if (!mounted || action == null) return;
@@ -623,7 +613,7 @@ class _CaptionTemplateDialogState extends State<_CaptionTemplateDialog> {
     return GlassAlertDialog(
       title: Text(widget.title),
       content: SizedBox(
-        width: 420,
+        width: AppSpacing.dialogNarrowWidth,
         // Scrollable: on phones the on-screen keyboard can squeeze the dialog
         // to ~150px of height.
         child: SingleChildScrollView(

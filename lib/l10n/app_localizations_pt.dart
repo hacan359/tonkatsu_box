@@ -1950,10 +1950,10 @@ class SPt extends S {
   String get customItemGenresHint => 'ex.: RPG, Ação, Puzzle';
 
   @override
-  String get customItemAuthors => 'Autores';
+  String get customItemAuthorsHint => 'ex.: Hideo Kojima, Yoji Shinkawa';
 
   @override
-  String get customItemAuthorsHint => 'ex.: Hideo Kojima, Yoji Shinkawa';
+  String get customItemStudiosHint => 'ex.: Madhouse, MAPPA';
 
   @override
   String get creatorDirector => 'Diretor';

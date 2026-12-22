@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_spacing.dart';
+import '../../../../shared/theme/app_typography.dart';
 
 class SeasonsInfo extends StatelessWidget {
   const SeasonsInfo({
@@ -42,7 +43,7 @@ class SeasonsInfo extends StatelessWidget {
             buf.toString(),
             style: TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 14,
+              fontSize: AppTypography.h3Size,
             ),
           ),
         ],

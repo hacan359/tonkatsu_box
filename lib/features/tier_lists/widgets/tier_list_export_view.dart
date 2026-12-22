@@ -54,7 +54,7 @@ class TierListExportView extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               for (final TierDefinition def in state.definitions)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 2),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
                   child: _ExportTierRow(
                     definition: def,
                     entries:
@@ -72,12 +72,12 @@ class TierListExportView extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: <Widget>[
                   Image.asset(AppAssets.logo, width: 16, height: 16),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: AppSpacing.xs),
                   Text(
                     'made by Tonkatsu Box',
                     style: AppTypography.caption.copyWith(
                       color: AppColors.textTertiary,
-                      fontSize: 10,
+                      fontSize: AppTypography.microSize,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -153,12 +153,12 @@ class _ExportTierRow extends StatelessWidget {
                 ),
               ),
               padding: const EdgeInsets.symmetric(
-                horizontal: 4,
-                vertical: 4,
+                horizontal: AppSpacing.xs,
+                vertical: AppSpacing.xs,
               ),
               child: Wrap(
-                spacing: 4,
-                runSpacing: 4,
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
                 children: <Widget>[
                   for (final TierListEntry entry in entries)
                     if (itemsMap[entry.collectionItemId] != null)

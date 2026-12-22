@@ -125,7 +125,6 @@ class FilterSheet extends ConsumerWidget {
                                     ),
                                     tapTargetSize:
                                         MaterialTapTargetSize.shrinkWrap,
-                                    visualDensity: VisualDensity.compact,
                                   ),
                                   onPressed: () => ref
                                       .read(browseProvider.notifier)

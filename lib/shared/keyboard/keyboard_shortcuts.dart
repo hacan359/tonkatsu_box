@@ -33,6 +33,7 @@ Map<ShortcutActivator, VoidCallback> buildGlobalShortcuts({
   required VoidCallback onNextTab,
   required VoidCallback onPreviousTab,
   required VoidCallback onBack,
+  required VoidCallback onFocusSearch,
   required VoidCallback onSearch,
   required VoidCallback onRefresh,
   required VoidCallback onShowHelp,
@@ -75,7 +76,10 @@ Map<ShortcutActivator, VoidCallback> buildGlobalShortcuts({
     const SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true):
         onBack,
 
+    // Ctrl+F stays on the current screen; the Search tab moved to F3.
     const SingleActivator(LogicalKeyboardKey.keyF, control: true):
+        onFocusSearch,
+    const SingleActivator(LogicalKeyboardKey.f3):
         onSearch,
 
     const SingleActivator(LogicalKeyboardKey.f5):
@@ -132,7 +136,8 @@ ShortcutGroup globalShortcutGroup(S l) => ShortcutGroup(
         ShortcutEntry(keys: 'Ctrl+Shift+Tab', description: l.shortcutPreviousTab),
         ShortcutEntry(keys: 'Escape', description: l.back),
         ShortcutEntry(keys: 'Alt+←', description: l.back),
-        ShortcutEntry(keys: 'Ctrl+F', description: l.search),
+        ShortcutEntry(keys: 'Ctrl+F', description: l.shortcutFocusSearchField),
+        ShortcutEntry(keys: 'F3', description: l.search),
         ShortcutEntry(keys: 'F5', description: l.refresh),
         ShortcutEntry(keys: 'F1', description: l.shortcutThisHelp),
         ShortcutEntry(keys: 'Ctrl++ / Ctrl+Wheel', description: l.shortcutZoomIn),

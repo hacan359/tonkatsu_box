@@ -105,7 +105,7 @@ class CollectionPickerField extends ConsumerWidget {
                   children: <Widget>[
                     if (label != null && label!.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 2),
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
                         child: Text(
                           label!,
                           style: AppTypography.caption.copyWith(

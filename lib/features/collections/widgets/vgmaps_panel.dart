@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/constants/platform_features.dart';
 import '../../../shared/theme/app_spacing.dart';
 import '../providers/vgmaps_panel_provider.dart';
+import '../../../shared/theme/app_typography.dart';
 
 /// Looks for `<img id="MapViewerImage">`, falling back to the first large
 /// `<img>` (> 200px); posts src/width/height as JSON via postMessage.
@@ -363,11 +364,14 @@ class _VgMapsPanelState extends ConsumerState<VgMapsPanel> {
 
   Widget _buildHeader(ColorScheme colorScheme, ThemeData theme) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.ms,
+        vertical: AppSpacing.sm,
+      ),
       child: Row(
         children: <Widget>[
           Icon(Icons.map, color: colorScheme.primary, size: 20),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               'VGMaps',
@@ -382,7 +386,6 @@ class _VgMapsPanelState extends ConsumerState<VgMapsPanel> {
             onPressed: () => ref
                 .read(vgMapsPanelProvider(widget.collectionId).notifier)
                 .closePanel(),
-            visualDensity: VisualDensity.compact,
           ),
         ],
       ),
@@ -394,41 +397,39 @@ class _VgMapsPanelState extends ConsumerState<VgMapsPanel> {
     ColorScheme colorScheme,
   ) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: AppSpacing.xxs,
+      ),
       child: Row(
         children: <Widget>[
           IconButton(
             icon: const Icon(Icons.arrow_back, size: 20),
             tooltip: S.of(context).vgmapsBack,
             onPressed: panelState.canGoBack ? _navigateBack : null,
-            visualDensity: VisualDensity.compact,
           ),
           IconButton(
             icon: const Icon(Icons.arrow_forward, size: 20),
             tooltip: S.of(context).vgmapsForward,
             onPressed: panelState.canGoForward ? _navigateForward : null,
-            visualDensity: VisualDensity.compact,
           ),
           IconButton(
             icon: const Icon(Icons.home, size: 20),
             tooltip: S.of(context).vgmapsHome,
             onPressed: _navigateHome,
-            visualDensity: VisualDensity.compact,
           ),
           IconButton(
             icon: const Icon(Icons.refresh, size: 20),
             tooltip: S.of(context).vgmapsReload,
             onPressed: _reload,
-            visualDensity: VisualDensity.compact,
           ),
           IconButton(
             icon: const Icon(Icons.download, size: 20),
             tooltip: S.of(context).vgmapsCaptureImage,
             onPressed: _isWebViewReady ? _captureMapImage : null,
-            visualDensity: VisualDensity.compact,
             color: colorScheme.primary,
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: SizedBox(
               height: 32,
@@ -439,7 +440,10 @@ class _VgMapsPanelState extends ConsumerState<VgMapsPanel> {
                   isDense: true,
                   border: const OutlineInputBorder(),
                   contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                      const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: AppSpacing.xs,
+                      ),
                   suffixIcon: IconButton(
                     icon: const Icon(Icons.search, size: 16),
                     tooltip: S.of(context).search,
@@ -451,7 +455,7 @@ class _VgMapsPanelState extends ConsumerState<VgMapsPanel> {
                     ),
                   ),
                 ),
-                style: const TextStyle(fontSize: 12),
+                style: TextStyle(fontSize: AppTypography.bodySmallSize),
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => _performSearch(),
               ),
@@ -468,12 +472,12 @@ class _VgMapsPanelState extends ConsumerState<VgMapsPanel> {
     ThemeData theme,
   ) {
     return Container(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       color: colorScheme.errorContainer,
       child: Row(
         children: <Widget>[
           Icon(Icons.error_outline, size: 16, color: colorScheme.error),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               message,
@@ -487,7 +491,6 @@ class _VgMapsPanelState extends ConsumerState<VgMapsPanel> {
             onPressed: () => ref
                 .read(vgMapsPanelProvider(widget.collectionId).notifier)
                 .clearError(),
-            visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
           ),
@@ -514,7 +517,7 @@ class _VgMapsPanelState extends ConsumerState<VgMapsPanel> {
     ThemeData theme,
   ) {
     return Container(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHigh,
         border: Border(
@@ -554,7 +557,7 @@ class _VgMapsPanelState extends ConsumerState<VgMapsPanel> {
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
 
           Expanded(
             child: Column(
@@ -584,18 +587,16 @@ class _VgMapsPanelState extends ConsumerState<VgMapsPanel> {
             icon: const Icon(Icons.add, size: 16),
             label: Text(S.of(context).canvasAddToBoard),
             style: FilledButton.styleFrom(
-              visualDensity: VisualDensity.compact,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.ms),
               minimumSize: const Size(0, AppSpacing.buttonHeightCompact),
             ),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.xs),
 
           IconButton(
             icon: const Icon(Icons.close, size: 16),
             tooltip: S.of(context).vgmapsDismiss,
             onPressed: _dismissCapturedImage,
-            visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
           ),

@@ -68,7 +68,6 @@ class SourceErrorStrip extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
               minimumSize: const Size(0, AppSpacing.buttonHeightDense),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              visualDensity: VisualDensity.compact,
             ),
             onPressed: onRetry,
             child: Text(

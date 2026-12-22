@@ -42,7 +42,6 @@ class TagRow extends StatelessWidget {
     final S l = S.of(context);
     return ListTile(
       dense: true,
-      visualDensity: VisualDensity.compact,
       minVerticalPadding: 0,
       contentPadding: EdgeInsets.zero,
       onTap: onTap,
@@ -96,13 +95,11 @@ class TagRow extends StatelessWidget {
         children: <Widget>[
           IconButton(
             icon: const Icon(Icons.edit_outlined, size: 18),
-            visualDensity: VisualDensity.compact,
             onPressed: onRename,
             tooltip: l.tagRename,
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline, size: 18),
-            visualDensity: VisualDensity.compact,
             onPressed: onDelete,
             tooltip: l.tagDelete,
           ),

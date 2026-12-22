@@ -37,6 +37,129 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
     app_zh.arb: Remove `importEmptyUsername`, `aniListImportEmptyUsername`,
     `aniListImportSelectAtLeastOne`.
 
+- **Ctrl+F searches the current screen, F3 opens the Search tab**
+
+  Ctrl+F puts the cursor in the top-bar search field and selects the text in
+  it. On a screen without that field the shortcut does nothing.
+
+  * lib/shared/keyboard/keyboard_shortcuts.dart (buildGlobalShortcuts,
+    globalShortcutGroup): Add `onFocusSearch` on Ctrl+F; bind the Search tab
+    to F3.
+  * lib/shared/navigation/app_shell.dart
+    (_AppShellState._onFocusSearchShortcut,
+    _AppShellState._visibleSearchContext): New.
+  * lib/shared/navigation/search_providers.dart
+    (appTopBarSelectAllRequestProvider): New.
+  * lib/shared/navigation/app_top_bar.dart
+    (_AppTopBarState._focusAndSelectAll, _AppTopBarState._selectAll): New.
+
+- **A mouse click outside the note editor ends editing**
+
+  On a card's notes and author review, a click past the editor and its
+  toolbar saves the text and shows the rendered note. Touch input does not
+  trigger it.
+
+  * lib/shared/widgets/media_detail/comment_container.dart
+    (CommentContainer.onTapOutside, CommentContainer.tapRegionGroup,
+    CommentSectionHeader.tapRegionGroup): New.
+  * lib/shared/widgets/media_detail/detail_note_section.dart
+    (DetailNoteSection.onTapOutside): New.
+  * lib/shared/widgets/media_detail_view.dart (_MediaDetailViewState): Pass
+    `_finishEditing` as the outside-click handler.
+
+- **Long press opens the action menu at the pressed element**
+
+  A long press on a collection, a tier list, a mood grid or a tier label
+  opens a popup menu at that element. Action menus across the app share one
+  row layout, with a divider above the delete action.
+
+  * lib/shared/utils/menu_position.dart (centerOf): New.
+  * lib/shared/widgets/context_menu_item.dart (contextMenuItem): Moved from
+    lib/features/collections/widgets/context_menu_item.dart.
+  * lib/features/collections/screens/home_screen.dart (_HomeScreenState),
+    lib/features/collections/widgets/collection_card_shell.dart
+    (CollectionCardShell), collection_list_tile.dart (CollectionListTile,
+    UncategorizedListTile),
+    lib/features/tier_lists/screens/tier_lists_screen.dart (_TierListCard,
+    _MoodGridCard), lib/features/tier_lists/widgets/tier_list_view.dart
+    (TierListView, _TierAction),
+    lib/features/mood_grids/screens/mood_grid_detail_screen.dart
+    (_MoodGridDetailScreenState): Show the popup menu at the press point.
+  * lib/features/wishlist/widgets/wishlist_tile.dart (WishlistTile),
+    wishlist_tag_header.dart (_BulkActionsSegment),
+    lib/features/collections/widgets/canvas_context_menu.dart
+    (CanvasContextMenu), screenscraper_gallery_section.dart (_Thumbnail),
+    collection_items_view.dart,
+    lib/features/home/screens/all_items_screen.dart: Build menus from
+    `contextMenuItem` and place them with `menuRectAt`.
+
+- **Dialogs fit a phone screen**
+
+  On a narrow screen a dialog sits 16px from the screen edge and scrolls as
+  a whole, the date picker included. Fields, buttons and menus use compact
+  density and the app type scale on Windows and Android alike. Dialogs come
+  in two widths, 420 and 560.
+
+  * lib/shared/widgets/glass_dialog.dart (dialogEdge): New.
+  * lib/shared/widgets/glass_dialog.dart (GlassDialogFrame, GlassAlertDialog,
+    GlassDialog): Default insets and paddings follow `dialogEdge`.
+  * lib/shared/theme/app_theme.dart (AppTheme.darkTheme): Set
+    `VisualDensity.compact`; size the Material text roles from
+    `AppTypography`.
+  * lib/shared/theme/app_spacing.dart (AppSpacing.dialogNarrowWidth,
+    AppSpacing.dialogMaxWidth, AppSpacing.dialogListMaxHeight): New.
+  * lib/shared/widgets/dual_date_picker_dialog.dart
+    (_DualDatePickerDialogState): Size the dialog by its content.
+  * lib/shared/widgets/collection_picker_dialog.dart,
+    color_picker_dialog.dart, whats_new_dialog.dart,
+    lib/features/collections/widgets/edit_collection_dialog.dart,
+    copy_as_text_dialog.dart, ra_link_dialog.dart,
+    custom_item/searchable_list_dialog.dart,
+    custom_item/multi_select_genre_dialog.dart,
+    collection_table/table_filter.dart,
+    lib/features/settings/widgets/edit_profile_dialog.dart,
+    create_profile_dialog.dart,
+    lib/features/tier_lists/widgets/create_tier_list_dialog.dart,
+    lib/features/mood_grids/screens/mood_grid_detail_screen.dart
+    (_CaptionTemplateDialogState): Use the width constants and `dialogEdge`.
+
+- **Spacing and font sizes come from theme tokens**
+
+  Gaps, paddings and font sizes across the app take their values from
+  `AppSpacing` and `AppTypography`; a value off the grid rounds down to the
+  nearest step. Font sizes that were fixed grow by 1px on phones.
+
+  * lib/shared/theme/app_spacing.dart (AppSpacing.xxs, AppSpacing.ms): New.
+  * lib/shared/theme/app_typography.dart (AppTypography.h2Size,
+    AppTypography.h3Size, AppTypography.bodySize,
+    AppTypography.bodySmallSize, AppTypography.captionSize,
+    AppTypography.microSize): New.
+  * About 170 files across lib/features/ and lib/shared/: Number literals
+    replaced with the tokens.
+
+- **Custom card form names the creator field by media type**
+
+  The field reads Developer for games and visual novels, Director for movies
+  and animation, Creator for TV shows, Studio for anime and Author for other
+  types. The form hides the top-bar search field.
+
+  * lib/shared/constants/media_type_ui.dart
+    (MediaTypeUi.localizedCreatorRole, MediaTypeUi.localizedCreatorHint): New.
+  * lib/features/collections/widgets/create_custom_item_dialog.dart
+    (_CreateCustomItemDialogState): Label and hint by type; search field off.
+  * lib/l10n/app_en.arb, app_es.arb, app_fr.arb, app_pt.arb, app_ru.arb,
+    app_zh.arb: Add `customItemStudiosHint`; remove `customItemAuthors`.
+
+- **Welcome wizard starts with the language step**
+
+  * lib/features/welcome/screens/welcome_screen.dart (_WelcomeScreenState):
+    Language is step 1, ahead of the welcome step.
+
+- **Collection picker opens with the cursor in its search field on desktop**
+
+  * lib/shared/widgets/collection_picker_dialog.dart
+    (_CollectionPickerContentState): Autofocus the search field.
+
 ## [0.47.0] - 2026-12-07
 
 ### Added

@@ -133,7 +133,10 @@ class ItemTagsSection extends ConsumerWidget {
   }) {
     final Color labelColor = textColor ?? accent ?? AppColors.textTertiary;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: AppSpacing.xxs,
+      ),
       decoration: BoxDecoration(
         color: glassChipColor(tint: accent, tintAlpha: 70),
         borderRadius: BorderRadius.circular(AppSpacing.radiusXs),
@@ -151,7 +154,7 @@ class ItemTagsSection extends ConsumerWidget {
         children: <Widget>[
           if (icon != null) ...<Widget>[
             Icon(icon, size: 12, color: labelColor),
-            const SizedBox(width: 3),
+            const SizedBox(width: AppSpacing.xxs),
           ],
           Flexible(
             child: Text(

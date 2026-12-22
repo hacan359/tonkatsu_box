@@ -19,6 +19,7 @@ class GlassPanel extends StatelessWidget {
     this.padding = EdgeInsets.zero,
     this.blurSigma,
     this.fill,
+    this.premium = false,
     super.key,
   });
 
@@ -38,6 +39,10 @@ class GlassPanel extends StatelessWidget {
   /// Overrides [radius], for a sheet rounded on top only.
   final BorderRadius? borderRadius;
   final EdgeInsetsGeometry padding;
+
+  /// The refracting shader with its own backdrop capture: only for the few
+  /// fixed frame panels, 13 of them at once blew the 16 ms raster budget.
+  final bool premium;
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +128,7 @@ class GlassPanel extends StatelessWidget {
         null => _overlay,
         final double sigma => _clear.copyWith(blur: sigma),
       },
-      quality: GlassQuality.premium,
+      quality: premium ? GlassQuality.premium : GlassQuality.standard,
       useOwnLayer: true,
       clipBehavior: Clip.antiAlias,
       // Ink and ListTile backgrounds paint on the nearest Material.

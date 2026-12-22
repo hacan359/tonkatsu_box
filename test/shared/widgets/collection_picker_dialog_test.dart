@@ -163,6 +163,20 @@ void main() {
       expect(find.text('Move to Collection'), findsOneWidget);
     });
 
+    testWidgets('should open with the cursor in the search field', (
+      WidgetTester tester,
+    ) async {
+      await _openDialog(
+        tester,
+        _buildTestWidget(collections: _generateCollections(5)),
+      );
+
+      final EditableText field = tester.widget<EditableText>(
+        find.byType(EditableText).first,
+      );
+      expect(field.focusNode.hasFocus, isTrue);
+    });
+
     testWidgets(
         'should show "Without Collection" '
         'когда showUncategorized == true', (WidgetTester tester) async {

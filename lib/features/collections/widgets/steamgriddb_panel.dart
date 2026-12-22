@@ -8,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/segmented_pill.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../providers/steamgriddb_panel_provider.dart';
+import '../../../shared/theme/app_spacing.dart';
 
 /// Side panel for searching and adding SteamGridDB images to the canvas.
 class SteamGridDbPanel extends ConsumerStatefulWidget {
@@ -114,11 +115,14 @@ class _SteamGridDbPanelState extends ConsumerState<SteamGridDbPanel> {
 
   Widget _buildHeader(ColorScheme colorScheme, ThemeData theme) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.ms,
+        vertical: AppSpacing.sm,
+      ),
       child: Row(
         children: <Widget>[
           Icon(Icons.image_search, color: colorScheme.primary, size: 20),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               S.of(context).steamGridDbPanelTitle,
@@ -133,7 +137,6 @@ class _SteamGridDbPanelState extends ConsumerState<SteamGridDbPanel> {
             onPressed: () => ref
                 .read(steamGridDbPanelProvider(widget.collectionId).notifier)
                 .closePanel(),
-            visualDensity: VisualDensity.compact,
           ),
         ],
       ),
@@ -142,7 +145,10 @@ class _SteamGridDbPanelState extends ConsumerState<SteamGridDbPanel> {
 
   Widget _buildSearchBar(ColorScheme colorScheme) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.ms,
+        vertical: AppSpacing.sm,
+      ),
       child: TextField(
         controller: _searchController,
         decoration: InputDecoration(
@@ -150,8 +156,8 @@ class _SteamGridDbPanelState extends ConsumerState<SteamGridDbPanel> {
           isDense: true,
           border: const OutlineInputBorder(),
           contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 10,
+            horizontal: AppSpacing.ms,
+            vertical: AppSpacing.sm,
           ),
           suffixIcon: IconButton(
             icon: const Icon(Icons.search, size: 20),
@@ -167,15 +173,15 @@ class _SteamGridDbPanelState extends ConsumerState<SteamGridDbPanel> {
 
   Widget _buildNoApiKeyWarning(ColorScheme colorScheme, ThemeData theme) {
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.ms),
       child: Card(
         color: colorScheme.errorContainer,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(AppSpacing.ms),
           child: Row(
             children: <Widget>[
               Icon(Icons.warning_amber, color: colorScheme.error, size: 20),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   S.of(context).steamGridDbNoApiKey,
@@ -197,7 +203,10 @@ class _SteamGridDbPanelState extends ConsumerState<SteamGridDbPanel> {
     ThemeData theme,
   ) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.ms,
+        vertical: AppSpacing.xs,
+      ),
       child: Row(
         children: <Widget>[
           IconButton(
@@ -208,9 +217,8 @@ class _SteamGridDbPanelState extends ConsumerState<SteamGridDbPanel> {
                   .read(steamGridDbPanelProvider(widget.collectionId).notifier)
                   .clearGameSelection();
             },
-            visualDensity: VisualDensity.compact,
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
               game.name,
@@ -230,7 +238,10 @@ class _SteamGridDbPanelState extends ConsumerState<SteamGridDbPanel> {
 
   Widget _buildImageTypeSelector(SteamGridDbPanelState panelState) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.ms,
+        vertical: AppSpacing.xs,
+      ),
       child: SegmentedPill<SteamGridDbImageType>(
         expand: true,
         options: SteamGridDbImageType.values
@@ -288,12 +299,12 @@ class _SteamGridDbPanelState extends ConsumerState<SteamGridDbPanel> {
   Widget _buildError(String message, ColorScheme colorScheme, ThemeData theme) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Icon(Icons.error_outline, size: 48, color: colorScheme.error),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               message,
               textAlign: TextAlign.center,
@@ -313,7 +324,7 @@ class _SteamGridDbPanelState extends ConsumerState<SteamGridDbPanel> {
     ThemeData theme,
   ) {
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       itemCount: panelState.searchResults.length,
       itemBuilder: (BuildContext context, int index) {
         final SteamGridDbGame game = panelState.searchResults[index];
@@ -341,7 +352,7 @@ class _SteamGridDbPanelState extends ConsumerState<SteamGridDbPanel> {
     if (panelState.images.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.md),
           child: Text(
             S.of(context).searchNoResults,
             style: theme.textTheme.bodyMedium?.copyWith(
@@ -353,11 +364,11 @@ class _SteamGridDbPanelState extends ConsumerState<SteamGridDbPanel> {
     }
 
     return GridView.builder(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
+        mainAxisSpacing: AppSpacing.sm,
+        crossAxisSpacing: AppSpacing.sm,
         childAspectRatio: 0.75,
       ),
       itemCount: panelState.images.length,
@@ -376,7 +387,7 @@ class _SteamGridDbPanelState extends ConsumerState<SteamGridDbPanel> {
   Widget _buildEmptyState(ColorScheme colorScheme, ThemeData theme) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
@@ -385,7 +396,7 @@ class _SteamGridDbPanelState extends ConsumerState<SteamGridDbPanel> {
               size: 48,
               color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               S.of(context).steamGridDbSearchFirst,
               textAlign: TextAlign.center,
@@ -448,7 +459,10 @@ class _ImageThumbnailCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xs,
+                  vertical: AppSpacing.xs,
+                ),
                 color: colorScheme.surfaceContainerLow,
                 child: Text(
                   image.dimensions,

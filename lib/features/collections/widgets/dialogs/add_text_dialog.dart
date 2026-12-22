@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/glass_dialog.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 /// Pops a `Map<String, dynamic>` with `content` and `fontSize` keys,
 /// or `null` if the user cancelled.
@@ -103,7 +104,7 @@ class _AddTextDialogState extends State<AddTextDialog> {
       scrollable: true,
       title: Text(_isEditing ? l.editTextTitle : l.canvasAddText),
       content: SizedBox(
-        width: 400,
+        width: AppSpacing.dialogNarrowWidth,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -121,7 +122,7 @@ class _AddTextDialogState extends State<AddTextDialog> {
                 autofocus: true,
                 onSubmitted: (_) => _submit(),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               DropdownButtonFormField<double>(
                 initialValue: _selectedFontSize,
                 decoration: InputDecoration(

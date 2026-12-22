@@ -202,7 +202,9 @@ class _CopyAsTextDialogState extends ConsumerState<_CopyAsTextDialog> {
       scrollable: true,
       title: Text(l.copyAsText, style: AppTypography.h3),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
+        constraints: const BoxConstraints(
+          maxWidth: AppSpacing.dialogNarrowWidth,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -244,7 +246,6 @@ class _CopyAsTextDialogState extends ConsumerState<_CopyAsTextDialog> {
                         ),
                       ),
                       onPressed: () => _insertToken(token),
-                      visualDensity: VisualDensity.compact,
                     ),
                   )
                   .toList(),
@@ -274,8 +275,8 @@ class _CopyAsTextDialogState extends ConsumerState<_CopyAsTextDialog> {
                     ],
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
+                        horizontal: AppSpacing.ms,
+                        vertical: AppSpacing.sm,
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,

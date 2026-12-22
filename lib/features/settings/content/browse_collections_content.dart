@@ -541,7 +541,7 @@ class _FilterButton extends StatelessWidget {
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
               ),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpacing.xs),
             Icon(
               Icons.keyboard_arrow_down,
               size: 16,

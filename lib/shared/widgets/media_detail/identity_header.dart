@@ -98,8 +98,8 @@ class IdentityBadges extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 6,
-      runSpacing: 4,
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
         SourceBadge(
@@ -113,7 +113,7 @@ class IdentityBadges extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Icon(typeIcon, size: 16, color: accentColor),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpacing.xs),
             Text(
               typeLabel,
               style: AppTypography.bodySmall.copyWith(
@@ -139,8 +139,8 @@ class InfoChipWrap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 6,
-      runSpacing: 4,
+      spacing: AppSpacing.xs,
+      runSpacing: AppSpacing.xs,
       children: <Widget>[
         for (final MediaDetailChip chip in chips)
           _InfoChip(
@@ -219,7 +219,10 @@ class _InfoChipState extends State<_InfoChip> {
         );
 
         final Widget inner = Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.xs,
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: _expanded
@@ -234,7 +237,7 @@ class _InfoChipState extends State<_InfoChip> {
                   color: widget.iconColor ?? AppColors.textSecondary,
                 ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpacing.xs),
               Flexible(
                 child: Text(
                   widget.text,

@@ -98,27 +98,29 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
     final S l = S.of(context);
     return GlassDialogFrame(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 340),
+        constraints: const BoxConstraints(
+          maxWidth: AppSpacing.dialogNarrowWidth,
+        ),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.all(dialogEdge(context)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Text(
                 l.colorPickerTitle,
-                style: Theme.of(context).textTheme.headlineSmall,
+                style: Theme.of(context).dialogTheme.titleTextStyle,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.md),
 
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
                 children: <Widget>[
                   for (final Color c in widget.palette) _buildSwatch(c),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
 
               Row(
                 children: <Widget>[
@@ -133,18 +135,18 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpacing.ms),
                   Text(
                     '#${_currentColor.toARGB32().toRadixString(16).substring(2).toUpperCase()}',
                     style: AppTypography.body.copyWith(
                       fontFamily: 'monospace',
-                      fontSize: 13,
+                      fontSize: AppTypography.bodySize,
                       color: AppColors.textSecondary,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
 
               _HslSlider(
                 label: 'H',
@@ -165,7 +167,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
                 onChanged: (double v) =>
                     setState(() => _hsl = _hsl.withHue(v.clamp(0, 360))),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               _HslSlider(
                 label: 'S',
                 value: _hsl.saturation * 100,
@@ -181,7 +183,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
                   () => _hsl = _hsl.withSaturation((v / 100).clamp(0, 1)),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               _HslSlider(
                 label: 'L',
                 value: _hsl.lightness * 100,
@@ -213,7 +215,7 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
                   () => _hsl = _hsl.withLightness((v / 100).clamp(0, 1)),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.md),
 
               if (widget.allowNoColor) ...<Widget>[
                 Align(
@@ -226,12 +228,12 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
                     label: Text(l.colorPickerNoColor),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
               ],
               Align(
                 alignment: Alignment.centerRight,
                 child: Wrap(
-                  spacing: 8,
+                  spacing: AppSpacing.sm,
                   children: <Widget>[
                     TextButton(
                       onPressed: () => Navigator.of(context).pop(),
@@ -308,7 +310,7 @@ class _HslSlider extends StatelessWidget {
             label,
             style: AppTypography.caption.copyWith(
               color: AppColors.textTertiary,
-              fontSize: 10,
+              fontSize: AppTypography.microSize,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -338,7 +340,7 @@ class _HslSlider extends StatelessWidget {
             value.round().toString(),
             style: AppTypography.caption.copyWith(
               color: AppColors.textSecondary,
-              fontSize: 10,
+              fontSize: AppTypography.microSize,
             ),
             textAlign: TextAlign.right,
           ),

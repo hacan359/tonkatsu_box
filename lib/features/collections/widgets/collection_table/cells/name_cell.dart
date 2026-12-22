@@ -38,7 +38,7 @@ class NameCell extends StatelessWidget {
               genres!,
               style: AppTypography.caption.copyWith(
                 color: AppColors.textTertiary,
-                fontSize: 10,
+                fontSize: AppTypography.microSize,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

@@ -126,7 +126,6 @@ class _TagSearchListState extends ConsumerState<TagSearchList> {
                       ? null
                       : IconButton(
                           icon: const Icon(Icons.clear, size: 18),
-                          visualDensity: VisualDensity.compact,
                           onPressed: _clearSearch,
                         ),
                   isDense: true,
@@ -228,7 +227,6 @@ class _TagSearchListState extends ConsumerState<TagSearchList> {
   Widget _buildCreateTile(S l, String query) {
     return ListTile(
       dense: true,
-      visualDensity: VisualDensity.compact,
       contentPadding: EdgeInsets.zero,
       onTap: _create,
       leading: Container(

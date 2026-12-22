@@ -98,12 +98,12 @@ class MoodGridExportView extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.end,
               children: <Widget>[
                 Image.asset(AppAssets.logo, width: 16, height: 16),
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpacing.xs),
                 Text(
                   'made by Tonkatsu Box',
                   style: AppTypography.caption.copyWith(
                     color: AppColors.textTertiary,
-                    fontSize: 10,
+                    fontSize: AppTypography.microSize,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),

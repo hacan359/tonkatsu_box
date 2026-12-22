@@ -85,7 +85,7 @@ class _EditConnectionDialogState extends State<EditConnectionDialog> {
       scrollable: true,
       title: Text(l.canvasEditConnection),
       content: SizedBox(
-        width: 400,
+        width: AppSpacing.dialogNarrowWidth,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -101,12 +101,12 @@ class _EditConnectionDialogState extends State<EditConnectionDialog> {
                 autofocus: true,
                 onSubmitted: (_) => _submit(),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               Text(
                 l.colorPickerTitle,
                 style: Theme.of(context).textTheme.titleSmall,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               InkWell(
                 onTap: () async {
                   final Color? picked = await ColorPickerDialog.show(
@@ -131,7 +131,7 @@ class _EditConnectionDialogState extends State<EditConnectionDialog> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.ms),
                     Text(
                       _selectedColor,
                       style: Theme.of(
@@ -141,12 +141,12 @@ class _EditConnectionDialogState extends State<EditConnectionDialog> {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               Text(
                 l.connectionStyleLabel,
                 style: Theme.of(context).textTheme.titleSmall,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               SegmentedPill<ConnectionStyle>(
                 options: <SegmentedPillOption<ConnectionStyle>>[
                   SegmentedPillOption<ConnectionStyle>(

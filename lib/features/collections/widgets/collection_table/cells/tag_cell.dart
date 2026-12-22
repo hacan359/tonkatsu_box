@@ -53,7 +53,10 @@ class TagCell extends StatelessWidget {
         ? Color(t.textColor!)
         : chipColor;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: AppSpacing.xxs,
+      ),
       decoration: BoxDecoration(
         color: glassChipColor(tint: chipColor, tintAlpha: 80),
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
@@ -63,7 +66,7 @@ class TagCell extends StatelessWidget {
         t.name,
         style: AppTypography.caption.copyWith(
           color: labelColor,
-          fontSize: 10,
+          fontSize: AppTypography.microSize,
           fontWeight: FontWeight.w600,
         ),
         maxLines: 1,
@@ -74,7 +77,10 @@ class TagCell extends StatelessWidget {
 
   Widget _buildMoreChip(int count) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: AppSpacing.xxs,
+      ),
       decoration: BoxDecoration(
         color: glassChipColor(),
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
@@ -84,7 +90,7 @@ class TagCell extends StatelessWidget {
         '+$count',
         style: AppTypography.caption.copyWith(
           color: AppColors.textSecondary,
-          fontSize: 10,
+          fontSize: AppTypography.microSize,
           fontWeight: FontWeight.w600,
         ),
       ),

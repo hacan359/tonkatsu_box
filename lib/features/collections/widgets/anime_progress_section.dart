@@ -72,7 +72,7 @@ class AnimeProgressSection extends ConsumerWidget {
           Row(
             children: <Widget>[
               Icon(Icons.schedule, size: 14, color: accentColor),
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpacing.xs),
               Text(
                 l.animeNextEpisode(anime!.nextAiringEpisode!),
                 style: AppTypography.caption.copyWith(color: accentColor),

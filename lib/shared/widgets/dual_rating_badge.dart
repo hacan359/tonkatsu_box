@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_typography.dart';
 
 /// Renders nothing when neither rating is set — the caller does not hide it.
 /// [compact] shrinks for landscape; [inline] drops the background for lists.
@@ -99,12 +101,12 @@ class DualRatingBadge extends StatelessWidget {
           size: 14,
           color: AppColors.ratingStar,
         ),
-        const SizedBox(width: 2),
+        const SizedBox(width: AppSpacing.xxs),
         Text(
           formattedRating,
           style: TextStyle(
             color: AppColors.textSecondary,
-            fontSize: 12,
+            fontSize: AppTypography.bodySmallSize,
             fontWeight: FontWeight.w500,
           ),
         ),

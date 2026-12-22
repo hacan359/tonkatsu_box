@@ -2,6 +2,7 @@ import 'package:core/models/canvas_item.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/utils/url_launch.dart';
+import '../../../shared/theme/app_spacing.dart';
 
 /// Data lives in CanvasItem.data: {url: String, label: String}.
 class CanvasLinkItem extends StatelessWidget {
@@ -29,7 +30,7 @@ class CanvasLinkItem extends StatelessWidget {
       child: Card(
         margin: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.ms),
           child: Row(
             children: <Widget>[
               Icon(
@@ -37,7 +38,7 @@ class CanvasLinkItem extends StatelessWidget {
                 size: 20,
                 color: colorScheme.primary,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   label,

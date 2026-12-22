@@ -149,7 +149,7 @@ class _PlatformCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.xxs),
           // Bare count: the platform name above already says what is counted.
           Text(
             numberFormat.format(platform.gameCount),

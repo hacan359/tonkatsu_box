@@ -159,5 +159,32 @@ void main() {
         expect(prefs.getString('board_list_sort_mode_default'), 'alphabetical');
       });
     });
+
+    group('long press', () {
+      testWidgets('opens the action menu for a mood grid', (
+        WidgetTester tester,
+      ) async {
+        await _pump(tester);
+
+        await tester.longPress(find.text('Naruto'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(PopupMenuItem<String>), findsWidgets);
+      });
+
+      testWidgets('opens the action menu for a tier list', (
+        WidgetTester tester,
+      ) async {
+        await _pump(
+          tester,
+          tierLists: <TierList>[createTestTierList(name: 'Tiers')],
+        );
+
+        await tester.longPress(find.text('Tiers'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(PopupMenuItem<String>), findsWidgets);
+      });
+    });
   });
 }

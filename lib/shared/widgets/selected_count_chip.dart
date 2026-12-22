@@ -42,7 +42,7 @@ class SelectedCountChip extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.sm,
-                vertical: 4,
+                vertical: AppSpacing.xs,
               ),
               decoration: BoxDecoration(
                 color: accent ?? AppColors.brand,
@@ -56,7 +56,7 @@ class SelectedCountChip extends StatelessWidget {
                     size: 14,
                     color: AppColors.onBrand,
                   ),
-                  const SizedBox(width: 3),
+                  const SizedBox(width: AppSpacing.xxs),
                   Text(
                     '$count',
                     style: AppTypography.caption.copyWith(

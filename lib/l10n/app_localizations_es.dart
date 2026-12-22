@@ -1962,10 +1962,10 @@ class SEs extends S {
   String get customItemGenresHint => 'p. ej. RPG, acción, puzle';
 
   @override
-  String get customItemAuthors => 'Autores';
+  String get customItemAuthorsHint => 'p. ej. Hideo Kojima, Yoji Shinkawa';
 
   @override
-  String get customItemAuthorsHint => 'p. ej. Hideo Kojima, Yoji Shinkawa';
+  String get customItemStudiosHint => 'p. ej. Madhouse, MAPPA';
 
   @override
   String get creatorDirector => 'Director';

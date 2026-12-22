@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/repositories/canvas_repository.dart';
 import '../../../shared/theme/app_colors.dart';
+import '../../../shared/theme/app_typography.dart';
 
 class CanvasConnectionPainter extends CustomPainter {
   CanvasConnectionPainter({
@@ -155,7 +156,7 @@ class CanvasConnectionPainter extends CustomPainter {
 
   // Field, not a per-call literal: _drawLabel runs per connection per paint.
   late final TextStyle _fallbackLabelStyle = TextStyle(
-    fontSize: 11,
+    fontSize: AppTypography.captionSize,
     color: AppColors.scrim.withAlpha(0xDE),
   );
 

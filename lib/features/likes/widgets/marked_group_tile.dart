@@ -237,7 +237,7 @@ class _MarkRow extends StatelessWidget {
                           size: _iconSize,
                           color: AppColors.ratingStar,
                         ),
-                        const SizedBox(width: 2),
+                        const SizedBox(width: AppSpacing.xxs),
                         Text(
                           rating.toStringAsFixed(1),
                           style: labelStyle.copyWith(

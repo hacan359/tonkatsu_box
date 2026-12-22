@@ -1921,10 +1921,10 @@ class SEn extends S {
   String get customItemGenresHint => 'e.g. RPG, Action, Puzzle';
 
   @override
-  String get customItemAuthors => 'Authors';
+  String get customItemAuthorsHint => 'e.g. Hideo Kojima, Yoji Shinkawa';
 
   @override
-  String get customItemAuthorsHint => 'e.g. Hideo Kojima, Yoji Shinkawa';
+  String get customItemStudiosHint => 'e.g. Madhouse, MAPPA';
 
   @override
   String get creatorDirector => 'Director';

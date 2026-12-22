@@ -189,7 +189,7 @@ class _CardLinkPickerTile extends StatelessWidget {
       subtitle: Row(
         children: <Widget>[
           SourceBadge(source: item.dataSource, size: SourceBadgeSize.small),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
               subtitle,

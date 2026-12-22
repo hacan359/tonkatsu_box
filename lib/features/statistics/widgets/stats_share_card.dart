@@ -71,7 +71,9 @@ class StatsShareCard extends StatelessWidget {
                     for (final CollectionItem item in collage)
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xxs,
+                          ),
                           child: StatsPoster(
                             item: item,
                             radius: AppSpacing.radiusXs,

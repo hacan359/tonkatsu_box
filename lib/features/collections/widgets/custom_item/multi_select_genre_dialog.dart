@@ -74,7 +74,10 @@ class _MultiSelectGenreDialogState extends State<MultiSelectGenreDialog> {
     final S l = S.of(context);
     return GlassDialogFrame(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 400, maxHeight: 500),
+        constraints: const BoxConstraints(
+          maxWidth: AppSpacing.dialogNarrowWidth,
+          maxHeight: AppSpacing.dialogListMaxHeight,
+        ),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
@@ -107,7 +110,6 @@ class _MultiSelectGenreDialogState extends State<MultiSelectGenreDialog> {
                       title: Text(item, style: AppTypography.bodySmall),
                       value: isSelected,
                       dense: true,
-                      visualDensity: VisualDensity.compact,
                       controlAffinity: ListTileControlAffinity.leading,
                       onChanged: (bool? value) {
                         setState(() {

@@ -179,7 +179,6 @@ List<Widget> buildItemDetailActions({
       color: color,
       tooltip: tooltip,
       iconSize: kScreenAppBarIconSize - 2,
-      visualDensity: VisualDensity.compact,
       padding: const EdgeInsets.all(AppSpacing.xs),
       onPressed: onPressed,
     );

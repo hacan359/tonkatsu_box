@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../shared/theme/app_colors.dart';
 import '../../shared/theme/app_spacing.dart';
+import '../../shared/theme/app_typography.dart';
 
 /// The first fatal startup error, painted over the UI: before runApp there is
 /// no logcat on a release device, only a frozen splash.
@@ -94,7 +95,7 @@ class StartupErrorView extends StatelessWidget {
                 'source: ${info.source}',
                 style: TextStyle(
                   color: AppColors.textTertiary,
-                  fontSize: 12,
+                  fontSize: AppTypography.bodySmallSize,
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -117,7 +118,7 @@ class StartupErrorView extends StatelessWidget {
                         info.stack,
                         style: TextStyle(
                           color: AppColors.textSecondary,
-                          fontSize: 11,
+                          fontSize: AppTypography.captionSize,
                           height: 1.4,
                           fontFamily: 'monospace',
                         ),

@@ -62,7 +62,7 @@ class StatsMonthDetailDialog extends ConsumerWidget {
     return GlassAlertDialog(
       title: Text(DateFormat.yMMMM(locale).format(DateTime(year, month))),
       content: SizedBox(
-        width: 420,
+        width: AppSpacing.dialogNarrowWidth,
         child: SingleChildScrollView(
           child: detail.when(
             loading: () =>
@@ -167,7 +167,7 @@ class _WeekBars extends StatelessWidget {
                     _labels[index],
                     style: AppTypography.caption.copyWith(
                       color: AppColors.textTertiary,
-                      fontSize: 10,
+                      fontSize: AppTypography.microSize,
                     ),
                   ),
                 ],

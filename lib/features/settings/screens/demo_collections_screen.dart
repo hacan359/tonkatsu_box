@@ -18,6 +18,7 @@ import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/widgets/frame_page.dart';
 import '../providers/settings_provider.dart';
+import '../../../shared/theme/app_typography.dart';
 
 /// IGDB platform IDs.
 const int _kPlatformSnes = 19;
@@ -761,7 +762,7 @@ class _DemoCollectionsScreenState
                                   line,
                                   style: TextStyle(
                                     fontFamily: 'monospace',
-                                    fontSize: 12,
+                                    fontSize: AppTypography.bodySmallSize,
                                     color: textColor,
                                   ),
                                 ),

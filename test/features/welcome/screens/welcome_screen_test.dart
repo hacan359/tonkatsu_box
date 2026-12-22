@@ -50,11 +50,11 @@ void main() {
 
   group('WelcomeScreen', () {
     group('initial state', () {
-      testWidgets('shows first step (Intro)', (WidgetTester tester) async {
+      testWidgets('shows first step (Language)', (WidgetTester tester) async {
         await tester.pumpWidget(createWidget());
         await tester.pump();
 
-        expect(find.byType(WelcomeStepIntro), findsOneWidget);
+        expect(find.byType(WelcomeStepLanguage), findsOneWidget);
       });
 
       testWidgets('shows 5 StepIndicators', (WidgetTester tester) async {
@@ -91,19 +91,28 @@ void main() {
         await tester.pumpWidget(createWidget());
         await tester.pump();
 
-        expect(find.byType(AnimatedContainer), findsNWidgets(5));
+        // The language tiles of the first step animate too; count dots only.
+        final int inStep = find
+            .descendant(
+              of: find.byType(WelcomeStepLanguage),
+              matching: find.byType(AnimatedContainer),
+            )
+            .evaluate()
+            .length;
+        final int all = find.byType(AnimatedContainer).evaluate().length;
+        expect(all - inStep, 5);
       });
     });
 
     group('PageView navigation', () {
-      testWidgets('Next navigates to step 2 (Language)',
+      testWidgets('Next navigates to step 2 (Intro)',
           (WidgetTester tester) async {
         await tester.pumpWidget(createWidget());
         await tester.pump();
 
         await tapNext(tester);
 
-        expect(find.byType(WelcomeStepLanguage), findsOneWidget);
+        expect(find.byType(WelcomeStepIntro), findsOneWidget);
       });
 
       testWidgets('can navigate to step 3 (Name)',
@@ -189,7 +198,8 @@ void main() {
         );
         await tester.pump();
 
-        expect(find.text('Welcome'), findsOneWidget);
+        expect(find.text('Language'), findsOneWidget);
+        expect(find.text('Welcome'), findsNothing);
         expect(find.text('Sources'), findsNothing);
         expect(find.text('Tour'), findsNothing);
       });

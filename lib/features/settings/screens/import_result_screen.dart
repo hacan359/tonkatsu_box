@@ -248,7 +248,7 @@ class _ResultCard extends StatelessWidget {
     if (count == 0) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
       child: Row(
         children: <Widget>[
           Icon(
@@ -344,7 +344,7 @@ class _LinesCardState extends State<_LinesCard> {
           const SizedBox(height: AppSpacing.sm),
           for (final String line in visible)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
               child: SelectableText(
                 line,
                 style: AppTypography.bodySmall.copyWith(
@@ -375,7 +375,7 @@ class _StatRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
       child: Row(
         children: <Widget>[
           Icon(icon, size: 16, color: color),

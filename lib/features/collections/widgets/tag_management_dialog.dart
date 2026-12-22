@@ -74,7 +74,7 @@ class _TagManagementDialogState extends ConsumerState<TagManagementDialog> {
       ),
       title: Text(l.tagManage),
       content: SizedBox(
-        width: 400,
+        width: AppSpacing.dialogNarrowWidth,
         child: TagSearchList(
           leading: TagColorDot(
             color: _selectedColor,

@@ -9,7 +9,7 @@ class WelcomeCard extends StatelessWidget {
   const WelcomeCard({
     required this.child,
     this.accent,
-    this.padding = const EdgeInsets.all(14),
+    this.padding = const EdgeInsets.all(AppSpacing.ms),
     this.onTap,
     super.key,
   });

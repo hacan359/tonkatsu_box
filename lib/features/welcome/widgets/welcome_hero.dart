@@ -63,7 +63,7 @@ class WelcomeHero extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         if (subtitle != null) ...<Widget>[
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             subtitle!,
             style: AppTypography.body.copyWith(

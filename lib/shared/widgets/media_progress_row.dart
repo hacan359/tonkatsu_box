@@ -54,7 +54,7 @@ class MediaProgressRow extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.xs,
-                  vertical: 2,
+                  vertical: AppSpacing.xxs,
                 ),
                 child: Text(
                   progressText,
@@ -82,7 +82,7 @@ class MediaProgressRow extends StatelessWidget {
           ],
         ),
         if (progressValue != null) ...<Widget>[
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppSpacing.radiusXs),
             child: LinearProgressIndicator(

@@ -126,7 +126,7 @@ class EpisodeTrackerSection extends ConsumerWidget {
             ),
           ),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.ms),
         SeasonsListWidget(
           showId: externalId,
           source: source,
@@ -281,7 +281,7 @@ class _SeasonsListWidgetState extends ConsumerState<SeasonsListWidget> {
     if (_loading) {
       return const Center(
         child: Padding(
-          padding: EdgeInsets.all(16),
+          padding: EdgeInsets.all(AppSpacing.md),
           child: CircularProgressIndicator(strokeWidth: 2),
         ),
       );
@@ -303,8 +303,7 @@ class _SeasonsListWidgetState extends ConsumerState<SeasonsListWidget> {
             tooltip: S.of(context).refreshFromTmdb,
             onPressed: _refreshing ? null : _refreshSeasons,
             constraints: const BoxConstraints(),
-            padding: const EdgeInsets.all(4),
-            visualDensity: VisualDensity.compact,
+            padding: const EdgeInsets.all(AppSpacing.xs),
           ),
         ],
       );
@@ -483,7 +482,7 @@ class _SeasonsListWidgetState extends ConsumerState<SeasonsListWidget> {
       child: Row(
         children: <Widget>[
           Icon(Icons.favorite, size: 13, color: AppColors.favorite),
-          const SizedBox(width: 2),
+          const SizedBox(width: AppSpacing.xxs),
           Text(
             '$liked',
             style: AppTypography.caption.copyWith(
@@ -492,7 +491,7 @@ class _SeasonsListWidgetState extends ConsumerState<SeasonsListWidget> {
           ),
           const SizedBox(width: AppSpacing.sm),
           Icon(Icons.sticky_note_2, size: 13, color: AppColors.textSecondary),
-          const SizedBox(width: 2),
+          const SizedBox(width: AppSpacing.xxs),
           Text(
             '$commented',
             style: AppTypography.caption.copyWith(
@@ -501,14 +500,14 @@ class _SeasonsListWidgetState extends ConsumerState<SeasonsListWidget> {
           ),
           const Spacer(),
           _filterChip(Icons.list, l.all, _EpisodeMarkFilter.all),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.xs),
           _filterChip(
             Icons.favorite,
             l.itemMarkFilterLiked,
             _EpisodeMarkFilter.liked,
             color: AppColors.favorite,
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.xs),
           _filterChip(
             Icons.sticky_note_2,
             l.itemMarkFilterCommented,
@@ -517,7 +516,7 @@ class _SeasonsListWidgetState extends ConsumerState<SeasonsListWidget> {
           const SizedBox(width: AppSpacing.sm),
           if (_refreshing)
             const Padding(
-              padding: EdgeInsets.all(4),
+              padding: EdgeInsets.all(AppSpacing.xs),
               child: SizedBox(
                 width: 16,
                 height: 16,
@@ -530,8 +529,7 @@ class _SeasonsListWidgetState extends ConsumerState<SeasonsListWidget> {
               tooltip: l.refreshFromTmdb,
               onPressed: _refreshSeasons,
               constraints: const BoxConstraints(),
-              padding: const EdgeInsets.all(4),
-              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.all(AppSpacing.xs),
             ),
         ],
       ),
@@ -665,7 +663,7 @@ class _FilteredEpisodeRowState extends State<_FilteredEpisodeRow> {
     final S l = S.of(context);
     final String? note = mark.note;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -887,7 +885,7 @@ class _SeasonPanelState extends ConsumerState<SeasonPanel> {
           ),
         ),
         if (episodeCount > 0) ...<Widget>[
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           ClipRRect(
             borderRadius: BorderRadius.circular(2),
             child: LinearProgressIndicator(
@@ -912,7 +910,7 @@ class _SeasonPanelState extends ConsumerState<SeasonPanel> {
         const SizedBox(height: AppSpacing.sm),
         if (isLoading)
           const Padding(
-            padding: EdgeInsets.all(16),
+            padding: EdgeInsets.all(AppSpacing.md),
             child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
           )
         else if (episodes != null && episodes.isNotEmpty)
@@ -1105,7 +1103,7 @@ class _EpisodeTileState extends ConsumerState<EpisodeTile> {
                     children: <Widget>[
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.only(top: 4),
+                          padding: const EdgeInsets.only(top: AppSpacing.xs),
                           child: Text(
                             title,
                             maxLines: 2,
@@ -1147,7 +1145,7 @@ class _EpisodeTileState extends ConsumerState<EpisodeTile> {
                       ),
                     ),
                   if (overview != null && overview.isNotEmpty) ...<Widget>[
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.xxs),
                     _ExpandableOverview(text: overview),
                   ],
                   if (note != null && !_editingNote)
@@ -1231,7 +1229,6 @@ class _WatchedDateButton extends ConsumerWidget {
     return IconButton(
       icon: const Icon(Icons.edit_calendar_outlined, size: 16),
       tooltip: S.of(context).episodeWatchedDateEdit,
-      visualDensity: VisualDensity.compact,
       constraints: const BoxConstraints(),
       padding: const EdgeInsets.all(AppSpacing.xs),
       onPressed: () => _pick(context, ref),
@@ -1371,7 +1368,12 @@ class _SeasonPosterTile extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(4, 4, 4, 2),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xs,
+                  AppSpacing.xs,
+                  AppSpacing.xs,
+                  AppSpacing.xxs,
+                ),
                 child: Text(
                   title,
                   maxLines: 1,
@@ -1385,7 +1387,7 @@ class _SeasonPosterTile extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
                 child: Text(
                   episodeCount > 0
                       ? '$watchedCount/$episodeCount'
@@ -1439,7 +1441,12 @@ class _SeasonPosterTile extends StatelessWidget {
         Align(
           alignment: Alignment.bottomLeft,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xs,
+              0,
+              AppSpacing.xs,
+              AppSpacing.sm,
+            ),
             child: Text(
               '${season.seasonNumber}',
               style: AppTypography.h1.copyWith(
@@ -1500,7 +1507,7 @@ class _SeasonRatingButton extends ConsumerWidget {
                   color: color,
                 ),
                 if (rating != null) ...<Widget>[
-                  const SizedBox(width: 2),
+                  const SizedBox(width: AppSpacing.xxs),
                   Text(
                     rating.toStringAsFixed(1),
                     style: AppTypography.bodySmall.copyWith(

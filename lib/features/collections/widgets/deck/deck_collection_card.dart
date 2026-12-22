@@ -16,6 +16,7 @@ import '../../providers/collections_provider.dart';
 import '../collection_card_shell.dart';
 import '../media_type_dots.dart';
 import '../media_type_spectrum_bar.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 /// Grid card: covers lie in a scattered pile that gathers into a neat
 /// deck on hover/focus.
@@ -34,7 +35,7 @@ class DeckCollectionCard extends ConsumerWidget {
 
   final VoidCallback? onTap;
 
-  final VoidCallback? onLongPress;
+  final void Function(Offset globalPosition)? onLongPress;
 
   /// Right-click callback; the position is global, ready for showMenu.
   final void Function(Offset globalPosition)? onSecondaryTap;
@@ -99,7 +100,12 @@ class DeckCollectionCard extends ConsumerWidget {
                       ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.ms,
+                  0,
+                  AppSpacing.ms,
+                  AppSpacing.ms,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -110,7 +116,7 @@ class DeckCollectionCard extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     if (hasDescription) ...<Widget>[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpacing.xxs),
                       Text(
                         description,
                         style: AppTypography.bodySmall.copyWith(
@@ -120,9 +126,9 @@ class DeckCollectionCard extends ConsumerWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
-                    const SizedBox(height: 3),
+                    const SizedBox(height: AppSpacing.xxs),
                     _StatsLine(statsAsync: statsAsync),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpacing.xs),
                     SizedBox(
                       width: 96,
                       child: MediaTypeSpectrumBar(
@@ -326,7 +332,8 @@ class _StatsLine extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      loading: () => const SizedBox(height: 14),
+      // An empty line of the stats style: the card keeps its height.
+      loading: () => Text('', style: AppTypography.caption),
       error: (Object error, StackTrace stack) => Text(
         S.of(context).collectionTileError,
         style: AppTypography.caption.copyWith(color: AppColors.error),

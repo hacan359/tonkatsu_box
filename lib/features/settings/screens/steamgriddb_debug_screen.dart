@@ -8,6 +8,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/extensions/snackbar_extension.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/frame_page.dart';
+import '../../../shared/theme/app_spacing.dart';
+import '../../../shared/theme/app_typography.dart';
 
 class SteamGridDbDebugScreen extends ConsumerStatefulWidget {
   const SteamGridDbDebugScreen({super.key});
@@ -162,7 +164,7 @@ class _SteamGridDbDebugScreenState
     return Column(
       children: <Widget>[
         Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(AppSpacing.md),
           child: TextField(
             controller: _searchController,
             decoration: InputDecoration(
@@ -172,7 +174,7 @@ class _SteamGridDbDebugScreenState
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _isSearching
                   ? const Padding(
-                      padding: EdgeInsets.all(12.0),
+                      padding: EdgeInsets.all(AppSpacing.ms),
                       child: SizedBox(
                         width: 20,
                         height: 20,
@@ -245,7 +247,7 @@ class _SteamGridDbDebugScreenState
     return Column(
       children: <Widget>[
         Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: <Widget>[
               Expanded(
@@ -262,7 +264,7 @@ class _SteamGridDbDebugScreenState
                   onSubmitted: (_) => _loadImages(tabIndex),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.ms),
               SizedBox(
                 width: 140,
                 height: 48,
@@ -304,12 +306,12 @@ class _SteamGridDbDebugScreenState
                     )
                   : _lastImageTab == tabIndex
                       ? GridView.builder(
-                          padding: const EdgeInsets.all(8.0),
+                          padding: const EdgeInsets.all(AppSpacing.sm),
                           gridDelegate:
                               const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
-                            crossAxisSpacing: 8,
-                            mainAxisSpacing: 8,
+                            crossAxisSpacing: AppSpacing.sm,
+                            mainAxisSpacing: AppSpacing.sm,
                             childAspectRatio: 0.8,
                           ),
                           itemCount: _images.length,
@@ -364,21 +366,21 @@ class _SteamGridDbDebugScreenState
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: const EdgeInsets.all(AppSpacing.sm),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
                   image.dimensions,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w500,
-                    fontSize: 12,
+                    fontSize: AppTypography.bodySmallSize,
                   ),
                 ),
                 Text(
                   '${image.style} | Score: ${image.score}',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: AppTypography.captionSize,
                     color: AppColors.textTertiary,
                   ),
                 ),
@@ -386,7 +388,7 @@ class _SteamGridDbDebugScreenState
                   Text(
                     'by ${image.author}',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: AppTypography.microSize,
                       color: AppColors.textTertiary,
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -402,15 +404,15 @@ class _SteamGridDbDebugScreenState
   Widget _buildErrorCard(String message) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: Card(
         color: colorScheme.errorContainer,
         child: Padding(
-          padding: const EdgeInsets.all(12.0),
+          padding: const EdgeInsets.all(AppSpacing.ms),
           child: Row(
             children: <Widget>[
               Icon(Icons.warning_amber, color: colorScheme.onErrorContainer),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.ms),
               Expanded(
                 child: Text(
                   message,

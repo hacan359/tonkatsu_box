@@ -26,7 +26,7 @@ class StatsSectionHeader extends StatelessWidget {
           Text(title, style: AppTypography.h2),
           if (hint != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: 3),
+              padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
               child: Text(
                 hint!,
                 style: AppTypography.caption

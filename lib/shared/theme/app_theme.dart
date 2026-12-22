@@ -14,6 +14,27 @@ abstract final class AppTheme {
     brightness: p.brightness,
     useMaterial3: true,
     fontFamily: AppTypography.fontFamily,
+    // Desktop gets compact from the platform default; pinned so a phone
+    // lays out fields, buttons and tiles at the same height.
+    visualDensity: VisualDensity.compact,
+    // Material's roles default to 16px, past the app's 13-14px scale; text
+    // fields, list tiles, menus and the calendar read them.
+    textTheme: TextTheme(
+      titleLarge: TextStyle(
+        fontSize: AppTypography.h2Size,
+        fontWeight: FontWeight.w600,
+      ),
+      // Size only: dropdowns read this role and must not turn bold.
+      titleMedium: TextStyle(fontSize: AppTypography.h3Size),
+      titleSmall: TextStyle(
+        fontSize: AppTypography.bodySize,
+        fontWeight: FontWeight.w500,
+      ),
+      bodyLarge: TextStyle(fontSize: AppTypography.h3Size),
+      bodyMedium: TextStyle(fontSize: AppTypography.bodySize),
+      bodySmall: TextStyle(fontSize: AppTypography.bodySmallSize),
+      labelSmall: TextStyle(fontSize: AppTypography.captionSize),
+    ),
     colorScheme: ColorScheme(
       brightness: p.brightness,
       primary: p.brand,
@@ -115,7 +136,10 @@ abstract final class AppTheme {
         palette: p,
       ),
       side: BorderSide(color: p.surfaceBorder),
-      labelStyle: TextStyle(color: p.textPrimary, fontSize: 12),
+      labelStyle: TextStyle(
+        color: p.textPrimary,
+        fontSize: AppTypography.bodySmallSize,
+      ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.radiusXs),
       ),

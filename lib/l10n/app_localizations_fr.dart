@@ -1956,10 +1956,10 @@ class SFr extends S {
   String get customItemGenresHint => 'ex : RPG, Action, Puzzle';
 
   @override
-  String get customItemAuthors => 'Auteurs';
+  String get customItemAuthorsHint => 'ex : Hideo Kojima, Yoji Shinkawa';
 
   @override
-  String get customItemAuthorsHint => 'ex : Hideo Kojima, Yoji Shinkawa';
+  String get customItemStudiosHint => 'ex : Madhouse, MAPPA';
 
   @override
   String get creatorDirector => 'Réalisateur';

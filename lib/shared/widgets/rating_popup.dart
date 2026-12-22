@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import 'fractional_star_rating.dart';
 import '../utils/menu_position.dart';
+import '../theme/app_spacing.dart';
 
 /// Opens the star picker right under [anchor]. [onCommit] fires once, on OK
 /// or on dismiss, and only when the value changed.
@@ -75,7 +76,10 @@ class _RatingPopupItemState extends State<RatingPopupItem> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

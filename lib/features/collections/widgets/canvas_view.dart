@@ -19,6 +19,8 @@ import 'canvas_item_actions.dart';
 import 'canvas_link_item.dart';
 import 'canvas_text_item.dart';
 import '../../../shared/constants/canvas_item_ui.dart';
+import '../../../shared/theme/app_spacing.dart';
+import '../../../shared/theme/app_typography.dart';
 
 class CanvasView extends ConsumerStatefulWidget {
   const CanvasView({
@@ -307,12 +309,12 @@ class _CanvasViewState extends ConsumerState<CanvasView> {
               size: 48,
               color: colorScheme.error,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             Text(
               S.of(context).canvasFailedToLoad,
               style: theme.textTheme.titleMedium,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             TextButton(
               onPressed: () {
                 _readNotifier().refresh();
@@ -334,14 +336,14 @@ class _CanvasViewState extends ConsumerState<CanvasView> {
               size: 64,
               color: colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             Text(
               S.of(context).canvasBoardEmpty,
               style: theme.textTheme.titleMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               S.of(context).canvasBoardEmptyHint,
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -494,7 +496,7 @@ class _CanvasViewState extends ConsumerState<CanvasView> {
                                           mousePosition:
                                               _mouseCanvasPosition,
                                           labelStyle: TextStyle(
-                                            fontSize: 11,
+                                            fontSize: AppTypography.captionSize,
                                             color: colorScheme.onSurface,
                                           ),
                                           labelBackgroundColor:
@@ -524,7 +526,7 @@ class _CanvasViewState extends ConsumerState<CanvasView> {
                   // VGMaps Browser: Windows only (requires webview_windows).
                   if (widget.isEditable && kVgMapsEnabled)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                       child: FloatingActionButton.small(
                         heroTag: 'canvas_vgmaps',
                         onPressed: () {
@@ -545,7 +547,7 @@ class _CanvasViewState extends ConsumerState<CanvasView> {
                     ),
                   if (widget.isEditable)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                       child: FloatingActionButton.small(
                         heroTag: 'canvas_steamgriddb',
                         onPressed: () {
@@ -576,7 +578,7 @@ class _CanvasViewState extends ConsumerState<CanvasView> {
                     tooltip: S.of(context).canvasCenterView,
                     child: const Icon(Icons.fit_screen),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   FloatingActionButton.small(
                     heroTag: 'canvas_reset_positions',
                     onPressed: () {
@@ -606,8 +608,8 @@ class _CanvasViewState extends ConsumerState<CanvasView> {
                   color: colorScheme.primaryContainer.withAlpha(230),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.sm,
                     ),
                     child: Row(
                       children: <Widget>[
@@ -616,7 +618,7 @@ class _CanvasViewState extends ConsumerState<CanvasView> {
                           size: 18,
                           color: colorScheme.onPrimaryContainer,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: Text(
                             'Tap an element to create a connection.',

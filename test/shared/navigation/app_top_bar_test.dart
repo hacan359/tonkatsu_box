@@ -5,6 +5,7 @@ import 'package:tonkatsu_box/core/services/update_service.dart';
 import 'package:tonkatsu_box/shared/navigation/app_top_bar.dart';
 import 'package:tonkatsu_box/shared/navigation/frame_chrome.dart';
 import 'package:tonkatsu_box/shared/navigation/nav_tab.dart';
+import 'package:tonkatsu_box/shared/navigation/search_providers.dart';
 
 import '../../helpers/test_helpers.dart';
 
@@ -178,6 +179,60 @@ void main() {
 
       expect(find.byType(TextField), findsNothing);
       expect(tester.takeException(), isNull);
+    });
+
+    group('select-all request', () {
+      ProviderContainer containerOf(WidgetTester tester) {
+        return ProviderScope.containerOf(
+          tester.element(find.byType(AppTopBar)),
+        );
+      }
+
+      TextSelection? selection(WidgetTester tester) {
+        return tester
+            .widget<TextField>(find.byType(TextField))
+            .controller
+            ?.selection;
+      }
+
+      testWidgets('should focus the field and select its text', (
+        WidgetTester tester,
+      ) async {
+        await pumpBar(tester, width: 900);
+        final ProviderContainer container = containerOf(tester);
+        container.read(settingsSearchQueryProvider.notifier).state = 'abc';
+        await tester.pump();
+
+        container.read(appTopBarSelectAllRequestProvider.notifier).state++;
+        await tester.pumpAndSettle();
+
+        expect(container.read(appTopBarFocusProvider).hasFocus, isTrue);
+        expect(
+          selection(tester),
+          const TextSelection(baseOffset: 0, extentOffset: 3),
+        );
+      });
+
+      testWidgets(
+        'should not select on a later focus when the request found no field',
+        (WidgetTester tester) async {
+          const Object owner = Object();
+          chrome.set(owner, FrameChrome(onBack: () {}, showSearch: false));
+          await pumpBar(tester, width: 900);
+          final ProviderContainer container = containerOf(tester);
+
+          container.read(appTopBarSelectAllRequestProvider.notifier).state++;
+          await tester.pumpAndSettle();
+
+          chrome.clear(owner);
+          container.read(settingsSearchQueryProvider.notifier).state = 'abc';
+          await tester.pumpAndSettle();
+          container.read(appTopBarFocusProvider).requestFocus();
+          await tester.pumpAndSettle();
+
+          expect(selection(tester), const TextSelection.collapsed(offset: 3));
+        },
+      );
     });
   });
 }

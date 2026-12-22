@@ -16,6 +16,7 @@ import '../widgets/welcome_step_language.dart';
 import '../widgets/welcome_step_menu_tour.dart';
 import '../widgets/welcome_step_name.dart';
 import '../widgets/welcome_step_sources.dart';
+import '../../../shared/theme/app_typography.dart';
 
 /// SharedPreferences flag marking the wizard as completed.
 const String kWelcomeCompletedKey = 'welcome_completed';
@@ -41,9 +42,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   /// Index of the final, interactive menu-tour step.
   static const int _tourStep = _totalSteps - 1;
 
+  // Language first, so every later step is already in the chosen language.
   List<String> _stepLabels(S l) => <String>[
-        l.welcomeStepWelcome,
         l.language,
+        l.welcomeStepWelcome,
         l.profileName,
         l.welcomeStepSources,
         l.welcomeStepTour,
@@ -74,8 +76,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   setState(() => _currentPage = page);
                 },
                 children: <Widget>[
-                  const WelcomeStepIntro(),
                   const WelcomeStepLanguage(),
+                  const WelcomeStepIntro(),
                   const WelcomeStepName(),
                   const WelcomeStepSources(),
                   WelcomeStepMenuTour(
@@ -98,7 +100,12 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final List<String> labels = _stepLabels(l);
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.ms,
+        AppSpacing.md,
+        AppSpacing.sm,
+      ),
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
@@ -110,8 +117,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         children: <Widget>[
           Expanded(
             child: Wrap(
-              spacing: 6,
-              runSpacing: 4,
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
               children: List<Widget>.generate(_totalSteps, (int index) {
                 return StepIndicator(
                   number: index + 1,
@@ -130,7 +137,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               child: Text(
                 l.skip,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: AppTypography.captionSize,
                   color: AppColors.textTertiary,
                 ),
               ),
@@ -155,7 +162,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final S l = S.of(context);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(
@@ -172,14 +182,20 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             style: TextButton.styleFrom(
               foregroundColor: AppColors.textSecondary,
               disabledForegroundColor: AppColors.textTertiary.withAlpha(60),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 const Icon(Icons.arrow_back, size: 14),
-                const SizedBox(width: 4),
-                Text(l.back, style: const TextStyle(fontSize: 12)),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  l.back,
+                  style: TextStyle(fontSize: AppTypography.bodySmallSize),
+                ),
               ],
             ),
           ),
@@ -193,7 +209,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 onTap: () => _goToPage(index),
                 child: AnimatedContainer(
                   duration: AppDurations.normal,
-                  margin: const EdgeInsets.symmetric(horizontal: 2),
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xxs,
+                  ),
                   width: isActive ? 20 : 6,
                   height: 6,
                   decoration: BoxDecoration(
@@ -213,8 +231,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             onTap: () => _goToPage(_currentPage + 1),
             child: Container(
               padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 8,
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
               ),
               decoration: BoxDecoration(
                 color: AppColors.brand,
@@ -226,12 +244,12 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   Text(
                     l.next,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppTypography.bodySmallSize,
                       fontWeight: FontWeight.w600,
                       color: AppColors.onBrand,
                     ),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: AppSpacing.xs),
                   Icon(Icons.arrow_forward, size: 14, color: AppColors.onBrand),
                 ],
               ),

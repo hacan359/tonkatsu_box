@@ -4,6 +4,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_spacing.dart';
 import 'welcome_hero.dart';
+import '../../../shared/theme/app_typography.dart';
 
 /// Intro page for the menu tour shown as the last wizard step.
 class WelcomeStepMenuTour extends StatelessWidget {
@@ -46,8 +47,8 @@ class WelcomeStepMenuTour extends StatelessWidget {
               // this one sizes to its label.
               minimumSize: const Size(0, AppSpacing.buttonHeight),
               padding: const EdgeInsets.symmetric(
-                horizontal: 28,
-                vertical: 12,
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.ms,
               ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
@@ -58,12 +59,12 @@ class WelcomeStepMenuTour extends StatelessWidget {
               children: <Widget>[
                 Text(
                   l.welcomeTourStart,
-                  style: const TextStyle(
-                    fontSize: 14,
+                  style: TextStyle(
+                    fontSize: AppTypography.h3Size,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppSpacing.xs),
                 const Icon(Icons.rocket_launch, size: 18),
               ],
             ),
@@ -76,7 +77,7 @@ class WelcomeStepMenuTour extends StatelessWidget {
             ),
             child: Text(
               l.welcomeReadySkip,
-              style: const TextStyle(fontSize: 12),
+              style: TextStyle(fontSize: AppTypography.bodySmallSize),
             ),
           ),
         ],

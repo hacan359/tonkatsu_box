@@ -159,8 +159,8 @@ class GlassMenuRow<T> extends StatelessWidget {
             if (leading != null)
               Icon(leading, size: 16, color: leadingColor)
             else
-              const SizedBox(width: 16),
-            const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: AppSpacing.sm),
             Flexible(
               child: Text(
                 label,
