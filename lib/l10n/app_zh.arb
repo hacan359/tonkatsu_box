@@ -882,6 +882,17 @@
   "tagAssign": "分配标签",
   "tagNone": "无标签",
   "tagTextColor": "文字颜色",
+  "tagFolderNew": "新建文件夹",
+  "tagFolderRename": "重命名文件夹",
+  "tagFolderDelete": "删除文件夹",
+  "tagFolderDeleteConfirm": "删除文件夹「{name}」？其中的标签会保留，但不再属于任何文件夹。",
+  "@tagFolderDeleteConfirm": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "tagFolderMove": "移到文件夹",
+  "tagFolderNone": "无文件夹",
   "tagCreated": "标签已创建",
   "tagRenamed": "标签已重命名",
   "tagDeleted": "标签已删除",

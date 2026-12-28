@@ -34,6 +34,7 @@ import 'package:core/models/mood_grid_cell.dart';
 import 'package:core/models/movie.dart';
 import 'package:core/models/platform.dart';
 import 'package:core/models/tag.dart';
+import 'package:core/models/tag_folder.dart';
 import 'package:core/models/tier_definition.dart';
 import 'package:core/models/tier_list.dart';
 import 'package:core/models/tier_list_entry.dart';
@@ -786,6 +787,7 @@ Map<String, Object?> encodeMoodGrid(MoodGrid v) => <String, Object?>{
   'cols': encodeInt(v.cols),
   'createdAt': encodeDateTime(v.createdAt),
   'updatedAt': encodeDateTime(v.updatedAt),
+  'cellWidth': encodeInt(v.cellWidth),
   'captionTemplate': v.captionTemplate,
   'cellLabelTemplate': v.cellLabelTemplate,
 };
@@ -799,6 +801,7 @@ MoodGrid decodeMoodGrid(Object? raw) {
     cols: decodeInt(o['cols']),
     createdAt: decodeDateTime(o['createdAt']),
     updatedAt: decodeDateTime(o['updatedAt']),
+    cellWidth: decodeInt(o['cellWidth']),
     captionTemplate: o['captionTemplate'] as String?,
     cellLabelTemplate: o['cellLabelTemplate'] as String?,
   );
@@ -904,6 +907,7 @@ Map<String, Object?> encodeTag(Tag v) => <String, Object?>{
   'color': encodeIntOrNull(v.color),
   'textColor': encodeIntOrNull(v.textColor),
   'sortOrder': encodeInt(v.sortOrder),
+  'folderId': encodeIntOrNull(v.folderId),
 };
 
 Tag decodeTag(Object? raw) {
@@ -915,6 +919,28 @@ Tag decodeTag(Object? raw) {
     color: decodeIntOrNull(o['color']),
     textColor: decodeIntOrNull(o['textColor']),
     sortOrder: decodeInt(o['sortOrder']),
+    folderId: decodeIntOrNull(o['folderId']),
+  );
+}
+
+Map<String, Object?> encodeTagFolder(TagFolder v) => <String, Object?>{
+  'id': encodeInt(v.id),
+  'name': v.name,
+  'createdAt': encodeInt(v.createdAt),
+  'color': encodeIntOrNull(v.color),
+  'sortOrder': encodeInt(v.sortOrder),
+  'collapsed': v.collapsed,
+};
+
+TagFolder decodeTagFolder(Object? raw) {
+  final Map<String, Object?> o = asObject(raw);
+  return TagFolder(
+    id: decodeInt(o['id']),
+    name: o['name'] as String,
+    createdAt: decodeInt(o['createdAt']),
+    color: decodeIntOrNull(o['color']),
+    sortOrder: decodeInt(o['sortOrder']),
+    collapsed: o['collapsed'] as bool,
   );
 }
 

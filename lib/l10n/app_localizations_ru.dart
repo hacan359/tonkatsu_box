@@ -2136,6 +2136,26 @@ class SRu extends S {
   String get tagTextColor => 'Цвет текста';
 
   @override
+  String get tagFolderNew => 'Новая папка';
+
+  @override
+  String get tagFolderRename => 'Переименовать папку';
+
+  @override
+  String get tagFolderDelete => 'Удалить папку';
+
+  @override
+  String tagFolderDeleteConfirm(String name) {
+    return 'Удалить папку «$name»? Теги останутся, но уже без папки.';
+  }
+
+  @override
+  String get tagFolderMove => 'В папку';
+
+  @override
+  String get tagFolderNone => 'Без папки';
+
+  @override
   String get tagCreated => 'Тег создан';
 
   @override

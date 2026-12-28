@@ -15,6 +15,7 @@ import 'package:core/models/media_type.dart';
 import 'package:core/models/movie.dart';
 import 'package:core/models/platform.dart';
 import 'package:core/models/tag.dart';
+import 'package:core/models/tag_folder.dart';
 import 'package:core/models/tier_list.dart';
 import 'package:core/models/tv_episode.dart';
 import 'package:core/models/tv_season.dart';
@@ -1586,6 +1587,44 @@ void main() {
         expect(s1['season_number'], equals(1));
         expect(s1['name'], equals('Season 1'));
         expect(s1['episode_count'], equals(10));
+      });
+
+      test('should export the folder of a filed tag', () async {
+        when(() => mockTvShowDao.getTvSeasonsByShowId(any(), any()))
+            .thenAnswer((_) async => <TvSeason>[]);
+        when(() => mockTagDao.getAll()).thenAnswer((_) async => <Tag>[
+              createTestTag(id: 4, name: 'RPG', folderId: 7),
+              createTestTag(id: 5, name: 'Loose', sortOrder: 1),
+            ]);
+        when(() => mockTagDao.getTagIdsForItems(any<List<int>>()))
+            .thenAnswer((_) async => <int, List<int>>{
+                  1: <int>[4, 5],
+                });
+        when(() => mockTagDao.getFolders()).thenAnswer((_) async =>
+            <TagFolder>[createTestTagFolder(id: 7, name: 'Genres', color: 9)]);
+
+        final ExportService sutMedia = ExportService(
+          canvasRepository: mockCanvasRepo,
+          imageCacheService: mockImageCache,
+          database: mockDatabase,
+        );
+        final List<CollectionItem> items = <CollectionItem>[
+          createTestCollectionItem(
+            id: 1,
+            mediaType: MediaType.tvShow,
+            externalId: 1399,
+            platformId: null,
+            tvShow: const TvShow(tmdbId: 1399, title: 'GoT'),
+          ),
+        ];
+
+        final XcollFile xcoll =
+            await sutMedia.createFullExport(createTestCollection(), items, 1);
+
+        final List<Map<String, dynamic>> tags = xcoll.tags!;
+        expect(tags.first['folder'], 'Genres');
+        expect(tags.first['folder_color'], 9);
+        expect(tags.last.containsKey('folder'), isFalse);
       });
 
       test('не должен включить tv_seasons когда сезонов нет', () async {

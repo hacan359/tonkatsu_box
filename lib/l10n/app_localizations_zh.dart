@@ -1975,6 +1975,26 @@ class SZh extends S {
   String get tagTextColor => '文字颜色';
 
   @override
+  String get tagFolderNew => '新建文件夹';
+
+  @override
+  String get tagFolderRename => '重命名文件夹';
+
+  @override
+  String get tagFolderDelete => '删除文件夹';
+
+  @override
+  String tagFolderDeleteConfirm(String name) {
+    return '删除文件夹「$name」？其中的标签会保留，但不再属于任何文件夹。';
+  }
+
+  @override
+  String get tagFolderMove => '移到文件夹';
+
+  @override
+  String get tagFolderNone => '无文件夹';
+
+  @override
   String get tagCreated => '标签已创建';
 
   @override

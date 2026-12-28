@@ -180,6 +180,55 @@ void main() {
       expect(cleared.captionTemplate, '{{year}}');
     });
 
+    test('round-trips cellWidth through toDb / fromDb', () {
+      final MoodGrid grid = MoodGrid(
+        id: 1,
+        name: 'Wide',
+        rows: 1,
+        cols: 1,
+        cellWidth: 200,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+      );
+      expect(MoodGrid.fromDb(grid.toDb()).cellWidth, 200);
+    });
+
+    test('round-trips cellWidth through toExport / fromExport', () {
+      final MoodGrid grid = MoodGrid(
+        id: 1,
+        name: 'Wide',
+        rows: 1,
+        cols: 1,
+        cellWidth: 200,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+      );
+      expect(MoodGrid.fromExport(grid.toExport()).cellWidth, 200);
+    });
+
+    test('fromExport falls back to the default width', () {
+      final MoodGrid restored = MoodGrid.fromExport(<String, dynamic>{
+        'name': 'Old backup',
+        'rows': 1,
+        'cols': 1,
+      });
+      expect(restored.cellWidth, kDefaultMoodGridCellWidth);
+    });
+
+    test('copyWith updates cellWidth and keeps it otherwise', () {
+      final MoodGrid grid = MoodGrid(
+        id: 1,
+        name: 'a',
+        rows: 1,
+        cols: 1,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+      );
+      final MoodGrid wide = grid.copyWith(cellWidth: 200);
+      expect(wide.cellWidth, 200);
+      expect(wide.copyWith(name: 'b').cellWidth, 200);
+    });
+
     test('equality is based on id', () {
       final MoodGrid a = MoodGrid(
         id: 1,

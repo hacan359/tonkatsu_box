@@ -125,6 +125,22 @@ class MoodGridDao {
     );
   }
 
+  Future<void> setCellWidth(int id, int cellWidth) async {
+    if (cellWidth < 1) {
+      throw ArgumentError.value(cellWidth, 'cellWidth', 'must be >= 1');
+    }
+    final Database db = await _getDatabase();
+    await db.update(
+      'mood_grids',
+      <String, dynamic>{
+        'cell_width': cellWidth,
+        'updated_at': DateTime.now().millisecondsSinceEpoch ~/ 1000,
+      },
+      where: 'id = ?',
+      whereArgs: <Object?>[id],
+    );
+  }
+
   /// Renames a grid and bumps `updated_at`.
   Future<void> renameMoodGrid(int id, String name) async {
     final Database db = await _getDatabase();

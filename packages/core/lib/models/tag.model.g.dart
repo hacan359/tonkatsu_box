@@ -10,8 +10,10 @@ mixin _$TagCopyWith {
     int? color,
     int? textColor,
     int? sortOrder,
+    int? folderId,
     bool clearColor = false,
     bool clearTextColor = false,
+    bool clearFolderId = false,
   }) {
     final Tag self = this as Tag;
     return Tag(
@@ -21,6 +23,7 @@ mixin _$TagCopyWith {
       color: clearColor ? null : (color ?? self.color),
       textColor: clearTextColor ? null : (textColor ?? self.textColor),
       sortOrder: sortOrder ?? self.sortOrder,
+      folderId: clearFolderId ? null : (folderId ?? self.folderId),
     );
   }
 }

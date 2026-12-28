@@ -27,6 +27,7 @@ import '../providers/collection_covers_provider.dart';
 import '../widgets/collection_screen/collection_error_state.dart';
 import '../providers/collections_provider.dart';
 import '../providers/global_tags_provider.dart';
+import '../providers/tag_folders_provider.dart';
 import '../providers/item_tags_provider.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../widgets/collection_card.dart';
@@ -662,6 +663,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // Import writes tags straight through the DAO, so the in-memory tag
       // state must be rebuilt.
       ref.invalidate(globalTagsProvider);
+      ref.invalidate(tagFoldersProvider);
       ref.invalidate(itemTagsProvider);
 
       final StringBuffer message = StringBuffer(

@@ -2124,6 +2124,26 @@ class SPt extends S {
   String get tagTextColor => 'Cor do texto';
 
   @override
+  String get tagFolderNew => 'Nova pasta';
+
+  @override
+  String get tagFolderRename => 'Renomear pasta';
+
+  @override
+  String get tagFolderDelete => 'Excluir pasta';
+
+  @override
+  String tagFolderDeleteConfirm(String name) {
+    return 'Excluir a pasta \"$name\"? As tags dela continuam, sem pasta.';
+  }
+
+  @override
+  String get tagFolderMove => 'Mover para pasta';
+
+  @override
+  String get tagFolderNone => 'Sem pasta';
+
+  @override
   String get tagCreated => 'Tag criada';
 
   @override

@@ -10,6 +10,7 @@ mixin _$MoodGridCopyWith {
     int? cols,
     DateTime? createdAt,
     DateTime? updatedAt,
+    int? cellWidth,
     String? captionTemplate,
     String? cellLabelTemplate,
     bool clearCaptionTemplate = false,
@@ -23,6 +24,7 @@ mixin _$MoodGridCopyWith {
       cols: cols ?? self.cols,
       createdAt: createdAt ?? self.createdAt,
       updatedAt: updatedAt ?? self.updatedAt,
+      cellWidth: cellWidth ?? self.cellWidth,
       captionTemplate: clearCaptionTemplate
           ? null
           : (captionTemplate ?? self.captionTemplate),

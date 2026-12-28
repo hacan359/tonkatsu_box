@@ -150,4 +150,13 @@ class RemoteMoodGridDao implements MoodGridDao {
     );
     return;
   }
+
+  @override
+  Future<void> setCellWidth(int id, int cellWidth) async {
+    await _transport.call('MoodGridDao', 'setCellWidth', <String, Object?>{
+      'id': encodeInt(id),
+      'cellWidth': encodeInt(cellWidth),
+    });
+    return;
+  }
 }

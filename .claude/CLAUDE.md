@@ -190,7 +190,7 @@ packages/core/lib/database/
     ├── migration_registry.dart    # .all (v1..N), .pending(from), .latestVersion
     ├── migration_runner.dart      # Replay + MigrationFailure reporting
     ├── migration_v1.dart          # Base schema — start of the chain
-    └── migration_vN.dart          # One file per version (currently up to v60)
+    └── migration_vN.dart          # One file per version (currently up to v71)
 ```
 
 #### ⚠️ CARDINAL RULE: existing migrations are IMMUTABLE

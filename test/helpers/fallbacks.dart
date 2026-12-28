@@ -68,6 +68,7 @@ void registerAllFallbacks() {
 
   registerFallbackValue(<TierDefinition>[]);
   registerFallbackValue(<TagSeed>[]);
+  registerFallbackValue(<TagFolderSeed>[]);
 
   registerFallbackValue(const RaGameProgress(
     gameId: 0,

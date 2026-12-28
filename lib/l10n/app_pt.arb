@@ -1017,6 +1017,17 @@
   "tagNone": "Sem tags",
   "tagPickerTitle": "Selecionar tags",
   "tagTextColor": "Cor do texto",
+  "tagFolderNew": "Nova pasta",
+  "tagFolderRename": "Renomear pasta",
+  "tagFolderDelete": "Excluir pasta",
+  "tagFolderDeleteConfirm": "Excluir a pasta \"{name}\"? As tags dela continuam, sem pasta.",
+  "@tagFolderDeleteConfirm": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "tagFolderMove": "Mover para pasta",
+  "tagFolderNone": "Sem pasta",
   "tagCreated": "Tag criada",
   "tagRenamed": "Tag renomeada",
   "tagDeleted": "Tag excluída",

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:core/database/dao/global_tag_dao.dart';
 import 'package:core/models/calendar_entry.dart';
 import 'package:core/models/calendar_recurrence.dart';
 import 'package:core/models/collection_item.dart';
@@ -522,7 +523,45 @@ void main() {
           )).called(1);
     });
 
-    test('restores mood grids with both templates and cell data', () async {
+    test('restores tag folders ahead of the tags that sit in them', () async {
+      final MockGlobalTagDao tagDao = MockGlobalTagDao();
+      final List<String> calls = <String>[];
+      when(() => database.globalTagDao).thenReturn(tagDao);
+      when(() => tagDao.resolveOrCreateFolders(any())).thenAnswer((_) async {
+        calls.add('folders');
+        return <String, int>{};
+      });
+      when(() => tagDao.resolveOrCreateAll(any())).thenAnswer((_) async {
+        calls.add('tags');
+        return <String, int>{};
+      });
+
+      final Uint8List zip = writeZip(<String, String>{
+        // Archive order must not decide the restore order.
+        'tags.json': '[{"name":"RPG","color":1,"folder":"Genres",'
+            '"folder_color":7},{"name":"Loose"}]',
+        'tag_folders.json': '[{"name":"Genres","color":7},'
+            '{"name":"Empty","color":null},{"color":3}]',
+      });
+      await makeService().restoreFromBackup(zipBytes: zip);
+
+      expect(calls, <String>['folders', 'tags']);
+      final Iterable<TagFolderSeed> folders =
+          verify(() => tagDao.resolveOrCreateFolders(captureAny()))
+              .captured
+              .single as Iterable<TagFolderSeed>;
+      expect(folders, <TagFolderSeed>[
+        (name: 'Genres', color: 7),
+        (name: 'Empty', color: null),
+      ]);
+      final Iterable<TagSeed> seeds =
+          verify(() => tagDao.resolveOrCreateAll(captureAny())).captured.single
+              as Iterable<TagSeed>;
+      expect(seeds.map((TagSeed s) => s.folder), <String?>['Genres', null]);
+      expect(seeds.first.folderColor, 7);
+    });
+
+    test('restores mood grids with cell width, both templates and cell data', () async {
       final MockMoodGridDao moodDao = MockMoodGridDao();
       final MoodGrid created = MoodGrid(
         id: 5,
@@ -543,6 +582,7 @@ void main() {
           MoodGridCell(id: 101, gridId: 5, position: 1),
         ],
       );
+      when(() => moodDao.setCellWidth(any(), any())).thenAnswer((_) async {});
       when(() => moodDao.setCaptionTemplate(any(), any()))
           .thenAnswer((_) async {});
       when(() => moodDao.setCellLabelTemplate(any(), any()))
@@ -557,6 +597,7 @@ void main() {
           )).thenAnswer((_) async {});
 
       const String moodGridsJson = '[{"name":"Mood","rows":1,"cols":2,'
+          '"cell_width":200,'
           '"caption_template":"{{name}}",'
           '"cell_label_template":"{{name}} {{year}}",'
           '"created_at":1700000000,"updated_at":1700000000,'
@@ -578,6 +619,7 @@ void main() {
       );
       await service.restoreFromBackup(zipBytes: path);
 
+      verify(() => moodDao.setCellWidth(5, 200)).called(1);
       verify(() => moodDao.setCaptionTemplate(5, '{{name}}')).called(1);
       verify(() => moodDao.setCellLabelTemplate(5, '{{name}} {{year}}'))
           .called(1);

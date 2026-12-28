@@ -19,6 +19,7 @@ import 'package:core/models/profile.dart';
 import 'package:core/models/ra_game_progress.dart';
 import 'package:core/models/ra_user_profile.dart';
 import 'package:core/models/tag.dart';
+import 'package:core/models/tag_folder.dart';
 import 'package:core/models/tier_definition.dart';
 import 'package:core/models/tier_list.dart';
 import 'package:core/models/tier_list_entry.dart';
@@ -642,6 +643,7 @@ Tag createTestTag({
   int? color,
   int? textColor,
   int sortOrder = 0,
+  int? folderId,
   int createdAt = 1700000000,
 }) {
   return Tag(
@@ -650,6 +652,25 @@ Tag createTestTag({
     color: color,
     textColor: textColor,
     sortOrder: sortOrder,
+    folderId: folderId,
+    createdAt: createdAt,
+  );
+}
+
+TagFolder createTestTagFolder({
+  int id = 1,
+  String name = 'Genres',
+  int? color,
+  int sortOrder = 0,
+  bool collapsed = false,
+  int createdAt = 1700000000,
+}) {
+  return TagFolder(
+    id: id,
+    name: name,
+    color: color,
+    sortOrder: sortOrder,
+    collapsed: collapsed,
     createdAt: createdAt,
   );
 }

@@ -20,7 +20,6 @@ class MoodGridExportView extends StatelessWidget {
     required this.grid,
     required this.cells,
     required this.mediaByPosition,
-    this.cellWidth = 140,
     super.key,
   });
 
@@ -28,7 +27,6 @@ class MoodGridExportView extends StatelessWidget {
   final MoodGrid grid;
   final List<MoodGridCell> cells;
   final Map<int, MoodGridCellMedia> mediaByPosition;
-  final double cellWidth;
 
   static const double _captionWidth = 240;
 
@@ -45,7 +43,7 @@ class MoodGridExportView extends StatelessWidget {
     };
     // Mirrors the row layout below: xs padding per cell, fixed-width
     // captions block, lg container padding.
-    final double cellsWidth = (cellWidth + 2 * AppSpacing.xs) * grid.cols;
+    final double cellsWidth = (grid.cellWidth + 2 * AppSpacing.xs) * grid.cols;
     final double width = math.max(
       cellsWidth + 2 * AppSpacing.lg + (showCaptions ? _captionWidth : 0),
       _minWidth,
@@ -118,12 +116,12 @@ class MoodGridExportView extends StatelessWidget {
 
   Widget _buildCell(MoodGridCell? cell) {
     if (cell == null || cell.isEmpty) {
-      return SizedBox(width: cellWidth);
+      return SizedBox(width: grid.cellWidth.toDouble());
     }
     return MoodGridCellWidget(
       cell: cell,
       media: mediaByPosition[cell.position] ?? MoodGridCellMedia.empty,
-      width: cellWidth,
+      width: grid.cellWidth.toDouble(),
     );
   }
 

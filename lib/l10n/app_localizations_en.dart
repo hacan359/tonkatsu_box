@@ -2094,6 +2094,26 @@ class SEn extends S {
   String get tagTextColor => 'Text color';
 
   @override
+  String get tagFolderNew => 'New folder';
+
+  @override
+  String get tagFolderRename => 'Rename folder';
+
+  @override
+  String get tagFolderDelete => 'Delete folder';
+
+  @override
+  String tagFolderDeleteConfirm(String name) {
+    return 'Delete folder \"$name\"? Its tags stay, outside any folder.';
+  }
+
+  @override
+  String get tagFolderMove => 'Move to folder';
+
+  @override
+  String get tagFolderNone => 'No folder';
+
+  @override
   String get tagCreated => 'Tag created';
 
   @override

@@ -109,6 +109,22 @@ class MoodGridDetailNotifier
     );
   }
 
+  Future<void> setCellWidth(int cellWidth) async {
+    final MoodGridDetailState? current = state.valueOrNull;
+    if (current == null) return;
+    // State first: the next stepper tap reads the width from it, and over
+    // /rpc a tap can land before the previous write has returned.
+    state = AsyncData<MoodGridDetailState>(
+      current.copyWith(
+        grid: current.grid.copyWith(
+          cellWidth: cellWidth,
+          updatedAt: DateTime.now(),
+        ),
+      ),
+    );
+    await _dao.setCellWidth(arg, cellWidth);
+  }
+
   Future<void> _setTemplate(
     String? template,
     Future<void> Function(int id, String? template) persist,

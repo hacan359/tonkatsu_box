@@ -68,10 +68,5 @@ void main() {
       final List<Map<String, Object?>> rows = await db.query('item_marks');
       expect(rows.single['user_rating'], isNull);
     });
-
-    test('should be the last migration in the registry', () {
-      expect(MigrationRegistry.all.last, isA<MigrationV69>());
-      expect(MigrationRegistry.latestVersion, 69);
-    });
   });
 }

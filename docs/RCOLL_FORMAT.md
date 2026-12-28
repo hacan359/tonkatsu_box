@@ -181,7 +181,7 @@ Includes everything from light export plus `canvas`, `images`, and `media`:
 | canvas | object | no | Collection-level canvas (full only) |
 | images | object | no | Base64 cover images (full only) |
 | media | object | no | Embedded Game/Movie/TvShow/VisualNovel/Manga/Anime/Book/TvSeason/TvEpisode data for offline import (full only) |
-| tags | array | no | Global tag definitions used by the collection's items (full only). Each: `{ name, color?, text_color?, sort_order }` |
+| tags | array | no | Global tag definitions used by the collection's items (full only). Each: `{ name, color?, text_color?, sort_order, folder?, folder_color? }` |
 | tracker_data | array | no | Tracker progress data for games (full + user_data only). Each entry is a `tracker_game_data` row: `{ tracker_type, game_id, tracker_game_id, achievements_earned, achievements_total, ... }` |
 
 ### Item Object
@@ -399,6 +399,10 @@ Contains the global tag definitions used by the exported collection's items. Onl
 | color | int? | Tag background color (0xAARRGGBB int), null for default |
 | text_color | int? | Tag label text color (0xAARRGGBB int), null for default |
 | sort_order | int | Display order |
+| folder | string? | Name of the tag's folder; absent when the tag sits outside any folder |
+| folder_color | int? | Folder color (0xAARRGGBB int), written together with `folder` |
+
+A tag created on import lands in its `folder`, which is created with `folder_color` when missing (matched case-insensitively). A tag that already exists keeps the folder it has.
 
 Item-tag assignments are stored per-item via the `tag_names` array (see Item Object); the legacy single `tag_name` field is still written and accepted. On import, names are resolved case-insensitively into the global tag set (missing tags are created with the exported colors), then item links are written into the `item_tags` junction. The `tag_names` order carries the item's manual tag arrangement: when it differs from the global tag order, explicit per-item positions are written on import, otherwise the item keeps following the global sort.
 

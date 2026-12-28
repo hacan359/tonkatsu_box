@@ -13,6 +13,7 @@ class Tag with _$TagCopyWith {
     this.color,
     this.textColor,
     this.sortOrder = 0,
+    this.folderId,
   });
 
   factory Tag.fromDb(Map<String, dynamic> row) {
@@ -22,6 +23,7 @@ class Tag with _$TagCopyWith {
       color: row['color'] as int?,
       textColor: row['text_color'] as int?,
       sortOrder: row['sort_order'] as int? ?? 0,
+      folderId: row['folder_id'] as int?,
       createdAt: row['created_at'] as int,
     );
   }
@@ -54,6 +56,10 @@ class Tag with _$TagCopyWith {
   /// Manual ordering in the tag manager.
   final int sortOrder;
 
+  /// `null` means the tag sits outside every folder.
+  @Clearable()
+  final int? folderId;
+
   /// Creation time (unix timestamp in seconds).
   final int createdAt;
 
@@ -65,6 +71,7 @@ class Tag with _$TagCopyWith {
       'color': color,
       'text_color': textColor,
       'sort_order': sortOrder,
+      'folder_id': folderId,
       'created_at': createdAt,
     };
   }

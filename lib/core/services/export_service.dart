@@ -14,6 +14,7 @@ import 'package:core/models/item_mark.dart';
 import 'package:core/models/media_type.dart';
 import 'package:core/models/platform.dart' as model;
 import 'package:core/models/tag.dart';
+import 'package:core/models/tag_folder.dart';
 import 'package:core/models/tier_definition.dart';
 import 'package:core/models/tier_list.dart';
 import 'package:core/models/tier_list_entry.dart';
@@ -828,8 +829,12 @@ class ExportService {
       ];
     }).toList();
 
+    final List<TagFolder> folders =
+        usedTags.any((Tag tag) => tag.folderId != null)
+        ? await db.globalTagDao.getFolders()
+        : const <TagFolder>[];
     return _TagExportResult(
-      tags: usedTags.map((Tag tag) => tag.toExport()).toList(),
+      tags: exportTagsWithFolders(usedTags, folders),
       itemTagNames: itemTagNames,
     );
   }

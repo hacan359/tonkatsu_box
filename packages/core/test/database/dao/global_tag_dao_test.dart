@@ -1,8 +1,10 @@
 import 'package:core/database/dao/global_tag_dao.dart';
 import 'package:core/database/migrations/migration_v54.dart';
 import 'package:core/database/migrations/migration_v56.dart';
+import 'package:core/database/migrations/migration_v71.dart';
 import 'package:core/database/query_chunk.dart';
 import 'package:core/models/tag.dart';
+import 'package:core/models/tag_folder.dart';
 import 'package:test/test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -41,6 +43,7 @@ void main() {
           ''');
           await MigrationV54().migrate(database);
           await MigrationV56().migrate(database);
+          await MigrationV71().migrate(database);
         },
       ),
     );
@@ -48,6 +51,22 @@ void main() {
   });
 
   tearDown(() async => db.close());
+
+  TagSeed seed(
+    String name, {
+    int? color,
+    int? textColor,
+    String? folder,
+    int? folderColor,
+  }) {
+    return (
+      name: name,
+      color: color,
+      textColor: textColor,
+      folder: folder,
+      folderColor: folderColor,
+    );
+  }
 
   group('GlobalTagDao', () {
     group('create', () {
@@ -150,8 +169,8 @@ void main() {
         final Tag existing = await dao.create('RPG');
 
         final Map<String, int> ids = await dao.resolveOrCreateAll(<TagSeed>[
-          (name: 'rpg', color: 1, textColor: null),
-          (name: 'Инди', color: 5, textColor: 7),
+          seed('rpg', color: 1),
+          seed('Инди', color: 5, textColor: 7),
         ]);
 
         expect(ids['rpg'], existing.id);
@@ -161,12 +180,167 @@ void main() {
 
       test('creates duplicate seed names only once', () async {
         final Map<String, int> ids = await dao.resolveOrCreateAll(<TagSeed>[
-          (name: 'Horror', color: null, textColor: null),
-          (name: 'hOrRoR', color: null, textColor: null),
+          seed('Horror'),
+          seed('hOrRoR'),
         ]);
 
         expect(ids, hasLength(1));
         expect(await dao.getAll(), hasLength(1));
+      });
+
+      test('files a created tag into its seed folder', () async {
+        final Map<String, int> ids = await dao.resolveOrCreateAll(<TagSeed>[
+          seed('JRPG', folder: 'Genres', folderColor: 9),
+          seed('Roguelike', folder: 'genres'),
+        ]);
+
+        final List<TagFolder> folders = await dao.getFolders();
+        expect(folders.single.name, 'Genres');
+        expect(folders.single.color, 9);
+        expect((await dao.getById(ids['jrpg']!))?.folderId, folders.single.id);
+        expect(
+          (await dao.getById(ids['roguelike']!))?.folderId,
+          folders.single.id,
+        );
+      });
+
+      test('leaves an existing tag in the folder it already has', () async {
+        final TagFolder mine = await dao.createFolder('Mine');
+        final Tag existing = await dao.create('RPG', folderId: mine.id);
+
+        await dao.resolveOrCreateAll(<TagSeed>[
+          seed('rpg', folder: 'Theirs'),
+        ]);
+
+        expect((await dao.getById(existing.id))?.folderId, mine.id);
+        expect(await dao.getFolders(), hasLength(1));
+      });
+    });
+
+    group('tagSeedFromExport', () {
+      test('reads colors and the folder of an exported entry', () {
+        final TagSeed read = tagSeedFromExport(<String, dynamic>{
+          'name': 'ignored',
+          'color': 1,
+          'text_color': 2,
+          'folder': 'Genres',
+          'folder_color': 3,
+        }, 'RPG');
+
+        expect(read, seed('RPG', color: 1, textColor: 2, folder: 'Genres', folderColor: 3));
+      });
+
+      test('reads an entry written before folders existed', () {
+        expect(
+          tagSeedFromExport(<String, dynamic>{'name': 'RPG'}, 'RPG'),
+          seed('RPG'),
+        );
+      });
+    });
+
+    group('folders', () {
+      test('createFolder appends to the end of the manual order', () async {
+        final TagFolder first = await dao.createFolder('Genres', color: 3);
+        final TagFolder second = await dao.createFolder('Mood');
+
+        expect(first.sortOrder, 0);
+        expect(second.sortOrder, 1);
+        expect(
+          (await dao.getFolders()).map((TagFolder f) => f.name),
+          <String>['Genres', 'Mood'],
+        );
+        expect((await dao.getFolders()).first.color, 3);
+      });
+
+      test('createFolder adopts the row of a taken name', () async {
+        final TagFolder first = await dao.createFolder('Genres');
+        final TagFolder again = await dao.createFolder('Genres');
+
+        expect(again.id, first.id);
+        expect(await dao.getFolders(), hasLength(1));
+      });
+
+      test('rename, color and collapsed round-trip', () async {
+        final TagFolder folder = await dao.createFolder('Genres');
+
+        await dao.renameFolder(folder.id, 'Жанры');
+        await dao.updateFolderColor(folder.id, 42);
+        await dao.setFolderCollapsed(folder.id, true);
+
+        final TagFolder loaded = (await dao.getFolders()).single;
+        expect(loaded.name, 'Жанры');
+        expect(loaded.color, 42);
+        expect(loaded.collapsed, isTrue);
+      });
+
+      test('updateFolderColor clears with null', () async {
+        final TagFolder folder = await dao.createFolder('Genres', color: 1);
+
+        await dao.updateFolderColor(folder.id, null);
+
+        expect((await dao.getFolders()).single.color, isNull);
+      });
+
+      test('setFolderSortOrders persists a manual reorder', () async {
+        final TagFolder a = await dao.createFolder('A');
+        final TagFolder b = await dao.createFolder('B');
+
+        await dao.setFolderSortOrders(<int>[b.id, a.id]);
+
+        expect(
+          (await dao.getFolders()).map((TagFolder f) => f.id),
+          <int>[b.id, a.id],
+        );
+      });
+
+      test('setTagFolder files and unfiles a tag', () async {
+        final TagFolder folder = await dao.createFolder('Genres');
+        final Tag tag = await dao.create('RPG');
+
+        await dao.setTagFolder(tag.id, folder.id);
+        expect((await dao.getById(tag.id))?.folderId, folder.id);
+
+        await dao.setTagFolder(tag.id, null);
+        expect((await dao.getById(tag.id))?.folderId, isNull);
+      });
+
+      test('deleteFolder keeps its tags and unfiles them', () async {
+        final TagFolder folder = await dao.createFolder('Genres');
+        final TagFolder other = await dao.createFolder('Mood');
+        final Tag inside = await dao.create('RPG', folderId: folder.id);
+        final Tag elsewhere = await dao.create('Cozy', folderId: other.id);
+
+        await dao.deleteFolder(folder.id);
+
+        expect((await dao.getFolders()).single.id, other.id);
+        expect((await dao.getById(inside.id))?.folderId, isNull);
+        expect((await dao.getById(elsewhere.id))?.folderId, other.id);
+      });
+
+      test('resolveOrCreateFolders keeps existing folders as they are',
+          () async {
+        final TagFolder existing = await dao.createFolder('Genres', color: 1);
+
+        final Map<String, int> ids =
+            await dao.resolveOrCreateFolders(<TagFolderSeed>[
+          (name: 'genres', color: 7),
+          (name: 'Mood', color: 5),
+          (name: '  ', color: null),
+        ]);
+
+        final List<TagFolder> folders = await dao.getFolders();
+        expect(ids['genres'], existing.id);
+        expect(folders, hasLength(2));
+        expect(folders.first.color, 1);
+        expect(folders.last.name, 'Mood');
+        expect(folders.last.color, 5);
+      });
+
+      test('resolveOrCreateFolders with nothing to do returns empty', () async {
+        expect(
+          await dao.resolveOrCreateFolders(const <TagFolderSeed>[]),
+          isEmpty,
+        );
       });
     });
 

@@ -7,6 +7,66 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
 
 ## [Unreleased]
 
+### Added
+
+- **Tag folders**
+
+  The tag manager groups tags into folders. A folder has a name, a color and
+  a place in the manual order, and a tap on its header folds it. A tag sits
+  in one folder or in none: drag it under a folder header or pick the folder
+  from the tag's move menu. Deleting a folder keeps its tags. The tag picker
+  on a card shows the same folders. A search lists matching tags from every
+  folder with the folder name next to each. Backups and collection exports
+  carry the folders.
+
+  * packages/core/lib/database/migrations/migration_v71.dart (MigrationV71):
+    New: add `tag_folders` and `tags.folder_id`.
+  * packages/core/lib/models/tag_folder.dart (TagFolder,
+    exportTagsWithFolders): New.
+  * packages/core/lib/models/tag.dart (Tag.folderId): New.
+  * packages/core/lib/database/dao/global_tag_dao.dart
+    (GlobalTagDao.getFolders, GlobalTagDao.createFolder,
+    GlobalTagDao.renameFolder, GlobalTagDao.updateFolderColor,
+    GlobalTagDao.setFolderCollapsed, GlobalTagDao.deleteFolder,
+    GlobalTagDao.setFolderSortOrders, GlobalTagDao.setTagFolder,
+    GlobalTagDao.resolveOrCreateFolders, TagFolderSeed, tagSeedFromExport):
+    New.
+  * packages/core/lib/database/dao/global_tag_dao.dart (TagSeed,
+    GlobalTagDao.create, GlobalTagDao.resolveOrCreateAll): Take the folder
+    of a tag to create.
+  * packages/core/lib/rpc/generated/global_tag_dao.remote.rpc.dart,
+    global_tag_dao.dispatch.rpc.dart, model_codecs.rpc.dart: Regenerated.
+  * lib/features/collections/providers/tag_folders_provider.dart
+    (tagFoldersProvider, TagFoldersNotifier): New.
+  * lib/features/collections/providers/global_tags_provider.dart
+    (GlobalTagsNotifier.setFolder, GlobalTagsNotifier.clearFolder): New.
+  * lib/features/collections/helpers/tag_folder_layout.dart
+    (buildTagListEntries, moveTagListEntry): New.
+  * lib/features/collections/widgets/tag_folder_row.dart (TagFolderRow,
+    TagFolderActions, TagFolderMenuButton): New.
+  * lib/features/collections/widgets/tag_search_list.dart
+    (TagSearchList.manageFolders, TagSearchList.rowBuilder): Group rows by
+    folder; hand a row its folder name while a query is typed.
+  * lib/features/collections/widgets/tag_row.dart (TagRow.folderHint,
+    TagRow.folderButton, TagNameDialog, TagEditActions.applyPickedColor):
+    New; `TagNameDialog` replaces the private rename dialog.
+  * lib/features/collections/widgets/tag_management_dialog.dart
+    (_TagManagementDialogState), tag_picker_dialog.dart
+    (_TagPickerDialogState): Show folders.
+  * lib/core/services/backup_service.dart (BackupService._restoreTagFolders):
+    New. (BackupService._restoreTags): Read the folder of a tag. The backup
+    gains `tag_folders.json`.
+  * lib/core/services/export_service.dart (ExportService._collectTagData),
+    import_service.dart (ImportService._importTags): Tag entries of a
+    collection export carry their folder.
+  * lib/features/collections/screens/collection_screen.dart, home_screen.dart,
+    lib/features/settings/screens/settings_screen.dart: Reload folders after
+    an import or a restore.
+  * lib/l10n/app_en.arb, app_es.arb, app_fr.arb, app_pt.arb, app_ru.arb,
+    app_zh.arb: Add `tagFolderNew`, `tagFolderRename`, `tagFolderDelete`,
+    `tagFolderDeleteConfirm`, `tagFolderMove`, `tagFolderNone`.
+  * docs/RCOLL_FORMAT.md: Describe `folder` and `folder_color` of a tag.
+
 ### Changed
 
 - **Import screens share one layout and one completion path**
@@ -159,6 +219,46 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
 
   * lib/shared/widgets/collection_picker_dialog.dart
     (_CollectionPickerContentState): Autofocus the search field.
+
+### Fixed
+
+- **Mood grid keeps its cell size**
+
+  A mood grid opens with the cell size it was left at, and the exported
+  image uses that size. Backups carry it.
+
+  * packages/core/lib/database/migrations/migration_v70.dart (MigrationV70):
+    New: add `mood_grids.cell_width`.
+  * packages/core/lib/models/mood_grid.dart (MoodGrid.cellWidth,
+    kDefaultMoodGridCellWidth): New.
+  * packages/core/lib/database/dao/mood_grid_dao.dart
+    (MoodGridDao.setCellWidth): New.
+  * packages/core/lib/rpc/generated/mood_grid_dao.remote.rpc.dart,
+    mood_grid_dao.dispatch.rpc.dart, model_codecs.rpc.dart: Regenerated.
+  * lib/features/mood_grids/providers/mood_grid_detail_provider.dart
+    (MoodGridDetailNotifier.setCellWidth): New.
+  * lib/features/mood_grids/screens/mood_grid_detail_screen.dart
+    (_MoodGridDetailScreenState): Read and store the size through the
+    provider.
+  * lib/features/mood_grids/widgets/mood_grid_view.dart (MoodGridView),
+    mood_grid_export_view.dart (MoodGridExportView): Take the cell width
+    from the grid; the `cellWidth` parameter is gone.
+  * lib/core/services/backup_service.dart (BackupService._restoreMoodGrids):
+    Restore the cell width.
+
+- **Mood grid steppers show a three-digit value on one line**
+
+  * lib/features/mood_grids/screens/mood_grid_detail_screen.dart (_Stepper):
+    The value box widens with its number.
+
+- **Web: the page keeps its scale when a text field takes focus**
+
+  In a phone browser, focusing a text field leaves the page at its scale.
+  Pinch zoom is off.
+
+  * lib/core/services/viewport_lock.dart (lockViewportScale): New.
+  * lib/core/services/platform_init_web.dart (initPlatform): Lock the
+    viewport scale at startup.
 
 ## [0.47.0] - 2026-12-07
 

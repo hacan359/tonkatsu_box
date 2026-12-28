@@ -2131,6 +2131,26 @@ class SFr extends S {
   String get tagTextColor => 'Couleur du texte';
 
   @override
+  String get tagFolderNew => 'Nouveau dossier';
+
+  @override
+  String get tagFolderRename => 'Renommer le dossier';
+
+  @override
+  String get tagFolderDelete => 'Supprimer le dossier';
+
+  @override
+  String tagFolderDeleteConfirm(String name) {
+    return 'Supprimer le dossier \"$name\"? Ses tags sont conservés, sans dossier.';
+  }
+
+  @override
+  String get tagFolderMove => 'Déplacer vers un dossier';
+
+  @override
+  String get tagFolderNone => 'Sans dossier';
+
+  @override
   String get tagCreated => 'Tag créé';
 
   @override

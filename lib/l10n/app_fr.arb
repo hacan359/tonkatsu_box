@@ -882,6 +882,17 @@
   "tagAssign": "Assigner les tags",
   "tagNone": "Pas de tags",
   "tagTextColor": "Couleur du texte",
+  "tagFolderNew": "Nouveau dossier",
+  "tagFolderRename": "Renommer le dossier",
+  "tagFolderDelete": "Supprimer le dossier",
+  "tagFolderDeleteConfirm": "Supprimer le dossier \"{name}\"? Ses tags sont conservés, sans dossier.",
+  "@tagFolderDeleteConfirm": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "tagFolderMove": "Déplacer vers un dossier",
+  "tagFolderNone": "Sans dossier",
   "tagCreated": "Tag créé",
   "tagRenamed": "Tag renommé",
   "tagDeleted": "Tag supprimé",

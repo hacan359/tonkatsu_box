@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:core/models/collection_item.dart';
 import 'package:core/models/mood_grid_cell.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,14 +40,9 @@ class MoodGridDetailScreen extends ConsumerStatefulWidget {
 class _MoodGridDetailScreenState extends ConsumerState<MoodGridDetailScreen> {
   final GlobalKey _exportKey = GlobalKey();
 
-  static const double _defaultCellWidth = 140;
-  static const double _minCellWidth = 80;
-  static const double _maxCellWidth = 240;
-  static const double _cellWidthStep = 20;
-
-  /// Screen-only cell width; intentionally not persisted — reopening the
-  /// grid resets it to the default.
-  double _cellWidth = _defaultCellWidth;
+  static const int _minCellWidth = 80;
+  static const int _maxCellWidth = 240;
+  static const int _cellWidthStep = 20;
 
   /// Mounts the offscreen export view only while an export is running, so
   /// the duplicate cell tree doesn't cost layout/paint the rest of the time.
@@ -88,7 +85,6 @@ class _MoodGridDetailScreenState extends ConsumerState<MoodGridDetailScreen> {
                         grid: state.grid,
                         cells: state.cells,
                         mediaByPosition: state.mediaByPosition,
-                        cellWidth: _cellWidth,
                         onCellTap: (MoodGridCell c) => _pickItem(c),
                         onCellLabelTap: (MoodGridCell c) => _editLabel(c, l),
                         onCellContextMenu: (MoodGridCell c, Offset pos) =>
@@ -103,7 +99,6 @@ class _MoodGridDetailScreenState extends ConsumerState<MoodGridDetailScreen> {
                             grid: state.grid,
                             cells: state.cells,
                             mediaByPosition: state.mediaByPosition,
-                            cellWidth: _cellWidth,
                           ),
                         ),
                     ],
@@ -200,15 +195,23 @@ class _MoodGridDetailScreenState extends ConsumerState<MoodGridDetailScreen> {
         l: l,
       ),
     );
+    final int cellWidth = state.grid.cellWidth;
+    final MoodGridDetailNotifier notifier = ref.read(
+      moodGridDetailProvider(widget.gridId).notifier,
+    );
     final _Stepper size = _Stepper(
       label: l.moodGridCellSize,
-      value: _cellWidth.round(),
-      onDecrement: _cellWidth <= _minCellWidth
+      value: cellWidth,
+      onDecrement: cellWidth <= _minCellWidth
           ? null
-          : () => setState(() => _cellWidth = _cellWidth - _cellWidthStep),
-      onIncrement: _cellWidth >= _maxCellWidth
+          : () => notifier.setCellWidth(
+              math.max(cellWidth - _cellWidthStep, _minCellWidth),
+            ),
+      onIncrement: cellWidth >= _maxCellWidth
           ? null
-          : () => setState(() => _cellWidth = _cellWidth + _cellWidthStep),
+          : () => notifier.setCellWidth(
+              math.min(cellWidth + _cellWidthStep, _maxCellWidth),
+            ),
     );
 
     return Padding(
@@ -488,6 +491,10 @@ class _Stepper extends StatelessWidget {
   final VoidCallback? onIncrement;
   final bool stretch;
 
+  // Fits three digits; a larger text scale widens the box instead of
+  // wrapping the number onto a second line.
+  static const double _valueMinWidth = 36;
+
   _Stepper stretched() => _Stepper(
     label: label,
     value: value,
@@ -528,11 +535,12 @@ class _Stepper extends StatelessWidget {
               child: Text(label, style: AppTypography.bodySmall),
             ),
           _StepIcon(icon: Icons.remove, onPressed: onDecrement),
-          SizedBox(
-            width: 28,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: _valueMinWidth),
             child: Text(
               value.toString(),
               textAlign: TextAlign.center,
+              softWrap: false,
               style: AppTypography.body,
             ),
           ),

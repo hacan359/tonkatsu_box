@@ -1,4 +1,5 @@
 import 'package:core/models/tag.dart';
+import 'package:core/models/tag_folder.dart';
 import 'package:core/models/tag_sort_mode.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,9 +10,12 @@ import '../../../shared/constants/tag_sort_mode_ui.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/theme/app_typography.dart';
+import '../helpers/tag_folder_layout.dart';
 import '../providers/global_tags_provider.dart';
+import '../providers/tag_folders_provider.dart';
 import '../providers/tag_sort_provider.dart';
 import '../../../shared/widgets/glass_popup_menu.dart';
+import 'tag_folder_row.dart';
 
 /// The shared body of both tag dialogs: one field driving search and
 /// quick-create, the persisted sort mode, and the filtered tag list.
@@ -22,12 +26,18 @@ class TagSearchList extends ConsumerStatefulWidget {
     this.onSubmitExisting,
     this.onReorder,
     this.leading,
+    this.manageFolders = false,
     super.key,
   });
 
-  /// [reorderable] is true only in the unfiltered manual view with
-  /// [onReorder] set — the row then must mount its own drag listener.
-  final Widget Function(Tag tag, int index, bool reorderable) rowBuilder;
+  /// [reorderable] rows must mount their own drag listener: unfiltered manual
+  /// view with [onReorder] set. [folderHint] is set while a query is typed.
+  final Widget Function(
+    Tag tag,
+    int index,
+    bool reorderable,
+    String? folderHint,
+  ) rowBuilder;
 
   /// Called with the trimmed query; the field clears afterwards. Absent,
   /// the create row never appears and Enter cannot create.
@@ -42,6 +52,9 @@ class TagSearchList extends ConsumerStatefulWidget {
 
   /// Rendered before the search field (the manage dialog's color dot).
   final Widget? leading;
+
+  /// Folders are always shown; this adds creating, editing and dragging them.
+  final bool manageFolders;
 
   @override
   ConsumerState<TagSearchList> createState() => _TagSearchListState();
@@ -95,6 +108,8 @@ class _TagSearchListState extends ConsumerState<TagSearchList> {
     final AsyncValue<List<Tag>> tagsAsync = ref.watch(globalTagsProvider);
     final TagSortMode sortMode = ref.watch(tagSortModeProvider);
     final List<Tag> allTags = tagsAsync.valueOrNull ?? <Tag>[];
+    final List<TagFolder> folders =
+        ref.watch(tagFoldersProvider).valueOrNull ?? const <TagFolder>[];
     final String query = _query;
     final bool offerCreate = widget.onCreate != null &&
         query.isNotEmpty &&
@@ -135,6 +150,12 @@ class _TagSearchListState extends ConsumerState<TagSearchList> {
               ),
             ),
             const SizedBox(width: AppSpacing.xs),
+            if (widget.manageFolders)
+              IconButton(
+                tooltip: l.tagFolderNew,
+                icon: const Icon(Icons.create_new_folder_outlined, size: 20),
+                onPressed: () => TagFolderActions.create(context, ref),
+              ),
             GlassPopupMenuButton<TagSortMode>(
               tooltip: l.tagSortTooltip,
               icon: const Icon(Icons.sort_by_alpha, size: 20),
@@ -155,7 +176,7 @@ class _TagSearchListState extends ConsumerState<TagSearchList> {
         if (offerCreate) _buildCreateTile(l, query),
         Flexible(
           child: tagsAsync.when(
-            data: (List<Tag> tags) => _buildList(l, tags, sortMode),
+            data: (List<Tag> tags) => _buildList(l, tags, folders, sortMode),
             loading: () => const Padding(
               padding: EdgeInsets.all(AppSpacing.lg),
               child: CircularProgressIndicator(),
@@ -170,8 +191,20 @@ class _TagSearchListState extends ConsumerState<TagSearchList> {
     );
   }
 
-  Widget _buildList(S l, List<Tag> tags, TagSortMode sortMode) {
+  Widget _buildList(
+    S l,
+    List<Tag> tags,
+    List<TagFolder> folders,
+    TagSortMode sortMode,
+  ) {
     final String query = _query;
+    // A query searches across folders, so its result is one flat list.
+    if (query.isEmpty && folders.isNotEmpty) {
+      return _buildGroupedList(tags, folders, sortMode);
+    }
+    final Map<int, String> folderNames = <int, String>{
+      for (final TagFolder folder in folders) folder.id: folder.name,
+    };
     final String lowerQuery = query.toLowerCase();
     final List<Tag> filtered = query.isEmpty
         ? tags
@@ -205,8 +238,12 @@ class _TagSearchListState extends ConsumerState<TagSearchList> {
       return ListView.builder(
         shrinkWrap: true,
         itemCount: visible.length,
-        itemBuilder: (BuildContext context, int index) =>
-            widget.rowBuilder(visible[index], index, false),
+        itemBuilder: (BuildContext context, int index) => widget.rowBuilder(
+          visible[index],
+          index,
+          false,
+          folderNames[visible[index].folderId],
+        ),
       );
     }
     return ReorderableListView.builder(
@@ -220,8 +257,79 @@ class _TagSearchListState extends ConsumerState<TagSearchList> {
         onReorder(ids);
       },
       itemBuilder: (BuildContext context, int index) =>
-          widget.rowBuilder(visible[index], index, true),
+          widget.rowBuilder(visible[index], index, true, null),
     );
+  }
+
+  Widget _buildGroupedList(
+    List<Tag> tags,
+    List<TagFolder> folders,
+    TagSortMode sortMode,
+  ) {
+    final List<TagListEntry> entries = buildTagListEntries(
+      tags: tags,
+      folders: folders,
+      sortMode: sortMode,
+    );
+    final bool canReorder =
+        widget.onReorder != null && sortMode == TagSortMode.manual;
+
+    Widget buildEntry(int index) {
+      switch (entries[index]) {
+        case TagFolderEntry(:final TagFolder folder, :final int tagCount):
+          return TagFolderRow(
+            key: ValueKey<String>('folder-${folder.id}'),
+            folder: folder,
+            tagCount: tagCount,
+            editable: widget.manageFolders,
+            dragIndex: canReorder && widget.manageFolders ? index : null,
+          );
+        case TagEntry(:final Tag tag, :final bool inFolder):
+          return Padding(
+            key: ValueKey<String>('tag-${tag.id}'),
+            padding: EdgeInsets.only(left: inFolder ? AppSpacing.md : 0),
+            child: widget.rowBuilder(tag, index, canReorder, null),
+          );
+      }
+    }
+
+    if (!canReorder) {
+      return ListView.builder(
+        shrinkWrap: true,
+        itemCount: entries.length,
+        itemBuilder: (BuildContext context, int index) => buildEntry(index),
+      );
+    }
+    return ReorderableListView.builder(
+      shrinkWrap: true,
+      buildDefaultDragHandles: false,
+      itemCount: entries.length,
+      onReorderItem: (int oldIndex, int newIndex) => _applyMove(
+        moveTagListEntry(
+          entries: entries,
+          tags: tags,
+          oldIndex: oldIndex,
+          newIndex: newIndex,
+        ),
+      ),
+      itemBuilder: (BuildContext context, int index) => buildEntry(index),
+    );
+  }
+
+  Future<void> _applyMove(TagListMove move) async {
+    // Read before the await: the dialog can close while the write is pending.
+    final void Function(List<int> orderedIds)? onReorder = widget.onReorder;
+    switch (move) {
+      case FolderMove(:final List<int> folderOrder):
+        await ref.read(tagFoldersProvider.notifier).reorder(folderOrder);
+      case TagMove():
+        if (move.folderChanged) {
+          await ref
+              .read(globalTagsProvider.notifier)
+              .setFolder(move.tagId, move.folderId);
+        }
+        onReorder?.call(move.tagOrder);
+    }
   }
 
   Widget _buildCreateTile(S l, String query) {

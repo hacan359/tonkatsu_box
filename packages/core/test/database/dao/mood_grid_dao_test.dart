@@ -26,6 +26,7 @@ void main() {
         name TEXT NOT NULL,
         rows INTEGER NOT NULL DEFAULT 1,
         cols INTEGER NOT NULL DEFAULT 5,
+        cell_width INTEGER NOT NULL DEFAULT 140,
         caption_template TEXT,
         cell_label_template TEXT,
         created_at INTEGER NOT NULL DEFAULT (strftime('%s','now')),
@@ -118,6 +119,44 @@ void main() {
 
         final MoodGrid? loaded = await dao.getMoodGridById(grid.id);
         expect(loaded?.cellLabelTemplate, isNull);
+      });
+    });
+
+    group('setCellWidth', () {
+      test('a new grid starts at the default width', () async {
+        final MoodGrid grid = await dao.createMoodGrid(name: 'G');
+
+        final MoodGrid? loaded = await dao.getMoodGridById(grid.id);
+        expect(grid.cellWidth, kDefaultMoodGridCellWidth);
+        expect(loaded?.cellWidth, kDefaultMoodGridCellWidth);
+      });
+
+      test('stores the width for that grid only', () async {
+        final MoodGrid grid = await dao.createMoodGrid(name: 'G');
+        final MoodGrid other = await dao.createMoodGrid(name: 'Other');
+
+        await dao.setCellWidth(grid.id, 200);
+
+        expect((await dao.getMoodGridById(grid.id))?.cellWidth, 200);
+        expect(
+          (await dao.getMoodGridById(other.id))?.cellWidth,
+          kDefaultMoodGridCellWidth,
+        );
+      });
+
+      test('survives a resize', () async {
+        final MoodGrid grid = await dao.createMoodGrid(name: 'G');
+        await dao.setCellWidth(grid.id, 80);
+
+        await dao.resizeMoodGrid(grid.id, newRows: 2, newCols: 2);
+
+        expect((await dao.getMoodGridById(grid.id))?.cellWidth, 80);
+      });
+
+      test('rejects a non-positive width', () async {
+        final MoodGrid grid = await dao.createMoodGrid(name: 'G');
+
+        expect(() => dao.setCellWidth(grid.id, 0), throwsArgumentError);
       });
     });
 

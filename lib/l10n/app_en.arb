@@ -902,6 +902,17 @@
   "tagAssign": "Assign tags",
   "tagNone": "No tags",
   "tagTextColor": "Text color",
+  "tagFolderNew": "New folder",
+  "tagFolderRename": "Rename folder",
+  "tagFolderDelete": "Delete folder",
+  "tagFolderDeleteConfirm": "Delete folder \"{name}\"? Its tags stay, outside any folder.",
+  "@tagFolderDeleteConfirm": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "tagFolderMove": "Move to folder",
+  "tagFolderNone": "No folder",
   "tagCreated": "Tag created",
   "tagRenamed": "Tag renamed",
   "tagDeleted": "Tag deleted",

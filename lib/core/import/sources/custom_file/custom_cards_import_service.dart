@@ -447,7 +447,13 @@ class CustomCardsImportService {
         await _db.globalTagDao.resolveOrCreateAll(<TagSeed>[
       for (final (CustomCardEntry entry, _) in targets)
         for (final String name in entry.tags)
-          (name: name, color: null, textColor: null),
+          (
+            name: name,
+            color: null,
+            textColor: null,
+            folder: null,
+            folderColor: null,
+          ),
     ]);
 
     for (final (CustomCardEntry entry, int? itemId) in targets) {

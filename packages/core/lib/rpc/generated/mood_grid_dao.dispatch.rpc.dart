@@ -94,6 +94,13 @@ Future<Object?> dispatchMoodGridDao(
       );
       return null;
 
+    case 'setCellWidth':
+      await dao.setCellWidth(
+        decodeInt(args['id']),
+        decodeInt(args['cellWidth']),
+      );
+      return null;
+
     default:
       throw RpcCodecException('MoodGridDao has no method "$method"');
   }

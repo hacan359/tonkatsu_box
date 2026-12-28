@@ -2,6 +2,8 @@ import 'model_annotations.dart';
 
 part 'mood_grid.model.g.dart';
 
+const int kDefaultMoodGridCellWidth = 140;
+
 /// Visual grid of category-labelled cells, each holding zero or one media
 /// item. Not tied to any collection; travels only in full app backups.
 @generateCopyWith
@@ -13,6 +15,7 @@ class MoodGrid with _$MoodGridCopyWith {
     required this.cols,
     required this.createdAt,
     required this.updatedAt,
+    this.cellWidth = kDefaultMoodGridCellWidth,
     this.captionTemplate,
     this.cellLabelTemplate,
   });
@@ -23,6 +26,7 @@ class MoodGrid with _$MoodGridCopyWith {
       name: row['name'] as String,
       rows: row['rows'] as int,
       cols: row['cols'] as int,
+      cellWidth: row['cell_width'] as int,
       captionTemplate: row['caption_template'] as String?,
       cellLabelTemplate: row['cell_label_template'] as String?,
       createdAt: DateTime.fromMillisecondsSinceEpoch(
@@ -40,6 +44,9 @@ class MoodGrid with _$MoodGridCopyWith {
       name: json['name'] as String,
       rows: json['rows'] as int,
       cols: json['cols'] as int,
+      // Backups written before the column existed carry no width.
+      cellWidth:
+          (json['cell_width'] as num?)?.toInt() ?? kDefaultMoodGridCellWidth,
       captionTemplate: json['caption_template'] as String?,
       cellLabelTemplate: json['cell_label_template'] as String?,
       createdAt: DateTime.fromMillisecondsSinceEpoch(
@@ -60,6 +67,9 @@ class MoodGrid with _$MoodGridCopyWith {
 
   /// Column count (>= 1).
   final int cols;
+
+  /// Logical pixels; the exported image uses it as well as the screen.
+  final int cellWidth;
 
   final DateTime createdAt;
 
@@ -83,6 +93,7 @@ class MoodGrid with _$MoodGridCopyWith {
       'name': name,
       'rows': rows,
       'cols': cols,
+      'cell_width': cellWidth,
       'caption_template': captionTemplate,
       'cell_label_template': cellLabelTemplate,
       'created_at': createdAt.millisecondsSinceEpoch ~/ 1000,
@@ -96,6 +107,7 @@ class MoodGrid with _$MoodGridCopyWith {
       'name': name,
       'rows': rows,
       'cols': cols,
+      'cell_width': cellWidth,
       'caption_template': captionTemplate,
       'cell_label_template': cellLabelTemplate,
       'created_at': createdAt.millisecondsSinceEpoch ~/ 1000,

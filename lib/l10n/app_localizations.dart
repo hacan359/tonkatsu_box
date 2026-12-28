@@ -3761,6 +3761,42 @@ abstract class S {
   /// **'Text color'**
   String get tagTextColor;
 
+  /// No description provided for @tagFolderNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get tagFolderNew;
+
+  /// No description provided for @tagFolderRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename folder'**
+  String get tagFolderRename;
+
+  /// No description provided for @tagFolderDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder'**
+  String get tagFolderDelete;
+
+  /// No description provided for @tagFolderDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder \"{name}\"? Its tags stay, outside any folder.'**
+  String tagFolderDeleteConfirm(String name);
+
+  /// No description provided for @tagFolderMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to folder'**
+  String get tagFolderMove;
+
+  /// No description provided for @tagFolderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No folder'**
+  String get tagFolderNone;
+
   /// No description provided for @tagCreated.
   ///
   /// In en, this message translates to:

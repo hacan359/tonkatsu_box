@@ -109,10 +109,16 @@ class _TagPickerDialogState extends ConsumerState<TagPickerDialog> {
         child: TagSearchList(
           onCreate: _createTag,
           onSubmitExisting: (Tag tag) => setState(() => _selected.add(tag.id)),
-          rowBuilder: (Tag tag, int index, bool reorderable) => TagRow(
+          rowBuilder: (
+            Tag tag,
+            int index,
+            bool reorderable,
+            String? folderHint,
+          ) => TagRow(
             key: ValueKey<int>(tag.id),
             tag: tag,
             usageCount: usage[tag.id] ?? 0,
+            folderHint: folderHint,
             leading: SizedBox(
               width: 24,
               height: 24,

@@ -2137,6 +2137,26 @@ class SEs extends S {
   String get tagTextColor => 'Color del texto';
 
   @override
+  String get tagFolderNew => 'Nueva carpeta';
+
+  @override
+  String get tagFolderRename => 'Renombrar carpeta';
+
+  @override
+  String get tagFolderDelete => 'Eliminar carpeta';
+
+  @override
+  String tagFolderDeleteConfirm(String name) {
+    return '¿Eliminar la carpeta \"$name\"? Sus etiquetas se conservan, sin carpeta.';
+  }
+
+  @override
+  String get tagFolderMove => 'Mover a carpeta';
+
+  @override
+  String get tagFolderNone => 'Sin carpeta';
+
+  @override
   String get tagCreated => 'Etiqueta creada';
 
   @override

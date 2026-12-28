@@ -787,6 +787,17 @@
   "tagAssign": "Назначить теги",
   "tagNone": "Нет тегов",
   "tagTextColor": "Цвет текста",
+  "tagFolderNew": "Новая папка",
+  "tagFolderRename": "Переименовать папку",
+  "tagFolderDelete": "Удалить папку",
+  "tagFolderDeleteConfirm": "Удалить папку «{name}»? Теги останутся, но уже без папки.",
+  "@tagFolderDeleteConfirm": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "tagFolderMove": "В папку",
+  "tagFolderNone": "Без папки",
   "tagCreated": "Тег создан",
   "tagRenamed": "Тег переименован",
   "tagDeleted": "Тег удалён",
