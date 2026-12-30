@@ -44,9 +44,11 @@ void main() {
           color: 0xFF00FF00,
           textColor: 0xFF000000,
           sortOrder: 2,
+          folderId: 4,
           createdAt: 1700000500,
         );
         final Tag restored = Tag.fromDb(tag.toDb());
+        expect(restored.folderId, 4);
         expect(restored.id, tag.id);
         expect(restored.name, tag.name);
         expect(restored.color, tag.color);

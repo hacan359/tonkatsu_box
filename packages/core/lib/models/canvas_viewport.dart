@@ -1,7 +1,11 @@
 import 'exportable.dart';
+import 'model_annotations.dart';
+
+part 'canvas_viewport.model.g.dart';
 
 /// Camera position and zoom, restored when the canvas reopens.
-class CanvasViewport with Exportable {
+@generateCopyWith
+class CanvasViewport with Exportable, _$CanvasViewportCopyWith {
   const CanvasViewport({
     required this.collectionId,
     this.scale = 1.0,
@@ -43,7 +47,6 @@ class CanvasViewport with Exportable {
     collectionId: 0,
   );
 
-
   @override
   Set<String> get internalDbFields => const <String>{'collection_id'};
 
@@ -68,20 +71,6 @@ class CanvasViewport with Exportable {
       'offsetX': offsetX,
       'offsetY': offsetY,
     };
-  }
-
-  CanvasViewport copyWith({
-    int? collectionId,
-    double? scale,
-    double? offsetX,
-    double? offsetY,
-  }) {
-    return CanvasViewport(
-      collectionId: collectionId ?? this.collectionId,
-      scale: scale ?? this.scale,
-      offsetX: offsetX ?? this.offsetX,
-      offsetY: offsetY ?? this.offsetY,
-    );
   }
 
   @override

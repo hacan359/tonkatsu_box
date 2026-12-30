@@ -233,7 +233,7 @@ class _InlineTextFieldState extends State<InlineTextField> {
                                   size: 16,
                                   color: AppColors.onOverlay,
                                 ),
-                                const SizedBox(width: 4),
+                                const SizedBox(width: AppSpacing.xs),
                                 Text(
                                   S.of(context).save,
                                   style: AppTypography.bodySmall.copyWith(

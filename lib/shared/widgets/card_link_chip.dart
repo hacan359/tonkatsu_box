@@ -7,6 +7,7 @@ import 'cached_image.dart';
 import 'glass_panel.dart';
 import 'source_badge.dart';
 import '../constants/collection_item_ui.dart';
+import '../theme/app_spacing.dart';
 
 /// Inline chip for a resolved cross-link: cover, source, name, year, type icon
 /// and an optional subcategory (platform for games, movie/TV for animation).
@@ -40,7 +41,10 @@ class CardLinkChip extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 280),
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 1),
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xs,
+              vertical: 1,
+            ),
             decoration: BoxDecoration(
               color: glassChipColor(tint: AppColors.brand, tintAlpha: 50),
               borderRadius: BorderRadius.circular(4),
@@ -54,7 +58,7 @@ class CardLinkChip extends StatelessWidget {
                   source: item.dataSource,
                   size: SourceBadgeSize.small,
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpacing.xs),
                 Flexible(
                   child: Text(
                     item.itemName,
@@ -68,12 +72,12 @@ class CardLinkChip extends StatelessWidget {
                 ),
                 if (year != null)
                   Padding(
-                    padding: const EdgeInsets.only(left: 3),
+                    padding: const EdgeInsets.only(left: AppSpacing.xxs),
                     child: Text('($year)', style: metaStyle),
                   ),
                 if (subcategory != null)
                   Padding(
-                    padding: const EdgeInsets.only(left: 4),
+                    padding: const EdgeInsets.only(left: AppSpacing.xs),
                     child: Text('· $subcategory', style: metaStyle),
                   ),
               ],
@@ -88,7 +92,7 @@ class CardLinkChip extends StatelessWidget {
     final String imageId = item.coverImageId;
     if (imageId.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(right: 4),
+      padding: const EdgeInsets.only(right: AppSpacing.xs),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(2),
         child: SizedBox(

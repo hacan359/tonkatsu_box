@@ -300,8 +300,8 @@ class TypeToFilterOverlayState extends State<TypeToFilterOverlay>
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
+                        horizontal: AppSpacing.xs,
+                        vertical: AppSpacing.xxs,
                       ),
                       decoration: BoxDecoration(
                         color: glassChipColor(),
@@ -314,7 +314,7 @@ class TypeToFilterOverlayState extends State<TypeToFilterOverlay>
                         'Esc',
                         style: AppTypography.caption.copyWith(
                           color: AppColors.textTertiary,
-                          fontSize: 10,
+                          fontSize: AppTypography.microSize,
                         ),
                       ),
                     ),

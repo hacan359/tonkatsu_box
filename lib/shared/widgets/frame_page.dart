@@ -105,7 +105,6 @@ class _TitleRow extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.arrow_back, size: 20),
             color: AppColors.textTertiary,
-            visualDensity: VisualDensity.compact,
             tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             onPressed: onBack,
           ),

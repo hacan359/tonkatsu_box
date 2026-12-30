@@ -1,10 +1,7 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../constants/platform_features.dart';
 import '../theme/app_spacing.dart';
 import 'glass_dialog.dart';
 
@@ -96,9 +93,12 @@ class DualDatePickerDialog extends StatefulWidget {
 }
 
 class _DualDatePickerDialogState extends State<DualDatePickerDialog> {
-  static const double _mobileHeight = 520;
-  static const double _desktopHeight = 440;
-  static const double _minHeight = 240;
+  static const double _calendarWidth = 320;
+  static const double _calendarHeight = 340;
+  static const double _inputWidth = 220;
+  // Exactly the side-by-side row plus the widest edge on both sides.
+  static const double _maxWidth =
+      _calendarWidth + AppSpacing.md + _inputWidth + 2 * AppSpacing.lg;
 
   late DateTime _selected;
   late final TextEditingController _controller;
@@ -173,12 +173,11 @@ class _DualDatePickerDialogState extends State<DualDatePickerDialog> {
   Widget build(BuildContext context) {
     final S l = S.of(context);
     final ThemeData theme = Theme.of(context);
-    final bool isMobile = kIsMobile;
     final String? errorText = _resolveError(l);
 
     final Widget calendar = SizedBox(
-      width: 320,
-      height: 340,
+      width: _calendarWidth,
+      height: _calendarHeight,
       child: CalendarDatePicker(
         initialDate: _selected,
         firstDate: widget.firstDate,
@@ -198,104 +197,89 @@ class _DualDatePickerDialogState extends State<DualDatePickerDialog> {
       onChanged: _onTextChanged,
     );
 
-    // Side-by-side needs the calendar plus the input column to fit; when the
-    // dialog is squeezed narrower (small window), fall back to stacking.
-    const double sideBySideMinWidth = 320 + AppSpacing.md + 220;
+    // Side by side only when the calendar and the input column both fit; a
+    // phone or a narrow window stacks them.
+    const double sideBySideMinWidth =
+        _calendarWidth + AppSpacing.md + _inputWidth;
     final Widget body = LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final bool stacked =
-            isMobile || constraints.maxWidth < sideBySideMinWidth;
-        return SingleChildScrollView(
-          child: stacked
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    const SizedBox(height: AppSpacing.md),
-                    textInput,
-                    const SizedBox(height: AppSpacing.md),
-                    calendar,
-                  ],
-                )
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: <Widget>[
-                    calendar,
-                    const SizedBox(width: AppSpacing.md),
-                    SizedBox(width: 220, child: textInput),
-                  ],
-                ),
+        if (constraints.maxWidth < sideBySideMinWidth) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              textInput,
+              const SizedBox(height: AppSpacing.sm),
+              calendar,
+            ],
+          );
+        }
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            calendar,
+            const SizedBox(width: AppSpacing.md),
+            SizedBox(width: _inputWidth, child: textInput),
+          ],
         );
       },
     );
 
-    final MediaQueryData mq = MediaQuery.of(context);
-    final double maxHeight = mq.size.height - mq.viewInsets.bottom - 48;
-    final double dialogWidth = isMobile ? 360 : 620;
-    // A landscape phone with the keyboard up leaves less than the floor: the
-    // outer scroll view then scrolls the box (clamp would throw, bounds inverted).
-    final double dialogHeight = math.min(
-      isMobile ? _mobileHeight : _desktopHeight,
-      math.max(_minHeight, maxHeight),
-    );
-
+    // Sized by its content, not a fixed box: a fixed height left the
+    // calendar three weeks of room once the actions wrapped on a phone.
     return GlassDialogFrame(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-      child: SingleChildScrollView(
-        child: SizedBox(
-          width: dialogWidth,
-          height: dialogHeight,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                if (widget.helpText != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: Text(
-                      widget.helpText!,
-                      style: theme.textTheme.titleMedium,
-                    ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _maxWidth),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(dialogEdge(context)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (widget.helpText != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Text(
+                    widget.helpText!,
+                    style: theme.textTheme.titleMedium,
                   ),
-                Expanded(child: body),
-                const SizedBox(height: AppSpacing.sm),
-                // Wrap, not Row: three left actions plus two right ones do not
-                // fit a phone-width dialog on one line.
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: AppSpacing.sm,
-                  children: <Widget>[
-                    if (widget.allowClear)
-                      TextButton(
-                        onPressed: () => Navigator.of(context)
-                            .pop(const DualDateResult.cleared()),
-                        child: Text(l.dualDatePickerNoDate),
-                      ),
-                    if (widget.allowBoth)
-                      TextButton(
-                        onPressed: _errorKey == null
-                            ? () => Navigator.of(context)
-                                .pop(DualDateResult.pickedBoth(_selected))
-                            : null,
-                        child: Text(l.dualDatePickerBothDates),
-                      ),
+                ),
+              body,
+              const SizedBox(height: AppSpacing.sm),
+              // Wrap, not Row: three left actions plus two right ones do not
+              // fit a phone-width dialog on one line.
+              Wrap(
+                alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.sm,
+                children: <Widget>[
+                  if (widget.allowClear)
                     TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(l.cancel),
+                      onPressed: () => Navigator.of(context)
+                          .pop(const DualDateResult.cleared()),
+                      child: Text(l.dualDatePickerNoDate),
                     ),
+                  if (widget.allowBoth)
                     TextButton(
                       onPressed: _errorKey == null
                           ? () => Navigator.of(context)
-                              .pop(DualDateResult.picked(_selected))
+                              .pop(DualDateResult.pickedBoth(_selected))
                           : null,
-                      child: Text(l.confirm),
+                      child: Text(l.dualDatePickerBothDates),
                     ),
-                  ],
-                ),
-              ],
-            ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(l.cancel),
+                  ),
+                  TextButton(
+                    onPressed: _errorKey == null
+                        ? () => Navigator.of(context)
+                            .pop(DualDateResult.picked(_selected))
+                        : null,
+                    child: Text(l.confirm),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

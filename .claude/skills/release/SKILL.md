@@ -249,8 +249,10 @@ git add pubspec.yaml CHANGELOG.md docs/index.html assets/whats_new.md \
 # Create commit
 git commit -m "release: vX.Y.Z"
 
-# Create annotated tag with release notes (use HEREDOC for multiline)
-git tag -a "vX.Y.Z" -m "$(cat <<'EOF'
+# Create annotated tag with release notes (use HEREDOC for multiline).
+# --cleanup=verbatim: the default "strip" mode deletes every "## ..." heading
+# line as a comment.
+git tag -a "vX.Y.Z" --cleanup=verbatim -m "$(cat <<'EOF'
 Release vX.Y.Z
 
 <paste release notes here>

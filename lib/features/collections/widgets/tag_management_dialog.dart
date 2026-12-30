@@ -8,6 +8,7 @@ import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/widgets/color_picker_dialog.dart';
 import '../providers/global_tags_provider.dart';
 import '../providers/item_tags_provider.dart';
+import 'tag_folder_row.dart';
 import 'tag_row.dart';
 import 'tag_search_list.dart';
 import '../../../shared/widgets/glass_dialog.dart';
@@ -74,7 +75,7 @@ class _TagManagementDialogState extends ConsumerState<TagManagementDialog> {
       ),
       title: Text(l.tagManage),
       content: SizedBox(
-        width: 400,
+        width: AppSpacing.dialogNarrowWidth,
         child: TagSearchList(
           leading: TagColorDot(
             color: _selectedColor,
@@ -82,12 +83,20 @@ class _TagManagementDialogState extends ConsumerState<TagManagementDialog> {
             onTap: _pickNewTagColor,
           ),
           onCreate: _createTag,
+          manageFolders: true,
           onReorder: (List<int> orderedIds) =>
               ref.read(globalTagsProvider.notifier).reorder(orderedIds),
-          rowBuilder: (Tag tag, int index, bool reorderable) => TagRow(
+          rowBuilder: (
+            Tag tag,
+            int index,
+            bool reorderable,
+            String? folderHint,
+          ) => TagRow(
             key: ValueKey<int>(tag.id),
             tag: tag,
             usageCount: usage[tag.id] ?? 0,
+            folderHint: folderHint,
+            folderButton: TagFolderMenuButton(tag: tag),
             leading: reorderable
                 ? ReorderableDragStartListener(
                     index: index,

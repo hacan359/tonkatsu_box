@@ -1,9 +1,13 @@
 import 'dart:convert';
 
+import 'model_annotations.dart';
 import 'tracker_profile.dart';
 
+part 'tracker_game_data.model.g.dart';
+
 /// Linked to `games.id` (IGDB id), optionally scoped by [platformId].
-class TrackerGameData {
+@generateCopyWith
+class TrackerGameData with _$TrackerGameDataCopyWith {
   const TrackerGameData({
     required this.id,
     required this.trackerType,
@@ -57,6 +61,7 @@ class TrackerGameData {
 
   /// Lets one IGDB game hold separate progress per platform. `null` means it
   /// applies regardless (legacy rows, trackers that don't differentiate).
+  @Clearable()
   final int? platformId;
 
   /// Provider-side game id (RA GameID / Steam AppID). Different per platform
@@ -139,44 +144,5 @@ class TrackerGameData {
       'tracker_data': trackerData != null ? json.encode(trackerData) : null,
       'last_synced_at': lastSyncedAt,
     };
-  }
-
-  TrackerGameData copyWith({
-    int? id,
-    TrackerType? trackerType,
-    int? gameId,
-    int? platformId,
-    bool clearPlatformId = false,
-    String? trackerGameId,
-    String? trackerGameTitle,
-    int? achievementsEarned,
-    int? achievementsTotal,
-    int? achievementsEarnedHardcore,
-    String? awardKind,
-    int? awardDate,
-    int? playtimeMinutes,
-    int? lastPlayedAt,
-    Map<String, dynamic>? trackerData,
-    int? lastSyncedAt,
-  }) {
-    return TrackerGameData(
-      id: id ?? this.id,
-      trackerType: trackerType ?? this.trackerType,
-      gameId: gameId ?? this.gameId,
-      platformId:
-          clearPlatformId ? null : (platformId ?? this.platformId),
-      trackerGameId: trackerGameId ?? this.trackerGameId,
-      trackerGameTitle: trackerGameTitle ?? this.trackerGameTitle,
-      achievementsEarned: achievementsEarned ?? this.achievementsEarned,
-      achievementsTotal: achievementsTotal ?? this.achievementsTotal,
-      achievementsEarnedHardcore:
-          achievementsEarnedHardcore ?? this.achievementsEarnedHardcore,
-      awardKind: awardKind ?? this.awardKind,
-      awardDate: awardDate ?? this.awardDate,
-      playtimeMinutes: playtimeMinutes ?? this.playtimeMinutes,
-      lastPlayedAt: lastPlayedAt ?? this.lastPlayedAt,
-      trackerData: trackerData ?? this.trackerData,
-      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
-    );
   }
 }

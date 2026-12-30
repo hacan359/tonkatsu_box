@@ -210,7 +210,7 @@ class _ContentLanguageDropdown extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: AppSpacing.xxs),
         Text(
           subtitle,
           style: AppTypography.bodySmall.copyWith(
@@ -268,7 +268,7 @@ class _LanguageOption extends StatelessWidget {
         duration: AppDurations.normal,
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
-          vertical: 14,
+          vertical: AppSpacing.ms,
         ),
         decoration: BoxDecoration(
           gradient: isSelected

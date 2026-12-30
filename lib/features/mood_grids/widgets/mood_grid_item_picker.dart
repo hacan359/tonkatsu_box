@@ -247,7 +247,7 @@ class _PickerItemCard extends ConsumerWidget {
                     ),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Expanded(
             child: Text(
               ref.displayNameOf(item),

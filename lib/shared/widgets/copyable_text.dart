@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
 
 /// Copies its text on tap; the icon flips to a checkmark as feedback.
 class CopyableText extends StatefulWidget {
@@ -50,7 +51,7 @@ class _CopyableTextState extends State<CopyableText> {
           children: <Widget>[
             Flexible(child: widget.child),
             if (_hovering) ...<Widget>[
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpacing.xs),
               Icon(
                 _copied ? Icons.check : Icons.copy,
                 size: widget.iconSize,

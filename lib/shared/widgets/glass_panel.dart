@@ -19,6 +19,7 @@ class GlassPanel extends StatelessWidget {
     this.padding = EdgeInsets.zero,
     this.blurSigma,
     this.fill,
+    this.premium = false,
     super.key,
   });
 
@@ -38,6 +39,10 @@ class GlassPanel extends StatelessWidget {
   /// Overrides [radius], for a sheet rounded on top only.
   final BorderRadius? borderRadius;
   final EdgeInsetsGeometry padding;
+
+  /// The refracting shader with its own backdrop capture: only for the few
+  /// fixed frame panels, 13 of them at once blew the 16 ms raster budget.
+  final bool premium;
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +128,7 @@ class GlassPanel extends StatelessWidget {
         null => _overlay,
         final double sigma => _clear.copyWith(blur: sigma),
       },
-      quality: GlassQuality.premium,
+      quality: premium ? GlassQuality.premium : GlassQuality.standard,
       useOwnLayer: true,
       clipBehavior: Clip.antiAlias,
       // Ink and ListTile backgrounds paint on the nearest Material.
@@ -184,37 +189,76 @@ class GlassTile extends StatelessWidget {
   /// Artwork laid under [child], clipped to the tile's corners.
   final Widget? background;
 
+  static const int _shadowAlpha = 70;
+
   @override
   Widget build(BuildContext context) {
     final BorderRadius r = BorderRadius.circular(radius);
     final Widget? background = this.background;
     final Widget body = Padding(padding: padding, child: child);
-    return Container(
-      decoration: glassTileDecoration(radius: radius).copyWith(
-        boxShadow: AppSurface.tileShadow
-            ? <BoxShadow>[
-                BoxShadow(
-                  color: AppColors.shadow.withAlpha(70),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
-                  spreadRadius: -6,
+    return CustomPaint(
+      painter: AppSurface.tileShadow
+          ? _OuterShadowPainter(
+              color: AppColors.shadow.withAlpha(_shadowAlpha),
+              radius: radius,
+            )
+          : null,
+      child: Container(
+        decoration: glassTileDecoration(radius: radius),
+        child: Material(
+          type: MaterialType.transparency,
+          borderRadius: r,
+          clipBehavior: Clip.antiAlias,
+          child: background == null
+              ? body
+              : Stack(
+                  children: <Widget>[
+                    Positioned.fill(child: background),
+                    body,
+                  ],
                 ),
-              ]
-            : null,
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        borderRadius: r,
-        clipBehavior: Clip.antiAlias,
-        child: background == null
-            ? body
-            : Stack(
-                children: <Widget>[
-                  Positioned.fill(child: background),
-                  body,
-                ],
-              ),
+        ),
       ),
     );
   }
+}
+
+/// A drop shadow kept outside its box: a BoxShadow also paints under the
+/// box, and a translucent tile shows that through as a grey cast over itself.
+class _OuterShadowPainter extends CustomPainter {
+  const _OuterShadowPainter({required this.color, required this.radius});
+
+  final Color color;
+  final double radius;
+
+  static const double _blurRadius = 24;
+  static const Offset _offset = Offset(0, 8);
+  static const double _spread = -6;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Rect bounds = Offset.zero & size;
+    final RRect box = RRect.fromRectAndRadius(bounds, Radius.circular(radius));
+    final Path outside = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(bounds.inflate(_blurRadius * 2 + _offset.distance))
+      ..addRRect(box);
+    canvas
+      ..save()
+      ..clipPath(outside)
+      ..drawRRect(
+        box.shift(_offset).inflate(_spread),
+        Paint()
+          ..color = color
+          ..maskFilter = MaskFilter.blur(
+            BlurStyle.normal,
+            Shadow.convertRadiusToSigma(_blurRadius),
+          ),
+      )
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(_OuterShadowPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.radius != radius;
 }

@@ -32,7 +32,7 @@ class StatusList extends StatelessWidget {
       children: <Widget>[
         for (final ItemStatus s in ItemStatus.values)
           Padding(
-            padding: const EdgeInsets.only(bottom: 2),
+            padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
             child: Material(
               color: s == status
                   ? s.color.withAlpha(_selectedAlpha)
@@ -43,13 +43,13 @@ class StatusList extends StatelessWidget {
                 onTap: () => onChanged(s),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 7,
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.sm,
                   ),
                   child: Row(
                     children: <Widget>[
                       Icon(s.materialIcon, size: 18, color: s.color),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
                           s.localizedLabel(l, mediaType),

@@ -9,6 +9,7 @@ import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import '../../features/collections/providers/collections_provider.dart';
 import '../constants/collection_list_sort_mode_ui.dart';
+import '../constants/platform_features.dart';
 import 'glass_dialog.dart';
 
 sealed class CollectionChoice {
@@ -179,14 +180,22 @@ class _CollectionPickerContentState extends State<_CollectionPickerContent> {
     final List<Collection> sorted = _sortedCollections;
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 400, maxHeight: 500),
+      constraints: const BoxConstraints(
+        maxWidth: AppSpacing.dialogNarrowWidth,
+        maxHeight: AppSpacing.dialogListMaxHeight,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           // Title + sort
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 20, 12, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.ms,
+              0,
+            ),
             child: Row(
               children: <Widget>[
                 Expanded(child: Text(widget.title, style: AppTypography.h3)),
@@ -195,8 +204,8 @@ class _CollectionPickerContentState extends State<_CollectionPickerContent> {
                   borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xs,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -208,7 +217,7 @@ class _CollectionPickerContentState extends State<_CollectionPickerContent> {
                           size: 14,
                           color: AppColors.brand,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: AppSpacing.xs),
                         Text(
                           _sortLabel(l),
                           style: AppTypography.caption.copyWith(
@@ -226,9 +235,16 @@ class _CollectionPickerContentState extends State<_CollectionPickerContent> {
           // Filter field - only if >= 5 collections
           if (widget.collections.length >= 5)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.ms,
+                AppSpacing.md,
+                0,
+              ),
               child: TextField(
                 controller: _filterController,
+                // A phone would pop its keyboard over the list on every move.
+                autofocus: !kIsMobile,
                 onChanged: (String v) => setState(() => _filterQuery = v),
                 decoration: InputDecoration(
                   hintText: l.collectionPickerFilter,
@@ -247,7 +263,7 @@ class _CollectionPickerContentState extends State<_CollectionPickerContent> {
               ),
             ),
 
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
 
           // List
           Flexible(
@@ -273,7 +289,12 @@ class _CollectionPickerContentState extends State<_CollectionPickerContent> {
           // Divider + Footer
           const Divider(height: 1),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.sm,
+              AppSpacing.sm,
+              AppSpacing.sm,
+            ),
             child: Row(
               children: <Widget>[
                 if (_alreadyCount > 0)
@@ -336,7 +357,10 @@ class _CollectionPickerContentState extends State<_CollectionPickerContent> {
 
   Widget _buildAlreadyAddedBadge(S l) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xxs,
+      ),
       decoration: BoxDecoration(
         color: AppColors.success.withValues(alpha: 0.12),
         border: Border.all(color: AppColors.success.withValues(alpha: 0.4)),

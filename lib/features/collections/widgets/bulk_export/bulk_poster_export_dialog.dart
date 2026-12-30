@@ -87,7 +87,7 @@ class _BulkPosterExportDialogState
         GlassAlertDialog(
           title: Text(l.bulkExportPngTitle),
           content: SizedBox(
-            width: 560,
+            width: AppSpacing.dialogMaxWidth,
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -165,7 +165,7 @@ class _BulkPosterExportDialogState
                           ? null
                           : _precacheDone / _precacheTotal,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       l.bulkExportPngPreparing(_precacheDone, _precacheTotal),
                       style: AppTypography.caption.copyWith(

@@ -1,6 +1,11 @@
+import 'model_annotations.dart';
+
+part 'tier_definition.model.g.dart';
+
 /// One tier level: key, label, ARGB color int and order. The Color getter lives
 /// in `shared/constants/tier_definition_ui.dart`.
-class TierDefinition {
+@generateCopyWith
+class TierDefinition with _$TierDefinitionCopyWith {
   const TierDefinition({
     required this.tierKey,
     required this.label,
@@ -54,20 +59,6 @@ class TierDefinition {
       'color': colorValue,
       'sort_order': sortOrder,
     };
-  }
-
-  TierDefinition copyWith({
-    String? tierKey,
-    String? label,
-    int? colorValue,
-    int? sortOrder,
-  }) {
-    return TierDefinition(
-      tierKey: tierKey ?? this.tierKey,
-      label: label ?? this.label,
-      colorValue: colorValue ?? this.colorValue,
-      sortOrder: sortOrder ?? this.sortOrder,
-    );
   }
 
   /// Default tier set: S / A / B / C.

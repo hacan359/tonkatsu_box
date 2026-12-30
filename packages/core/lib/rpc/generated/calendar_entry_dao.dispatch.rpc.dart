@@ -3,9 +3,9 @@
 
 import 'package:core/database/dao/calendar_entry_dao.dart';
 import 'package:core/models/calendar_entry.dart';
-import 'package:core/models/calendar_recurrence.dart';
 import 'package:core/models/data_source.dart';
 import 'package:core/models/media_type.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 
 /// Server-side entry point: runs [method] on a real [CalendarEntryDao].
@@ -25,18 +25,7 @@ Future<Object?> dispatchCalendarEntryDao(
 
     case 'getAll':
       final List<CalendarEntry> value = await dao.getAll();
-      return value
-          .map(
-            (CalendarEntry e) => <String, Object?>{
-              'externalId': encodeInt(e.externalId),
-              'source': encodeEnum(e.source),
-              'mediaType': encodeEnum(e.mediaType),
-              'startDate': encodeDateTime(e.startDate),
-              'recurrence': encodeEnum(e.recurrence),
-              'createdAt': encodeDateTime(e.createdAt),
-            },
-          )
-          .toList();
+      return value.map((CalendarEntry e) => encodeCalendarEntry(e)).toList();
 
     case 'isAdded':
       final bool value = await dao.isAdded(
@@ -55,25 +44,7 @@ Future<Object?> dispatchCalendarEntryDao(
       return null;
 
     case 'upsert':
-      await dao.upsert(
-        CalendarEntry(
-          externalId: decodeInt(asObject(args['entry'])['externalId']),
-          source: decodeEnum<DataSource>(
-            asObject(args['entry'])['source'],
-            DataSource.values,
-          ),
-          mediaType: decodeEnum<MediaType>(
-            asObject(args['entry'])['mediaType'],
-            MediaType.values,
-          ),
-          startDate: decodeDateTime(asObject(args['entry'])['startDate']),
-          recurrence: decodeEnum<CalendarRecurrence>(
-            asObject(args['entry'])['recurrence'],
-            CalendarRecurrence.values,
-          ),
-          createdAt: decodeDateTime(asObject(args['entry'])['createdAt']),
-        ),
-      );
+      await dao.upsert(decodeCalendarEntry(args['entry']));
       return null;
 
     default:

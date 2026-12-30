@@ -14,7 +14,11 @@ import '../providers/tier_list_detail_provider.dart';
 import 'tier_item_card.dart';
 import 'tier_row.dart';
 import '../../../shared/constants/tier_definition_ui.dart';
+import '../../../shared/utils/menu_position.dart';
+import '../../../shared/widgets/context_menu_item.dart';
 import '../../../shared/widgets/glass_dialog.dart';
+
+enum _TierAction { rename, moveUp, moveDown, color, delete }
 
 /// Tiers stacked over the Unranked pool, with a vertical drag handle between
 /// them so the user can resize the two regions.
@@ -118,11 +122,13 @@ class _TierListViewState extends ConsumerState<TierListView> {
                           itemsMap: itemsMap,
                           titleLanguage: titleLanguage,
                           overlayResolver: overlayResolver,
-                          onDefinitionTap: () => _showTierOptions(
-                            context,
-                            ref,
-                            state.definitions[i],
-                          ),
+                          onDefinitionTap: (Offset position) =>
+                              _showTierOptions(
+                                context,
+                                ref,
+                                state.definitions[i],
+                                position,
+                              ),
                         ),
                       ),
                   ],
@@ -150,86 +156,70 @@ class _TierListViewState extends ConsumerState<TierListView> {
     );
   }
 
-  void _showTierOptions(
+  Future<void> _showTierOptions(
     BuildContext context,
     WidgetRef ref,
     TierDefinition def,
-  ) {
+    Offset position,
+  ) async {
     final S l = S.of(context);
     final int tierIndex = widget.state.definitions.indexWhere(
       (TierDefinition d) => d.tierKey == def.tierKey,
     );
     final int tierCount = widget.state.definitions.length;
-    showGlassSheet<void>(
+    final _TierAction? action = await showMenu<_TierAction>(
       context: context,
-      builder: (BuildContext ctx) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              ListTile(
-                leading: const Icon(Icons.edit),
-                title: Text(l.tierListRename),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _renameTier(context, ref, def);
-                },
-              ),
-              if (tierIndex > 0)
-                ListTile(
-                  leading: const Icon(Icons.arrow_upward),
-                  title: Text(l.tierListMoveUp),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    ref
-                        .read(
-                          tierListDetailProvider(widget.tierListId).notifier,
-                        )
-                        .moveTier(tierIndex, tierIndex - 1);
-                  },
-                ),
-              if (tierIndex >= 0 && tierIndex < tierCount - 1)
-                ListTile(
-                  leading: const Icon(Icons.arrow_downward),
-                  title: Text(l.tierListMoveDown),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    ref
-                        .read(
-                          tierListDetailProvider(widget.tierListId).notifier,
-                        )
-                        .moveTier(tierIndex, tierIndex + 1);
-                  },
-                ),
-              ListTile(
-                leading: const Icon(Icons.palette),
-                title: Text(l.tierListChangeColor),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _changeColor(context, ref, def);
-                },
-              ),
-              if (widget.state.definitions.length > 1)
-                ListTile(
-                  leading: Icon(Icons.delete, color: AppColors.error),
-                  title: Text(
-                    l.tierListDeleteTier,
-                    style: TextStyle(color: AppColors.error),
-                  ),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    ref
-                        .read(
-                          tierListDetailProvider(widget.tierListId).notifier,
-                        )
-                        .removeTier(def.tierKey);
-                  },
-                ),
-            ],
+      position: menuRectAt(context, position),
+      items: <PopupMenuEntry<_TierAction>>[
+        contextMenuItem<_TierAction>(
+          value: _TierAction.rename,
+          icon: Icons.edit,
+          label: l.tierListRename,
+        ),
+        if (tierIndex > 0)
+          contextMenuItem<_TierAction>(
+            value: _TierAction.moveUp,
+            icon: Icons.arrow_upward,
+            label: l.tierListMoveUp,
           ),
-        );
-      },
+        if (tierIndex >= 0 && tierIndex < tierCount - 1)
+          contextMenuItem<_TierAction>(
+            value: _TierAction.moveDown,
+            icon: Icons.arrow_downward,
+            label: l.tierListMoveDown,
+          ),
+        contextMenuItem<_TierAction>(
+          value: _TierAction.color,
+          icon: Icons.palette,
+          label: l.tierListChangeColor,
+        ),
+        if (tierCount > 1) ...<PopupMenuEntry<_TierAction>>[
+          const PopupMenuDivider(),
+          contextMenuItem<_TierAction>(
+            value: _TierAction.delete,
+            icon: Icons.delete,
+            label: l.tierListDeleteTier,
+            color: AppColors.error,
+          ),
+        ],
+      ],
     );
+    if (action == null || !context.mounted) return;
+    final TierListDetailNotifier notifier = ref.read(
+      tierListDetailProvider(widget.tierListId).notifier,
+    );
+    switch (action) {
+      case _TierAction.rename:
+        await _renameTier(context, ref, def);
+      case _TierAction.moveUp:
+        await notifier.moveTier(tierIndex, tierIndex - 1);
+      case _TierAction.moveDown:
+        await notifier.moveTier(tierIndex, tierIndex + 1);
+      case _TierAction.color:
+        await _changeColor(context, ref, def);
+      case _TierAction.delete:
+        await notifier.removeTier(def.tierKey);
+    }
   }
 
   Future<void> _renameTier(
@@ -305,7 +295,7 @@ class _TierRowDropTarget extends ConsumerWidget {
   final Map<int, CollectionItem> itemsMap;
   final String titleLanguage;
   final String? Function(CollectionItem) overlayResolver;
-  final VoidCallback onDefinitionTap;
+  final ValueChanged<Offset> onDefinitionTap;
 
   TierDefinition get _definition => definitions[index];
 
@@ -478,7 +468,7 @@ class _SplitterHandle extends StatelessWidget {
                       size: 16,
                       color: AppColors.textTertiary,
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: AppSpacing.xs),
                     Text(
                       label,
                       style: AppTypography.bodySmall.copyWith(

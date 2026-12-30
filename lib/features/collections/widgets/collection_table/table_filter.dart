@@ -158,7 +158,7 @@ class _TableFilterDialogState extends State<TableFilterDialog> {
     // here would crash (no intrinsic size); use MediaQuery for the budget.
     final double available =
         MediaQuery.sizeOf(context).width - 2 * AppSpacing.xl;
-    final double width = available.clamp(0.0, 560.0);
+    final double width = available.clamp(0.0, AppSpacing.dialogMaxWidth);
     final bool stacked = width < 460;
     return GlassAlertDialog(
       titlePadding: const EdgeInsets.fromLTRB(
@@ -200,7 +200,6 @@ class _TableFilterDialogState extends State<TableFilterDialog> {
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.sm,
                   ),
-                  visualDensity: VisualDensity.compact,
                 ),
                 onPressed: _addRule,
                 icon: const Icon(Icons.add, size: 16),
@@ -242,7 +241,6 @@ class _TableFilterDialogState extends State<TableFilterDialog> {
 
     final Widget deleteButton = IconButton(
       icon: const Icon(Icons.close, size: 16),
-      visualDensity: VisualDensity.compact,
       color: AppColors.textTertiary,
       onPressed: () => setState(() {
         _drafts.remove(draft);

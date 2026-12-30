@@ -1,9 +1,13 @@
 import 'data_source.dart';
 import 'media_type.dart';
+import 'model_annotations.dart';
+
+part 'mood_grid_cell.model.g.dart';
 
 /// Cell of a [MoodGrid]: optional [label] plus a denormalised media reference
 /// with no FK — survives item removal, renders from `*_cache`.
-class MoodGridCell {
+@generateCopyWith
+class MoodGridCell with _$MoodGridCellCopyWith {
   const MoodGridCell({
     required this.id,
     required this.gridId,
@@ -55,19 +59,24 @@ class MoodGridCell {
   final int position;
 
   /// Category label shown under the cover. `null` means no caption.
+  @Clearable()
   final String? label;
 
   /// Media type of the picked item. `null` means the cell is empty.
+  @Clearable('clearItem')
   final MediaType? mediaType;
 
   /// External id of the picked item (IGDB / TMDB / AniList / etc.).
+  @Clearable('clearItem')
   final int? externalId;
 
   /// Optional platform id for games. `null` for non-game cells.
+  @Clearable('clearItem')
   final int? platformId;
 
   /// Provider for manga cells ([DataSource.anilist] / [DataSource.mangabaka]);
   /// `null` for other media types. Disambiguates a shared manga `externalId`.
+  @Clearable('clearItem')
   final DataSource? source;
 
   bool get isEmpty => mediaType == null || externalId == null;
@@ -95,30 +104,6 @@ class MoodGridCell {
       'platform_id': platformId,
       if (source != null) 'source': source!.name,
     };
-  }
-
-  MoodGridCell copyWith({
-    int? id,
-    int? gridId,
-    int? position,
-    String? label,
-    bool clearLabel = false,
-    MediaType? mediaType,
-    int? externalId,
-    int? platformId,
-    DataSource? source,
-    bool clearItem = false,
-  }) {
-    return MoodGridCell(
-      id: id ?? this.id,
-      gridId: gridId ?? this.gridId,
-      position: position ?? this.position,
-      label: clearLabel ? null : (label ?? this.label),
-      mediaType: clearItem ? null : (mediaType ?? this.mediaType),
-      externalId: clearItem ? null : (externalId ?? this.externalId),
-      platformId: clearItem ? null : (platformId ?? this.platformId),
-      source: clearItem ? null : (source ?? this.source),
-    );
   }
 
   @override

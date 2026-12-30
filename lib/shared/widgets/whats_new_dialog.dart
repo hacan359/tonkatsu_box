@@ -32,7 +32,7 @@ class WhatsNewDialog extends StatelessWidget {
         ],
       ),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
+        constraints: const BoxConstraints(maxWidth: AppSpacing.dialogMaxWidth),
         child: SingleChildScrollView(
           child: MiniMarkdownText(
             text: content.body,

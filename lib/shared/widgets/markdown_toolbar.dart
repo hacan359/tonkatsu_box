@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import 'glass_dialog.dart';
+import '../theme/app_spacing.dart';
 
 class MarkdownToolbar extends StatelessWidget {
   const MarkdownToolbar({
@@ -99,7 +100,7 @@ class MarkdownToolbar extends StatelessWidget {
                 ),
                 autofocus: true,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.ms),
               TextField(
                 controller: urlCtrl,
                 decoration: InputDecoration(
@@ -163,7 +164,6 @@ class _MarkdownToolbarButton extends StatelessWidget {
       onPressed: onPressed,
       icon: Icon(icon, size: 18),
       iconSize: 18,
-      visualDensity: VisualDensity.compact,
       tooltip: tooltip,
       color: AppColors.textSecondary,
     );

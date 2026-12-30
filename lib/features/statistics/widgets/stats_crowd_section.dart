@@ -161,7 +161,7 @@ class _CrowdRow extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: AppSpacing.xxs),
               _DumbbellTrack(delta: delta, accent: accent),
             ],
           ),

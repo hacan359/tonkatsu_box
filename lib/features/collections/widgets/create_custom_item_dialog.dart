@@ -35,6 +35,7 @@ import 'custom_item/multi_select_genre_dialog.dart';
 import 'custom_item/searchable_list_dialog.dart';
 import '../../../shared/constants/media_type_ui.dart';
 import '../../../shared/services/file_dialogs.dart';
+import '../../../shared/widgets/frame_page.dart';
 export 'custom_item/custom_item_data.dart' show CustomItemData;
 
 /// Full-screen create / edit form for a custom collection item.
@@ -450,61 +451,54 @@ class _CreateCustomItemDialogState
   Widget build(BuildContext context) {
     final S l = S.of(context);
 
-    // No colours of its own: inside the frame the panel is the backing and
-    // the app bar is transparent through the theme.
-    return Scaffold(
-      appBar: AppBar(
-        surfaceTintColor: Colors.transparent,
-        foregroundColor: AppColors.textPrimary,
-        title: Text(
-          _isEditing ? l.customItemEdit : l.customItemCreate,
-          style: AppTypography.h2,
+    // Like the item detail screen: title and actions go to the frame's top
+    // zone, and a form has nothing for its search field to find.
+    return FramePage(
+      title: _isEditing ? l.customItemEdit : l.customItemCreate,
+      showSearch: false,
+      actions: <Widget>[
+        IconButton(
+          onPressed: _fillFromFile,
+          icon: const Icon(Icons.upload_file),
+          tooltip: l.customItemFillFromFile,
         ),
-        actions: <Widget>[
-          IconButton(
-            onPressed: _fillFromFile,
-            icon: const Icon(Icons.upload_file),
-            tooltip: l.customItemFillFromFile,
+        TextButton(
+          onPressed: _submit,
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.brand,
+            textStyle: const TextStyle(fontWeight: FontWeight.w600),
           ),
-          Padding(
-            padding: const EdgeInsets.only(right: AppSpacing.sm),
-            child: TextButton(
-              onPressed: _submit,
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.brand,
-                textStyle: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              child: Text(_isEditing ? l.save : l.create),
-            ),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        children: <Widget>[
-          _buildHeader(l),
-          const SizedBox(height: AppSpacing.md),
-          _buildMediaTypeChips(l),
-          const SizedBox(height: AppSpacing.md),
-          _buildGenresSection(l),
-          const SizedBox(height: AppSpacing.md),
-          _buildAuthorsSection(l),
-          const SizedBox(height: AppSpacing.md),
-          _buildCountsSection(l),
-          const SizedBox(height: AppSpacing.md),
-          _buildDescriptionSection(l),
-          const SizedBox(height: AppSpacing.md),
-          _buildExternalUrlSection(l),
-          // Note and tags live on the collection item, not the card — the
-          // edit flow manages them on the item detail screen instead.
-          if (!_isEditing) ...<Widget>[
+          child: Text(_isEditing ? l.save : l.create),
+        ),
+      ],
+      child: Scaffold(
+        body: ListView(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          children: <Widget>[
+            _buildHeader(l),
             const SizedBox(height: AppSpacing.md),
-            _buildCommentSection(l),
+            _buildMediaTypeChips(l),
             const SizedBox(height: AppSpacing.md),
-            _buildTagsSection(l),
+            _buildGenresSection(l),
+            const SizedBox(height: AppSpacing.md),
+            _buildAuthorsSection(l),
+            const SizedBox(height: AppSpacing.md),
+            _buildCountsSection(l),
+            const SizedBox(height: AppSpacing.md),
+            _buildDescriptionSection(l),
+            const SizedBox(height: AppSpacing.md),
+            _buildExternalUrlSection(l),
+            // Note and tags live on the collection item, not the card — the
+            // edit flow manages them on the item detail screen instead.
+            if (!_isEditing) ...<Widget>[
+              const SizedBox(height: AppSpacing.md),
+              _buildCommentSection(l),
+              const SizedBox(height: AppSpacing.md),
+              _buildTagsSection(l),
+            ],
+            const SizedBox(height: AppSpacing.lg),
           ],
-          const SizedBox(height: AppSpacing.lg),
-        ],
+        ),
       ),
     );
   }
@@ -531,7 +525,7 @@ class _CreateCustomItemDialogState
                     size: 16,
                     color: _accentColor,
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpacing.xs),
                   Text(
                     _selectedType.localizedLabel(S.of(context)),
                     style: AppTypography.bodySmall.copyWith(
@@ -587,8 +581,8 @@ class _CreateCustomItemDialogState
               ),
               const SizedBox(height: AppSpacing.sm),
               Wrap(
-                spacing: 6,
-                runSpacing: 6,
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
                 children: <Widget>[
                   _buildYearChip(l),
                   if (_selectedType == MediaType.game) _buildPlatformChip(l),
@@ -771,8 +765,9 @@ class _CreateCustomItemDialogState
                 icon: const Icon(Icons.add, size: 16),
                 label: Text(l.add),
                 style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                  ),
                 ),
               ),
           ],
@@ -800,7 +795,7 @@ class _CreateCustomItemDialogState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          l.customItemAuthors,
+          _selectedType.localizedCreatorRole(l),
           style: AppTypography.bodySmall.copyWith(
             color: AppColors.textSecondary,
             fontWeight: FontWeight.w600,
@@ -810,7 +805,7 @@ class _CreateCustomItemDialogState
         TextField(
           controller: _authorsController,
           decoration: InputDecoration(
-            hintText: l.customItemAuthorsHint,
+            hintText: _selectedType.localizedCreatorHint(l),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
               borderSide: BorderSide(color: AppColors.surfaceBorder),
@@ -886,12 +881,11 @@ class _CreateCustomItemDialogState
           labelStyle: TextStyle(
             color: isSelected ? typeColor : null,
             fontWeight: isSelected ? FontWeight.w600 : null,
-            fontSize: 12,
+            fontSize: AppTypography.bodySmallSize,
           ),
           showCheckmark: false,
-          visualDensity: VisualDensity.compact,
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          padding: const EdgeInsets.symmetric(horizontal: 6),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
         );
       }).toList(),
     );

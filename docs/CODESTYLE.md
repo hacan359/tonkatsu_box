@@ -95,7 +95,10 @@ Available DAOs:
 - AnimeDao, MangaDao: AniList caches
 - VisualNovelDao: visual novels, VNDB tags
 - CustomMediaDao: user-authored custom items
-- CollectionDao: collections, collection items
+- CollectionDao: collections, per-collection counts and covers
+- CollectionItemsDao: single collection item writes
+- CollectionBatchDao: bulk inserts, updates and reorder
+- CollectionQueryDao: collection item reads with joined media
 - TagDao: collection tags
 - WishlistDao: wishlist items
 - CanvasDao: canvas items, connections, viewports

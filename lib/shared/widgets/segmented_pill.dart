@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import 'glass_panel.dart';
+import '../theme/app_typography.dart';
 
 /// One option of a [SegmentedPill].
 class SegmentedPillOption<T> {
@@ -48,7 +49,7 @@ class SegmentedPill<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(3),
+      padding: const EdgeInsets.all(AppSpacing.xxs),
       decoration: BoxDecoration(
         color: glassChipColor(),
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
@@ -106,7 +107,11 @@ class _Segment<T> extends StatelessWidget {
       option.label,
       maxLines: 1,
       overflow: expand ? TextOverflow.ellipsis : TextOverflow.clip,
-      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: fg),
+      style: TextStyle(
+        fontSize: AppTypography.bodySize,
+        fontWeight: FontWeight.w600,
+        color: fg,
+      ),
     );
     return GestureDetector(
       onTap: onTap,

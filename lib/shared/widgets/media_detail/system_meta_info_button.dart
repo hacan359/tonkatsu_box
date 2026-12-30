@@ -16,7 +16,6 @@ class SystemMetaInfoButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconButton(
       icon: Icon(Icons.info_outline, size: 16, color: AppColors.textTertiary),
-      visualDensity: VisualDensity.compact,
       tooltip: text,
       onPressed: () => showGlassDialog<void>(
         context: context,

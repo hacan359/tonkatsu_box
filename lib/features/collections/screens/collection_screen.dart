@@ -43,6 +43,7 @@ import '../providers/collection_covers_provider.dart';
 import '../providers/canvas_provider.dart';
 import '../providers/collection_imports_provider.dart';
 import '../providers/global_tags_provider.dart';
+import '../providers/tag_folders_provider.dart';
 import '../providers/item_tags_provider.dart';
 import '../providers/tag_sort_provider.dart';
 import '../providers/collections_provider.dart';
@@ -952,6 +953,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
     ref.invalidate(allItemsNotifierProvider);
     ref.invalidate(wishlistProvider);
     ref.invalidate(globalTagsProvider);
+    ref.invalidate(tagFoldersProvider);
     ref.invalidate(itemTagsProvider);
   }
 

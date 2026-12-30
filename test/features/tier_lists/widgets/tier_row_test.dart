@@ -46,7 +46,7 @@ void main() {
           itemsMap: const <int, CollectionItem>{},
           titleLanguage: '',
           onDrop: (_, _) {},
-          onDefinitionTap: () {},
+          onDefinitionTap: (_) {},
         ),
         settle: false,
       );
@@ -65,7 +65,7 @@ void main() {
           itemsMap: const <int, CollectionItem>{},
           titleLanguage: '',
           onDrop: (_, _) {},
-          onDefinitionTap: () {},
+          onDefinitionTap: (_) {},
         ),
         settle: false,
       );
@@ -84,7 +84,7 @@ void main() {
           itemsMap: const <int, CollectionItem>{},
           titleLanguage: '',
           onDrop: (_, _) {},
-          onDefinitionTap: () {},
+          onDefinitionTap: (_) {},
         ),
         settle: false,
       );
@@ -113,7 +113,7 @@ void main() {
           itemsMap: itemsMap,
           titleLanguage: '',
           onDrop: (_, _) {},
-          onDefinitionTap: () {},
+          onDefinitionTap: (_) {},
         ),
         settle: false,
       );
@@ -134,7 +134,7 @@ void main() {
           itemsMap: const <int, CollectionItem>{},
           titleLanguage: '',
           onDrop: (_, _) {},
-          onDefinitionTap: () => tapped = true,
+          onDefinitionTap: (_) => tapped = true,
         ),
         settle: false,
       );
@@ -169,7 +169,7 @@ void main() {
           itemsMap: itemsMap,
           titleLanguage: '',
           onDrop: (_, _) {},
-          onDefinitionTap: () {},
+          onDefinitionTap: (_) {},
         ),
         settle: false,
       );
@@ -217,7 +217,7 @@ void main() {
           itemsMap: itemsMap,
           titleLanguage: '',
           onDrop: onDrop,
-          onDefinitionTap: () {},
+          onDefinitionTap: (_) {},
         );
       }
 

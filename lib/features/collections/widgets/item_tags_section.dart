@@ -10,6 +10,7 @@ import '../../../shared/theme/app_typography.dart';
 import '../providers/global_tags_provider.dart';
 import '../providers/item_tags_provider.dart';
 import 'tag_picker_dialog.dart';
+import '../../../shared/utils/readable_color.dart';
 import '../../../shared/widgets/glass_panel.dart';
 
 /// Tag chips; a tap opens the multi-select picker. When editable, chips
@@ -74,13 +75,11 @@ class ItemTagsSection extends ConsumerWidget {
           d.data.itemId == itemId && d.data.tagId != tag.id,
       onAcceptWithDetails: (DragTargetDetails<_TagDragData> d) =>
           _reorder(ref, itemTags, d.data.tagId, index),
-      builder:
-          (
-            BuildContext context,
-            List<_TagDragData?> candidates,
-            List<dynamic> rejected,
-          ) =>
-              candidates.isEmpty ? chip : _buildTagChip(tag, highlighted: true),
+      builder: (
+        BuildContext context,
+        List<_TagDragData?> candidates,
+        List<dynamic> rejected,
+      ) => candidates.isEmpty ? chip : _buildTagChip(tag, highlighted: true),
     );
 
     final _TagDragData data = _TagDragData(itemId: itemId, tagId: tag.id);
@@ -131,11 +130,18 @@ class ItemTagsSection extends ConsumerWidget {
     Color? textColor,
     bool highlighted = false,
   }) {
-    final Color labelColor = textColor ?? accent ?? AppColors.textTertiary;
+    final Color fill = glassChipColor(tint: accent, tintAlpha: 70);
+    final Color labelColor = readableOn(
+      textColor ?? accent ?? AppColors.textTertiary,
+      fill,
+    );
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: AppSpacing.xxs,
+      ),
       decoration: BoxDecoration(
-        color: glassChipColor(tint: accent, tintAlpha: 70),
+        color: fill,
         borderRadius: BorderRadius.circular(AppSpacing.radiusXs),
         border: Border.all(
           color: highlighted
@@ -151,7 +157,7 @@ class ItemTagsSection extends ConsumerWidget {
         children: <Widget>[
           if (icon != null) ...<Widget>[
             Icon(icon, size: 12, color: labelColor),
-            const SizedBox(width: 3),
+            const SizedBox(width: AppSpacing.xxs),
           ],
           Flexible(
             child: Text(

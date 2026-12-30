@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:tonkatsu_box/core/database/database_service.dart';
 import 'package:tonkatsu_box/features/collections/widgets/create_custom_item_dialog.dart';
+import 'package:tonkatsu_box/l10n/app_localizations.dart';
+import 'package:tonkatsu_box/l10n/app_localizations_en.dart';
 
 import '../../../helpers/test_helpers.dart';
 
@@ -256,6 +258,17 @@ void main() {
 
       expect(_returned, isNotNull);
       expect(_returned!.mediaType, MediaType.movie);
+    });
+
+    testWidgets('names the creator field after the card type',
+        (WidgetTester tester) async {
+      final S l = SEn();
+      await _openEdit(tester, existing: _media(displayType: MediaType.anime));
+
+      await _scrollTo(tester, find.text(l.creatorStudio));
+
+      expect(find.text(l.creatorStudio), findsOneWidget);
+      expect(find.text(l.creatorAuthor), findsNothing);
     });
   });
 }

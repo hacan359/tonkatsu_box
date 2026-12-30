@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_spacing.dart';
+import '../../../../shared/theme/app_typography.dart';
 
 class UncategorizedBanner extends StatelessWidget {
   const UncategorizedBanner({required this.onMove, super.key});
@@ -30,7 +31,10 @@ class UncategorizedBanner extends StatelessWidget {
             Expanded(
               child: Text(
                 l.uncategorizedBanner,
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: AppTypography.bodySize,
+                ),
               ),
             ),
             const SizedBox(width: AppSpacing.sm),

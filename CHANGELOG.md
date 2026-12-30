@@ -7,6 +7,315 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
 
 ## [Unreleased]
 
+### Added
+
+- **Tag folders**
+
+  The tag manager groups tags into folders. A folder has a name, a color and
+  a place in the manual order, and a tap on its header folds it. A tag sits
+  in one folder or in none: drag it under a folder header or pick the folder
+  from the tag's move menu. Deleting a folder keeps its tags. The tag picker
+  on a card shows the same folders. A search lists matching tags from every
+  folder with the folder name next to each. Backups and collection exports
+  carry the folders.
+
+  * packages/core/lib/database/migrations/migration_v71.dart (MigrationV71):
+    New: add `tag_folders` and `tags.folder_id`.
+  * packages/core/lib/models/tag_folder.dart (TagFolder,
+    exportTagsWithFolders): New.
+  * packages/core/lib/models/tag.dart (Tag.folderId): New.
+  * packages/core/lib/database/dao/global_tag_dao.dart
+    (GlobalTagDao.getFolders, GlobalTagDao.createFolder,
+    GlobalTagDao.renameFolder, GlobalTagDao.updateFolderColor,
+    GlobalTagDao.setFolderCollapsed, GlobalTagDao.deleteFolder,
+    GlobalTagDao.setFolderSortOrders, GlobalTagDao.setTagFolder,
+    GlobalTagDao.resolveOrCreateFolders, TagFolderSeed, tagSeedFromExport):
+    New.
+  * packages/core/lib/database/dao/global_tag_dao.dart (TagSeed,
+    GlobalTagDao.create, GlobalTagDao.resolveOrCreateAll): Take the folder
+    of a tag to create.
+  * packages/core/lib/rpc/generated/global_tag_dao.remote.rpc.dart,
+    global_tag_dao.dispatch.rpc.dart, model_codecs.rpc.dart: Regenerated.
+  * lib/features/collections/providers/tag_folders_provider.dart
+    (tagFoldersProvider, TagFoldersNotifier): New.
+  * lib/features/collections/providers/global_tags_provider.dart
+    (GlobalTagsNotifier.setFolder, GlobalTagsNotifier.clearFolder): New.
+  * lib/features/collections/helpers/tag_folder_layout.dart
+    (buildTagListEntries, moveTagListEntry): New.
+  * lib/features/collections/widgets/tag_folder_row.dart (TagFolderRow,
+    TagFolderActions, TagFolderMenuButton): New.
+  * lib/features/collections/widgets/tag_search_list.dart
+    (TagSearchList.manageFolders, TagSearchList.rowBuilder): Group rows by
+    folder; hand a row its folder name while a query is typed.
+  * lib/features/collections/widgets/tag_row.dart (TagRow.folderHint,
+    TagRow.folderButton, TagNameDialog, TagEditActions.applyPickedColor):
+    New; `TagNameDialog` replaces the private rename dialog.
+  * lib/features/collections/widgets/tag_management_dialog.dart
+    (_TagManagementDialogState), tag_picker_dialog.dart
+    (_TagPickerDialogState): Show folders.
+  * lib/core/services/backup_service.dart (BackupService._restoreTagFolders):
+    New. (BackupService._restoreTags): Read the folder of a tag. The backup
+    gains `tag_folders.json`.
+  * lib/core/services/export_service.dart (ExportService._collectTagData),
+    import_service.dart (ImportService._importTags): Tag entries of a
+    collection export carry their folder.
+  * lib/features/collections/screens/collection_screen.dart, home_screen.dart,
+    lib/features/settings/screens/settings_screen.dart: Reload folders after
+    an import or a restore.
+  * lib/l10n/app_en.arb, app_es.arb, app_fr.arb, app_pt.arb, app_ru.arb,
+    app_zh.arb: Add `tagFolderNew`, `tagFolderRename`, `tagFolderDelete`,
+    `tagFolderDeleteConfirm`, `tagFolderMove`, `tagFolderNone`.
+  * docs/RCOLL_FORMAT.md: Describe `folder` and `folder_color` of a tag.
+
+### Changed
+
+- **Import screens share one layout and one completion path**
+
+  Every import source shows the same target-collection picker, notice banner
+  and start button. After an import, each source refreshes collections, the
+  board and the wishlist. A failed Steam import reports the error in a
+  snackbar, and a finished one opens the result screen.
+
+  * lib/features/settings/widgets/import/import_source_scaffold.dart
+    (ImportSourceScaffold), import_target_selector.dart (ImportTarget,
+    ImportTargetSelector), import_mode_selector.dart (ImportModeSelector),
+    import_progress_group.dart (ImportProgressGroup, ImportStatRow),
+    import_file_field.dart (ImportFileField), import_notice.dart
+    (ImportNotice), import_helper_link.dart (ImportHelperLink),
+    import_section_label.dart (ImportSectionLabel), import_start_button.dart
+    (ImportStartButton): New.
+  * lib/features/settings/widgets/import/import_runner.dart
+    (InlineImportRunner, completeImport, runImportInDialog,
+    invalidateAfterImport): New.
+  * lib/features/settings/content/anilist_import_content.dart,
+    hardcover_import_content.dart, mal_import_content.dart,
+    ra_import_content.dart, simkl_import_content.dart,
+    steam_import_content.dart, kinorium_import_content.dart,
+    trakt_import_content.dart, igdb_list_import_content.dart,
+    custom_cards_import_content.dart: Built from the shared widgets.
+  * lib/l10n/app_en.arb, app_es.arb, app_fr.arb, app_pt.arb, app_ru.arb,
+    app_zh.arb: Remove `importEmptyUsername`, `aniListImportEmptyUsername`,
+    `aniListImportSelectAtLeastOne`.
+
+- **Ctrl+F searches the current screen, F3 opens the Search tab**
+
+  Ctrl+F puts the cursor in the top-bar search field and selects the text in
+  it. On a screen without that field the shortcut does nothing.
+
+  * lib/shared/keyboard/keyboard_shortcuts.dart (buildGlobalShortcuts,
+    globalShortcutGroup): Add `onFocusSearch` on Ctrl+F; bind the Search tab
+    to F3.
+  * lib/shared/navigation/app_shell.dart
+    (_AppShellState._onFocusSearchShortcut,
+    _AppShellState._visibleSearchContext): New.
+  * lib/shared/navigation/search_providers.dart
+    (appTopBarSelectAllRequestProvider): New.
+  * lib/shared/navigation/app_top_bar.dart
+    (_AppTopBarState._focusAndSelectAll, _AppTopBarState._selectAll): New.
+
+- **A mouse click outside the note editor ends editing**
+
+  On a card's notes and author review, a click past the editor and its
+  toolbar saves the text and shows the rendered note. Touch input does not
+  trigger it.
+
+  * lib/shared/widgets/media_detail/comment_container.dart
+    (CommentContainer.onTapOutside, CommentContainer.tapRegionGroup,
+    CommentSectionHeader.tapRegionGroup): New.
+  * lib/shared/widgets/media_detail/detail_note_section.dart
+    (DetailNoteSection.onTapOutside): New.
+  * lib/shared/widgets/media_detail_view.dart (_MediaDetailViewState): Pass
+    `_finishEditing` as the outside-click handler.
+
+- **Long press opens the action menu at the pressed element**
+
+  A long press on a collection, a tier list, a mood grid or a tier label
+  opens a popup menu at that element. Action menus across the app share one
+  row layout, with a divider above the delete action.
+
+  * lib/shared/utils/menu_position.dart (centerOf): New.
+  * lib/shared/widgets/context_menu_item.dart (contextMenuItem): Moved from
+    lib/features/collections/widgets/context_menu_item.dart.
+  * lib/features/collections/screens/home_screen.dart (_HomeScreenState),
+    lib/features/collections/widgets/collection_card_shell.dart
+    (CollectionCardShell), collection_list_tile.dart (CollectionListTile,
+    UncategorizedListTile),
+    lib/features/tier_lists/screens/tier_lists_screen.dart (_TierListCard,
+    _MoodGridCard), lib/features/tier_lists/widgets/tier_list_view.dart
+    (TierListView, _TierAction),
+    lib/features/mood_grids/screens/mood_grid_detail_screen.dart
+    (_MoodGridDetailScreenState): Show the popup menu at the press point.
+  * lib/features/wishlist/widgets/wishlist_tile.dart (WishlistTile),
+    wishlist_tag_header.dart (_BulkActionsSegment),
+    lib/features/collections/widgets/canvas_context_menu.dart
+    (CanvasContextMenu), screenscraper_gallery_section.dart (_Thumbnail),
+    collection_items_view.dart,
+    lib/features/home/screens/all_items_screen.dart: Build menus from
+    `contextMenuItem` and place them with `menuRectAt`.
+
+- **Dialogs fit a phone screen**
+
+  On a narrow screen a dialog sits 16px from the screen edge and scrolls as
+  a whole, the date picker included. Fields, buttons and menus use compact
+  density and the app type scale on Windows and Android alike. Dialogs come
+  in two widths, 420 and 560.
+
+  * lib/shared/widgets/glass_dialog.dart (dialogEdge): New.
+  * lib/shared/widgets/glass_dialog.dart (GlassDialogFrame, GlassAlertDialog,
+    GlassDialog): Default insets and paddings follow `dialogEdge`.
+  * lib/shared/theme/app_theme.dart (AppTheme.darkTheme): Set
+    `VisualDensity.compact`; size the Material text roles from
+    `AppTypography`.
+  * lib/shared/theme/app_spacing.dart (AppSpacing.dialogNarrowWidth,
+    AppSpacing.dialogMaxWidth, AppSpacing.dialogListMaxHeight): New.
+  * lib/shared/widgets/dual_date_picker_dialog.dart
+    (_DualDatePickerDialogState): Size the dialog by its content.
+  * lib/shared/widgets/collection_picker_dialog.dart,
+    color_picker_dialog.dart, whats_new_dialog.dart,
+    lib/features/collections/widgets/edit_collection_dialog.dart,
+    copy_as_text_dialog.dart, ra_link_dialog.dart,
+    custom_item/searchable_list_dialog.dart,
+    custom_item/multi_select_genre_dialog.dart,
+    collection_table/table_filter.dart,
+    lib/features/settings/widgets/edit_profile_dialog.dart,
+    create_profile_dialog.dart,
+    lib/features/tier_lists/widgets/create_tier_list_dialog.dart,
+    lib/features/mood_grids/screens/mood_grid_detail_screen.dart
+    (_CaptionTemplateDialogState): Use the width constants and `dialogEdge`.
+
+- **Spacing and font sizes come from theme tokens**
+
+  Gaps, paddings and font sizes across the app take their values from
+  `AppSpacing` and `AppTypography`; a value off the grid rounds down to the
+  nearest step. Font sizes that were fixed grow by 1px on phones.
+
+  * lib/shared/theme/app_spacing.dart (AppSpacing.xxs, AppSpacing.ms): New.
+  * lib/shared/theme/app_typography.dart (AppTypography.h2Size,
+    AppTypography.h3Size, AppTypography.bodySize,
+    AppTypography.bodySmallSize, AppTypography.captionSize,
+    AppTypography.microSize): New.
+  * About 170 files across lib/features/ and lib/shared/: Number literals
+    replaced with the tokens.
+
+- **Custom card form names the creator field by media type**
+
+  The field reads Developer for games and visual novels, Director for movies
+  and animation, Creator for TV shows, Studio for anime and Author for other
+  types. The form hides the top-bar search field.
+
+  * lib/shared/constants/media_type_ui.dart
+    (MediaTypeUi.localizedCreatorRole, MediaTypeUi.localizedCreatorHint): New.
+  * lib/features/collections/widgets/create_custom_item_dialog.dart
+    (_CreateCustomItemDialogState): Label and hint by type; search field off.
+  * lib/l10n/app_en.arb, app_es.arb, app_fr.arb, app_pt.arb, app_ru.arb,
+    app_zh.arb: Add `customItemStudiosHint`; remove `customItemAuthors`.
+
+- **Welcome wizard starts with the language step**
+
+  * lib/features/welcome/screens/welcome_screen.dart (_WelcomeScreenState):
+    Language is step 1, ahead of the welcome step.
+
+- **Collection picker opens with the cursor in its search field on desktop**
+
+  * lib/shared/widgets/collection_picker_dialog.dart
+    (_CollectionPickerContentState): Autofocus the search field.
+
+### Fixed
+
+- **Mood grid keeps its cell size**
+
+  A mood grid opens with the cell size it was left at, and the exported
+  image uses that size. Backups carry it.
+
+  * packages/core/lib/database/migrations/migration_v70.dart (MigrationV70):
+    New: add `mood_grids.cell_width`.
+  * packages/core/lib/models/mood_grid.dart (MoodGrid.cellWidth,
+    kDefaultMoodGridCellWidth): New.
+  * packages/core/lib/database/dao/mood_grid_dao.dart
+    (MoodGridDao.setCellWidth): New.
+  * packages/core/lib/rpc/generated/mood_grid_dao.remote.rpc.dart,
+    mood_grid_dao.dispatch.rpc.dart, model_codecs.rpc.dart: Regenerated.
+  * lib/features/mood_grids/providers/mood_grid_detail_provider.dart
+    (MoodGridDetailNotifier.setCellWidth): New.
+  * lib/features/mood_grids/screens/mood_grid_detail_screen.dart
+    (_MoodGridDetailScreenState): Read and store the size through the
+    provider.
+  * lib/features/mood_grids/widgets/mood_grid_view.dart (MoodGridView),
+    mood_grid_export_view.dart (MoodGridExportView): Take the cell width
+    from the grid; the `cellWidth` parameter is gone.
+  * lib/core/services/backup_service.dart (BackupService._restoreMoodGrids):
+    Restore the cell width.
+
+- **Mood grid steppers show a three-digit value on one line**
+
+  * lib/features/mood_grids/screens/mood_grid_detail_screen.dart (_Stepper):
+    The value box widens with its number.
+
+- **Web: the page keeps its scale when a text field takes focus**
+
+  In a phone browser, focusing a text field leaves the page at its scale.
+  Pinch zoom is off.
+
+  * lib/core/services/viewport_lock.dart (lockViewportScale): New.
+  * lib/core/services/platform_init_web.dart (initPlatform): Lock the
+    viewport scale at startup.
+
+- **Tag labels stay readable on their chips**
+
+  A tag label too close in color to its chip shifts lighter or darker, hue
+  kept, until it reads. This covers tag chips on a card, in the table, the
+  tag bar, the tag filter and poster badges.
+
+  * lib/shared/utils/readable_color.dart (readableOn, kMinLabelContrast):
+    New.
+  * lib/features/collections/widgets/item_tags_section.dart
+    (ItemTagsSection._buildChip), collection_filter_sheet.dart (_TagChip),
+    collection_table/cells/tag_cell.dart (TagCell._buildTagChip),
+    lib/shared/widgets/media_poster_card.dart (_TagChip): Pass the label
+    color through `readableOn`.
+  * lib/features/collections/widgets/tag_top_bar.dart (_TagBarChip): Fill
+    from `glassChipColor`; pass the label color through `readableOn`.
+
+- **AniList requests stay under 30 per minute**
+
+  The app starts at most 28 AniList requests in any minute and keeps 0.7 s
+  between two of them.
+
+  * lib/core/api/host_rate_limiter.dart (HostPacing): New.
+  * lib/core/api/host_rate_limiter.dart (kHostPacing): Replaces
+    `kHostMinRequestGap`; AniList gets a quota of 28 per minute.
+  * lib/core/api/host_rate_limiter.dart (HostRateLimiter): Take a
+    `HostPacing`; hold a start past the quota until the window frees.
+  * lib/core/api/anilist/README.md,
+    lib/features/showcase/providers/showcase_rows_provider.dart: State the
+    limit as 30 per minute.
+
+- **Floating buttons keep their icons visible over posters**
+
+  In the Glass style the floating buttons sit on a near-solid disc. A
+  hovered menu pill keeps its solid fill under the brand tint.
+
+  * lib/shared/widgets/draggable_fab.dart (_DraggableFabState): Draw the
+    disc with `glassChipColor` on every skin.
+  * lib/shared/widgets/draggable_fab.dart (_PillButtonState): Blend the
+    hover tint into the surface fill.
+
+- **Glass tiles keep their fill clear of the drop shadow**
+
+  * lib/shared/widgets/glass_panel.dart (GlassTile, _OuterShadowPainter):
+    Paint the shadow outside the tile only.
+
+- **Glass style on a light theme lightens the page behind a dialog**
+
+  Behind a dialog, a sheet, the blocking loader or the floating menu the
+  page takes a pale veil of the theme's background color.
+
+  * lib/shared/theme/app_surface.dart (AppSurface.barrier): Use the palette
+    background as the scrim hue on liquid glass over a light palette.
+  * lib/shared/theme/skins/glass_skin.dart (glassSkin): Light
+    `barrierAlpha` 60 → 150.
+  * docs/THEMES.md: Describe the scrim hue and `readableOn`.
+
 ## [0.47.0] - 2026-12-07
 
 ### Added

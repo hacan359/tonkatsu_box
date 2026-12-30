@@ -3,6 +3,7 @@
 
 import 'package:core/database/dao/mangabaka_tag_dao.dart';
 import 'package:core/models/mangabaka_tag.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -19,45 +20,13 @@ class RemoteMangaBakaTagDao implements MangaBakaTagDao {
       'getAll',
       <String, Object?>{},
     );
-    return asList(result)
-        .map(
-          (Object? e) => MangaBakaTag(
-            id: decodeInt(asObject(e)['id']),
-            name: asObject(e)['name'] as String,
-            parentId: decodeIntOrNull(asObject(e)['parentId']),
-            namePath: asObject(e)['namePath'] as String?,
-            description: asObject(e)['description'] as String?,
-            isSpoiler: asObject(e)['isSpoiler'] as bool,
-            isGenre: asObject(e)['isGenre'] as bool,
-            contentRating: asObject(e)['contentRating'] as String?,
-            seriesCount: decodeInt(asObject(e)['seriesCount']),
-            level: decodeInt(asObject(e)['level']),
-            updatedAt: decodeIntOrNull(asObject(e)['updatedAt']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeMangaBakaTag(e)).toList();
   }
 
   @override
   Future<void> replaceAll(List<MangaBakaTag> tags) async {
     await _transport.call('MangaBakaTagDao', 'replaceAll', <String, Object?>{
-      'tags': tags
-          .map(
-            (MangaBakaTag e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'name': e.name,
-              'parentId': encodeIntOrNull(e.parentId),
-              'namePath': e.namePath,
-              'description': e.description,
-              'isSpoiler': e.isSpoiler,
-              'isGenre': e.isGenre,
-              'contentRating': e.contentRating,
-              'seriesCount': encodeInt(e.seriesCount),
-              'level': encodeInt(e.level),
-              'updatedAt': encodeIntOrNull(e.updatedAt),
-            },
-          )
-          .toList(),
+      'tags': tags.map((MangaBakaTag e) => encodeMangaBakaTag(e)).toList(),
     });
     return;
   }

@@ -18,6 +18,7 @@ import '../providers/screenscraper_provider.dart';
 import '../../../shared/widgets/glass_panel.dart';
 import '../../../shared/widgets/image_placeholder.dart';
 import '../../../shared/utils/menu_position.dart';
+import '../../../shared/widgets/context_menu_item.dart';
 
 /// Display preference for the SS gallery: full set vs only in-game screenshots.
 enum ScreenScraperGalleryMode { full, screenshotsOnly }
@@ -284,13 +285,10 @@ class _Thumbnail extends StatelessWidget {
       context: context,
       position: menuRectAt(context, position),
       items: <PopupMenuEntry<bool>>[
-        PopupMenuItem<bool>(
+        contextMenuItem<bool>(
           value: true,
-          child: ListTile(
-            leading: const Icon(Icons.image_outlined),
-            title: Text(S.of(context).coverOverrideSetFromGallery),
-            contentPadding: EdgeInsets.zero,
-          ),
+          icon: Icons.image_outlined,
+          label: S.of(context).coverOverrideSetFromGallery,
         ),
       ],
     );
@@ -332,7 +330,7 @@ class _Thumbnail extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           SizedBox(
             width: width,
             child: Text(
@@ -570,7 +568,7 @@ class _NavArrow extends StatelessWidget {
         customBorder: const CircleBorder(),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(AppSpacing.sm),
           child: Icon(
             left ? Icons.chevron_left : Icons.chevron_right,
             color: AppColors.onOverlay,

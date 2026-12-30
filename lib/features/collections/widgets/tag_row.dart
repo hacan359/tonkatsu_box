@@ -25,6 +25,8 @@ class TagRow extends StatelessWidget {
     required this.onDelete,
     this.leading,
     this.onTap,
+    this.folderHint,
+    this.folderButton,
     super.key,
   });
 
@@ -37,12 +39,19 @@ class TagRow extends StatelessWidget {
   final Widget? leading;
   final VoidCallback? onTap;
 
+  /// The tag's folder name, shown where the list is flat and the folder
+  /// headers are gone.
+  final String? folderHint;
+
+  /// Sits before rename in the trailing actions.
+  final Widget? folderButton;
+
   @override
   Widget build(BuildContext context) {
     final S l = S.of(context);
+    final String? hint = folderHint;
     return ListTile(
       dense: true,
-      visualDensity: VisualDensity.compact,
       minVerticalPadding: 0,
       contentPadding: EdgeInsets.zero,
       onTap: onTap,
@@ -89,20 +98,32 @@ class TagRow extends StatelessWidget {
               ),
             ),
           ],
+          if (hint != null) ...<Widget>[
+            const SizedBox(width: AppSpacing.xs),
+            Flexible(
+              child: Text(
+                hint,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.textTertiary,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
+          ?folderButton,
           IconButton(
             icon: const Icon(Icons.edit_outlined, size: 18),
-            visualDensity: VisualDensity.compact,
             onPressed: onRename,
             tooltip: l.tagRename,
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline, size: 18),
-            visualDensity: VisualDensity.compact,
             onPressed: onDelete,
             tooltip: l.tagDelete,
           ),
@@ -122,7 +143,8 @@ abstract final class TagEditActions {
   ) async {
     final String? newName = await showGlassDialog<String>(
       context: context,
-      builder: (BuildContext ctx) => _RenameTagDialog(initialName: tag.name),
+      builder: (BuildContext ctx) =>
+          TagNameDialog(title: S.of(ctx).tagRename, initialName: tag.name),
     );
     if (newName == null || newName.isEmpty || newName == tag.name) return;
     await ref.read(globalTagsProvider.notifier).rename(tag.id, newName);
@@ -133,7 +155,7 @@ abstract final class TagEditActions {
     WidgetRef ref,
     Tag tag,
   ) {
-    return _applyPickedColor(
+    return applyPickedColor(
       context,
       current: tag.color,
       apply: (int? value) =>
@@ -146,7 +168,7 @@ abstract final class TagEditActions {
     WidgetRef ref,
     Tag tag,
   ) {
-    return _applyPickedColor(
+    return applyPickedColor(
       context,
       current: tag.textColor,
       apply: (int? value) =>
@@ -154,7 +176,7 @@ abstract final class TagEditActions {
     );
   }
 
-  static Future<void> _applyPickedColor(
+  static Future<void> applyPickedColor(
     BuildContext context, {
     required int? current,
     required Future<void> Function(int? value) apply,
@@ -189,16 +211,17 @@ abstract final class TagEditActions {
 
 /// Owns its controller so it dies with the dialog's State — disposing right
 /// after `showDialog` returns races the closing route's focus teardown.
-class _RenameTagDialog extends StatefulWidget {
-  const _RenameTagDialog({required this.initialName});
+class TagNameDialog extends StatefulWidget {
+  const TagNameDialog({required this.title, this.initialName = '', super.key});
 
+  final String title;
   final String initialName;
 
   @override
-  State<_RenameTagDialog> createState() => _RenameTagDialogState();
+  State<TagNameDialog> createState() => _TagNameDialogState();
 }
 
-class _RenameTagDialogState extends State<_RenameTagDialog> {
+class _TagNameDialogState extends State<TagNameDialog> {
   late final TextEditingController _controller = TextEditingController(
     text: widget.initialName,
   );
@@ -225,7 +248,7 @@ class _RenameTagDialogState extends State<_RenameTagDialog> {
         AppSpacing.md,
         AppSpacing.sm,
       ),
-      title: Text(l.tagRename),
+      title: Text(widget.title),
       content: TextField(
         controller: _controller,
         // Mobile: no autofocus so the keyboard waits for a tap on the field.

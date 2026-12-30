@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/utils/menu_position.dart';
+import '../../../shared/widgets/context_menu_item.dart';
 
 class CanvasContextMenu {
   CanvasContextMenu._();
@@ -25,60 +26,35 @@ class CanvasContextMenu {
       context: context,
       position: menuRectAt(context, position),
       items: <PopupMenuEntry<String>>[
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'add_text',
-          child: Row(
-            children: <Widget>[
-              const Icon(Icons.text_fields, size: 20),
-              const SizedBox(width: 12),
-              Text(l.canvasAddText),
-            ],
-          ),
+          icon: Icons.text_fields,
+          label: l.canvasAddText,
         ),
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'add_image',
-          child: Row(
-            children: <Widget>[
-              const Icon(Icons.image_outlined, size: 20),
-              const SizedBox(width: 12),
-              Text(l.canvasAddImage),
-            ],
-          ),
+          icon: Icons.image_outlined,
+          label: l.canvasAddImage,
         ),
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'add_link',
-          child: Row(
-            children: <Widget>[
-              const Icon(Icons.link, size: 20),
-              const SizedBox(width: 12),
-              Text(l.canvasAddLink),
-            ],
-          ),
+          icon: Icons.link,
+          label: l.canvasAddLink,
         ),
         if (onFindImages != null ||
             onBrowseMaps != null) ...<PopupMenuEntry<String>>[
           const PopupMenuDivider(),
           if (onFindImages != null)
-            PopupMenuItem<String>(
+            contextMenuItem<String>(
               value: 'find_images',
-              child: Row(
-                children: <Widget>[
-                  const Icon(Icons.image_search, size: 20),
-                  const SizedBox(width: 12),
-                  Text(l.canvasFindImages),
-                ],
-              ),
+              icon: Icons.image_search,
+              label: l.canvasFindImages,
             ),
           if (onBrowseMaps != null)
-            PopupMenuItem<String>(
+            contextMenuItem<String>(
               value: 'browse_maps',
-              child: Row(
-                children: <Widget>[
-                  const Icon(Icons.map, size: 20),
-                  const SizedBox(width: 12),
-                  Text(l.canvasBrowseMaps),
-                ],
-              ),
+              icon: Icons.map,
+              label: l.canvasBrowseMaps,
             ),
         ],
       ],
@@ -118,57 +94,32 @@ class CanvasContextMenu {
       position: menuRectAt(context, position),
       items: <PopupMenuEntry<String>>[
         if (showEdit)
-          PopupMenuItem<String>(
+          contextMenuItem<String>(
             value: 'edit',
-            child: Row(
-              children: <Widget>[
-                const Icon(Icons.edit_outlined, size: 20),
-                const SizedBox(width: 12),
-                Text(l.edit),
-              ],
-            ),
+            icon: Icons.edit_outlined,
+            label: l.edit,
           ),
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'delete',
-          child: Row(
-            children: <Widget>[
-              const Icon(Icons.delete_outlined, size: 20),
-              const SizedBox(width: 12),
-              Text(l.delete),
-            ],
-          ),
+          icon: Icons.delete_outlined,
+          label: l.delete,
         ),
         const PopupMenuDivider(),
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'connect',
-          child: Row(
-            children: <Widget>[
-              const Icon(Icons.timeline, size: 20),
-              const SizedBox(width: 12),
-              Text(l.canvasConnect),
-            ],
-          ),
+          icon: Icons.timeline,
+          label: l.canvasConnect,
         ),
         const PopupMenuDivider(),
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'bring_to_front',
-          child: Row(
-            children: <Widget>[
-              const Icon(Icons.flip_to_front, size: 20),
-              const SizedBox(width: 12),
-              Text(l.canvasBringToFront),
-            ],
-          ),
+          icon: Icons.flip_to_front,
+          label: l.canvasBringToFront,
         ),
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'send_to_back',
-          child: Row(
-            children: <Widget>[
-              const Icon(Icons.flip_to_back, size: 20),
-              const SizedBox(width: 12),
-              Text(l.canvasSendToBack),
-            ],
-          ),
+          icon: Icons.flip_to_back,
+          label: l.canvasSendToBack,
         ),
       ],
     );
@@ -200,25 +151,15 @@ class CanvasContextMenu {
       context: context,
       position: menuRectAt(context, position),
       items: <PopupMenuEntry<String>>[
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'edit',
-          child: Row(
-            children: <Widget>[
-              const Icon(Icons.edit_outlined, size: 20),
-              const SizedBox(width: 12),
-              Text(l.canvasEditConnection),
-            ],
-          ),
+          icon: Icons.edit_outlined,
+          label: l.canvasEditConnection,
         ),
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'delete',
-          child: Row(
-            children: <Widget>[
-              const Icon(Icons.delete_outlined, size: 20),
-              const SizedBox(width: 12),
-              Text(l.canvasDeleteConnection),
-            ],
-          ),
+          icon: Icons.delete_outlined,
+          label: l.canvasDeleteConnection,
         ),
       ],
     );

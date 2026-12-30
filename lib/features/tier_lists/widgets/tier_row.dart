@@ -80,7 +80,8 @@ class TierRow extends StatelessWidget {
   /// Insert the dragged item at [index]; null appends to the end.
   final void Function(int collectionItemId, int? index) onDrop;
 
-  final VoidCallback onDefinitionTap;
+  /// Gets the global point of the tap, where the tier's menu opens.
+  final ValueChanged<Offset> onDefinitionTap;
 
   /// Desktop-only drag of the whole tier by its label.
   final bool tierDraggable;
@@ -180,8 +181,9 @@ class TierRow extends StatelessWidget {
 
   Widget _buildLabel(TierRowMetrics m) {
     final Widget label = GestureDetector(
-      onTap: onDefinitionTap,
-      onLongPress: onDefinitionTap,
+      onTapUp: (TapUpDetails d) => onDefinitionTap(d.globalPosition),
+      onLongPressStart: (LongPressStartDetails d) =>
+          onDefinitionTap(d.globalPosition),
       child: _labelBox(
         m,
         borderRadius: const BorderRadius.only(

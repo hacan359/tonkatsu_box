@@ -76,7 +76,8 @@ Rules the test cannot check:
 - `scrim` and `onOverlay` stay theme-independent (black and white). They sit on
   poster art, not on the palette.
 - `barrier` carries the hue only. The skin decides its depth, so the alpha in
-  the palette is ignored.
+  the palette is ignored. On liquid glass over a light palette the scrim
+  takes the `background` hue and veils the page pale.
 - A light palette needs darkened media-type accents and darker text than you
   would pick for a white sheet of paper. The glass skin puts text on a white
   frost over a photo, which eats pale colours. Sakura's text went three steps
@@ -130,7 +131,7 @@ for light ones, because frost needs more body on a dark background.
 | `modalAlpha` | Dialog and bottom sheet fill | 225 | 255 |
 | `popupAlpha` | Popup menu fill | 215 | 255 |
 | `detailBackdrop` | Artwork band inside the text block of a title card | no | yes |
-| `barrierAlpha` | Scrim behind dialogs, sheets, the blocking loader and the FAB menu | 80 / 60 | 138 / 115 |
+| `barrierAlpha` | Scrim behind dialogs, sheets, the blocking loader and the FAB menu | 80 / 150 | 138 / 115 |
 
 Values marked `a / b` are dark / light.
 
@@ -162,6 +163,9 @@ toggles.
   doing the skin's job.
 - Small text sits on `glassChipColor()`. Translucent chips were unreadable on
   the glass skin.
+- A label in a colour the user picked (a tag) goes through
+  `readableOn(label, fill)` from `lib/shared/utils/readable_color.dart`. It
+  shifts the label's lightness, hue kept, until the label reads on the fill.
 - A block laid over a picture (a poster, a backdrop) uses
   `pictureTileDecoration()`, never `glassTileDecoration()`. On the classic
   skin the latter is opaque and hides the picture.

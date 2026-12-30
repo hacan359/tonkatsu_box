@@ -1855,9 +1855,6 @@ class SEs extends S {
   }
 
   @override
-  String get importEmptyUsername => 'Introduce un nombre de usuario';
-
-  @override
   String importFailed(String error) {
     return 'La importación falló: $error';
   }
@@ -1965,10 +1962,10 @@ class SEs extends S {
   String get customItemGenresHint => 'p. ej. RPG, acción, puzle';
 
   @override
-  String get customItemAuthors => 'Autores';
+  String get customItemAuthorsHint => 'p. ej. Hideo Kojima, Yoji Shinkawa';
 
   @override
-  String get customItemAuthorsHint => 'p. ej. Hideo Kojima, Yoji Shinkawa';
+  String get customItemStudiosHint => 'p. ej. Madhouse, MAPPA';
 
   @override
   String get creatorDirector => 'Director';
@@ -2138,6 +2135,26 @@ class SEs extends S {
 
   @override
   String get tagTextColor => 'Color del texto';
+
+  @override
+  String get tagFolderNew => 'Nueva carpeta';
+
+  @override
+  String get tagFolderRename => 'Renombrar carpeta';
+
+  @override
+  String get tagFolderDelete => 'Eliminar carpeta';
+
+  @override
+  String tagFolderDeleteConfirm(String name) {
+    return '¿Eliminar la carpeta \"$name\"? Sus etiquetas se conservan, sin carpeta.';
+  }
+
+  @override
+  String get tagFolderMove => 'Mover a carpeta';
+
+  @override
+  String get tagFolderNone => 'Sin carpeta';
 
   @override
   String get tagCreated => 'Etiqueta creada';
@@ -5208,14 +5225,6 @@ class SEs extends S {
   String aniListImportPrivateProfile(String username) {
     return 'El perfil de AniList \"$username\" es privado';
   }
-
-  @override
-  String get aniListImportEmptyUsername =>
-      'Introduce tu nombre de usuario de AniList';
-
-  @override
-  String get aniListImportSelectAtLeastOne =>
-      'Selecciona anime o manga para importar';
 
   @override
   String get settingsCustomCardsImport => 'Tarjetas personalizadas';

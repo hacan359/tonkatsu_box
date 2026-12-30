@@ -29,6 +29,7 @@ import 'item_refresh.dart';
 import '../../../shared/navigation/search_providers.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../../../shared/widgets/glass_dialog.dart';
+import '../../../shared/theme/app_spacing.dart';
 
 /// Actions extracted from [CollectionScreen] to keep that file smaller;
 /// each method takes its dependencies explicitly.
@@ -382,7 +383,7 @@ class CollectionActions {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Text(dl.collectionChooseExportFormat),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.md),
                   ListTile(
                     leading: const Icon(Icons.description_outlined),
                     title: Text(dl.collectionExportLight),

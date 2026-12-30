@@ -312,6 +312,7 @@ class _AppFrameState extends State<AppFrame> {
         if (!compact)
           GlassPanel(
             key: const ValueKey<String>('frame-rail'),
+            premium: true,
             width: kAppSidebarWidth,
             blurSigma: 0,
             child: Center(child: widget.menuZone),
@@ -322,6 +323,7 @@ class _AppFrameState extends State<AppFrame> {
         if (compact && !floating)
           GlassPanel(
             key: const ValueKey<String>('frame-bottom'),
+            premium: true,
             height: kAppBottomBarHeight,
             blurSigma: 0,
             child: widget.menuZone,
@@ -352,6 +354,7 @@ class _AppFrameState extends State<AppFrame> {
                 if (!floating)
                   GlassPanel(
                     key: const ValueKey<String>('frame-top'),
+                    premium: true,
                     height: kAppTopBarHeight,
                     blurSigma: 0,
                     padding: zoneInset,
@@ -399,6 +402,7 @@ class _AppFrameState extends State<AppFrame> {
                                               key: const ValueKey<String>(
                                                 'frame-top',
                                               ),
+                                              premium: true,
                                               fill: AppSurface.floatingFill(),
                                               blurSigma:
                                                   kFrameFloatingBlurSigma,
@@ -439,6 +443,7 @@ class _AppFrameState extends State<AppFrame> {
                                 bottom: gap,
                                 child: GlassPanel(
                                   key: const ValueKey<String>('frame-bottom'),
+                                  premium: true,
                                   height: kAppBottomBarHeight,
                                   fill: AppSurface.floatingFill(),
                                   blurSigma: kFrameFloatingBlurSigma,

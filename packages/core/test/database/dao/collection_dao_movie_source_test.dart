@@ -2,6 +2,8 @@ import 'package:core/database/dao/audio_dao.dart';
 import 'package:core/database/dao/anime_dao.dart';
 import 'package:core/database/dao/book_dao.dart';
 import 'package:core/database/dao/collection_dao.dart';
+import 'package:core/database/dao/collection_items_dao.dart';
+import 'package:core/database/dao/collection_query_dao.dart';
 import 'package:core/database/dao/custom_media_dao.dart';
 import 'package:core/database/dao/game_dao.dart';
 import 'package:core/database/dao/manga_dao.dart';
@@ -29,6 +31,8 @@ void main() {
 
   late Database db;
   late CollectionDao dao;
+  late CollectionItemsDao itemsDao;
+  late CollectionQueryDao queryDao;
   late MovieDao movieDao;
   late StatsDao statsDao;
 
@@ -50,7 +54,9 @@ void main() {
     Future<Database> getDb() async => db;
     movieDao = MovieDao(getDb);
     statsDao = StatsDao(getDb);
-    dao = CollectionDao(
+    dao = CollectionDao(getDb);
+    itemsDao = CollectionItemsDao(getDb);
+    queryDao = CollectionQueryDao(
       getDb,
       gameDao: GameDao(getDb),
       movieDao: movieDao,
@@ -60,7 +66,7 @@ void main() {
       mangaDao: MangaDao(getDb),
       bookDao: BookDao(getDb),
       audioDao: AudioDao(getDb),
-      customMediaDao: CustomMediaDao(getDb),
+      customMediaDao: CustomMediaDao(getDb),
     );
 
     await db.insert('collections', <String, Object?>{
@@ -92,7 +98,7 @@ void main() {
   });
 
   Future<int> addMovieItem(DataSource? source, {String status = 'completed'}) async {
-    final int? id = await dao.addItemToCollection(
+    final int? id = await itemsDao.addItemToCollection(
       collectionId: 1,
       mediaType: MediaType.movie,
       externalId: sharedId,
@@ -113,7 +119,7 @@ void main() {
       await addMovieItem(DataSource.tvdb);
 
       final List<CollectionItem> items =
-          await dao.getAllCollectionItemsWithData();
+          await queryDao.getAllCollectionItemsWithData();
 
       expect(items, hasLength(2));
       final Map<DataSource, String?> titles = <DataSource, String?>{
@@ -128,7 +134,7 @@ void main() {
       await addMovieItem(null);
 
       final List<CollectionItem> items =
-          await dao.getAllCollectionItemsWithData();
+          await queryDao.getAllCollectionItemsWithData();
 
       expect(items.single.movie?.title, 'TMDB film');
     });

@@ -105,20 +105,25 @@ class _TagPickerDialogState extends ConsumerState<TagPickerDialog> {
       ),
       title: Text(widget.title ?? l.tagPickerTitle),
       content: SizedBox(
-        width: 400,
+        width: AppSpacing.dialogNarrowWidth,
         child: TagSearchList(
           onCreate: _createTag,
           onSubmitExisting: (Tag tag) => setState(() => _selected.add(tag.id)),
-          rowBuilder: (Tag tag, int index, bool reorderable) => TagRow(
+          rowBuilder: (
+            Tag tag,
+            int index,
+            bool reorderable,
+            String? folderHint,
+          ) => TagRow(
             key: ValueKey<int>(tag.id),
             tag: tag,
             usageCount: usage[tag.id] ?? 0,
+            folderHint: folderHint,
             leading: SizedBox(
               width: 24,
               height: 24,
               child: Checkbox(
                 value: _selected.contains(tag.id),
-                visualDensity: VisualDensity.compact,
                 onChanged: (_) => _toggle(tag.id),
               ),
             ),

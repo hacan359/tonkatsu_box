@@ -3,6 +3,8 @@
 
 import 'package:core/database/dao/global_tag_dao.dart';
 import 'package:core/models/tag.dart';
+import 'package:core/models/tag_folder.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -44,26 +46,43 @@ class RemoteGlobalTagDao implements GlobalTagDao {
   }
 
   @override
-  Future<Tag> create(String name, {int? color, int? textColor}) async {
+  Future<Tag> create(
+    String name, {
+    int? color,
+    int? textColor,
+    int? folderId,
+  }) async {
     final Object? result = await _transport
         .call('GlobalTagDao', 'create', <String, Object?>{
           'name': name,
           'color': encodeIntOrNull(color),
           'textColor': encodeIntOrNull(textColor),
+          'folderId': encodeIntOrNull(folderId),
         });
-    return Tag(
-      id: decodeInt(asObject(result)['id']),
-      name: asObject(result)['name'] as String,
-      createdAt: decodeInt(asObject(result)['createdAt']),
-      color: decodeIntOrNull(asObject(result)['color']),
-      textColor: decodeIntOrNull(asObject(result)['textColor']),
-      sortOrder: decodeInt(asObject(result)['sortOrder']),
+    return decodeTag(result);
+  }
+
+  @override
+  Future<TagFolder> createFolder(String name, {int? color}) async {
+    final Object? result = await _transport.call(
+      'GlobalTagDao',
+      'createFolder',
+      <String, Object?>{'name': name, 'color': encodeIntOrNull(color)},
     );
+    return decodeTagFolder(result);
   }
 
   @override
   Future<void> delete(int id) async {
     await _transport.call('GlobalTagDao', 'delete', <String, Object?>{
+      'id': encodeInt(id),
+    });
+    return;
+  }
+
+  @override
+  Future<void> deleteFolder(int id) async {
+    await _transport.call('GlobalTagDao', 'deleteFolder', <String, Object?>{
       'id': encodeInt(id),
     });
     return;
@@ -76,18 +95,7 @@ class RemoteGlobalTagDao implements GlobalTagDao {
       'getAll',
       <String, Object?>{},
     );
-    return asList(result)
-        .map(
-          (Object? e) => Tag(
-            id: decodeInt(asObject(e)['id']),
-            name: asObject(e)['name'] as String,
-            createdAt: decodeInt(asObject(e)['createdAt']),
-            color: decodeIntOrNull(asObject(e)['color']),
-            textColor: decodeIntOrNull(asObject(e)['textColor']),
-            sortOrder: decodeInt(asObject(e)['sortOrder']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeTag(e)).toList();
   }
 
   @override
@@ -112,17 +120,17 @@ class RemoteGlobalTagDao implements GlobalTagDao {
       'getById',
       <String, Object?>{'id': encodeInt(id)},
     );
-    return decodeNullable<Tag>(
-      result,
-      (Object? v) => Tag(
-        id: decodeInt(asObject(v)['id']),
-        name: asObject(v)['name'] as String,
-        createdAt: decodeInt(asObject(v)['createdAt']),
-        color: decodeIntOrNull(asObject(v)['color']),
-        textColor: decodeIntOrNull(asObject(v)['textColor']),
-        sortOrder: decodeInt(asObject(v)['sortOrder']),
-      ),
+    return decodeNullable<Tag>(result, decodeTag);
+  }
+
+  @override
+  Future<List<TagFolder>> getFolders() async {
+    final Object? result = await _transport.call(
+      'GlobalTagDao',
+      'getFolders',
+      <String, Object?>{},
     );
+    return asList(result).map((Object? e) => decodeTagFolder(e)).toList();
   }
 
   @override
@@ -172,6 +180,15 @@ class RemoteGlobalTagDao implements GlobalTagDao {
   }
 
   @override
+  Future<void> renameFolder(int id, String name) async {
+    await _transport.call('GlobalTagDao', 'renameFolder', <String, Object?>{
+      'id': encodeInt(id),
+      'name': name,
+    });
+    return;
+  }
+
+  @override
   Future<int> resolveOrCreate(String name, {int? color, int? textColor}) async {
     final Object? result = await _transport
         .call('GlobalTagDao', 'resolveOrCreate', <String, Object?>{
@@ -184,7 +201,16 @@ class RemoteGlobalTagDao implements GlobalTagDao {
 
   @override
   Future<Map<String, int>> resolveOrCreateAll(
-    Iterable<({int? color, String name, int? textColor})> seeds,
+    Iterable<
+      ({
+        int? color,
+        String? folder,
+        int? folderColor,
+        String name,
+        int? textColor,
+      })
+    >
+    seeds,
   ) async {
     final Object? result = await _transport.call(
       'GlobalTagDao',
@@ -192,12 +218,22 @@ class RemoteGlobalTagDao implements GlobalTagDao {
       <String, Object?>{
         'seeds': seeds
             .map(
-              (({int? color, String name, int? textColor}) e) =>
-                  <String, Object?>{
-                    'color': encodeIntOrNull(e.color),
-                    'name': e.name,
-                    'textColor': encodeIntOrNull(e.textColor),
-                  },
+              (
+                ({
+                  int? color,
+                  String? folder,
+                  int? folderColor,
+                  String name,
+                  int? textColor,
+                })
+                e,
+              ) => <String, Object?>{
+                'color': encodeIntOrNull(e.color),
+                'folder': e.folder,
+                'folderColor': encodeIntOrNull(e.folderColor),
+                'name': e.name,
+                'textColor': encodeIntOrNull(e.textColor),
+              },
             )
             .toList(),
       },
@@ -205,6 +241,51 @@ class RemoteGlobalTagDao implements GlobalTagDao {
     return asObject(
       result,
     ).map((String k, Object? v) => MapEntry<String, int>(k, decodeInt(v)));
+  }
+
+  @override
+  Future<Map<String, int>> resolveOrCreateFolders(
+    Iterable<({int? color, String name})> seeds,
+  ) async {
+    final Object? result = await _transport.call(
+      'GlobalTagDao',
+      'resolveOrCreateFolders',
+      <String, Object?>{
+        'seeds': seeds
+            .map(
+              (({int? color, String name}) e) => <String, Object?>{
+                'color': encodeIntOrNull(e.color),
+                'name': e.name,
+              },
+            )
+            .toList(),
+      },
+    );
+    return asObject(
+      result,
+    ).map((String k, Object? v) => MapEntry<String, int>(k, decodeInt(v)));
+  }
+
+  @override
+  Future<void> setFolderCollapsed(int id, bool collapsed) async {
+    await _transport.call(
+      'GlobalTagDao',
+      'setFolderCollapsed',
+      <String, Object?>{'id': encodeInt(id), 'collapsed': collapsed},
+    );
+    return;
+  }
+
+  @override
+  Future<void> setFolderSortOrders(List<int> orderedIds) async {
+    await _transport.call(
+      'GlobalTagDao',
+      'setFolderSortOrders',
+      <String, Object?>{
+        'orderedIds': orderedIds.map((int e) => encodeInt(e)).toList(),
+      },
+    );
+    return;
   }
 
   @override
@@ -235,11 +316,30 @@ class RemoteGlobalTagDao implements GlobalTagDao {
   }
 
   @override
+  Future<void> setTagFolder(int tagId, int? folderId) async {
+    await _transport.call('GlobalTagDao', 'setTagFolder', <String, Object?>{
+      'tagId': encodeInt(tagId),
+      'folderId': encodeIntOrNull(folderId),
+    });
+    return;
+  }
+
+  @override
   Future<void> updateColor(int id, int? color) async {
     await _transport.call('GlobalTagDao', 'updateColor', <String, Object?>{
       'id': encodeInt(id),
       'color': encodeIntOrNull(color),
     });
+    return;
+  }
+
+  @override
+  Future<void> updateFolderColor(int id, int? color) async {
+    await _transport.call(
+      'GlobalTagDao',
+      'updateFolderColor',
+      <String, Object?>{'id': encodeInt(id), 'color': encodeIntOrNull(color)},
+    );
     return;
   }
 
@@ -255,18 +355,7 @@ class RemoteGlobalTagDao implements GlobalTagDao {
   @override
   Future<void> upsertAll(List<Tag> tags) async {
     await _transport.call('GlobalTagDao', 'upsertAll', <String, Object?>{
-      'tags': tags
-          .map(
-            (Tag e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'name': e.name,
-              'createdAt': encodeInt(e.createdAt),
-              'color': encodeIntOrNull(e.color),
-              'textColor': encodeIntOrNull(e.textColor),
-              'sortOrder': encodeInt(e.sortOrder),
-            },
-          )
-          .toList(),
+      'tags': tags.map((Tag e) => encodeTag(e)).toList(),
     });
     return;
   }

@@ -212,7 +212,7 @@ class _KodiScreenState extends ConsumerState<KodiScreen> {
                   if (settings.syncIntervalSeconds == seconds)
                     Icon(Icons.check, size: 18, color: AppColors.brand)
                   else
-                    const SizedBox(width: 18),
+                    const SizedBox(width: AppSpacing.md),
                   const SizedBox(width: AppSpacing.sm),
                   Text(_formatInterval(seconds)),
                 ],
@@ -371,7 +371,6 @@ class _KodiScreenState extends ConsumerState<KodiScreen> {
                       )
                     : const Icon(Icons.sync, size: 20),
                 tooltip: l.kodiTestConnection,
-                visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
               ),
@@ -538,7 +537,11 @@ class _KodiScreenState extends ConsumerState<KodiScreen> {
             ),
           ),
           if (collections.isNotEmpty)
-            const Divider(height: 1, indent: 16, endIndent: 16),
+            const Divider(
+              height: 1,
+              indent: AppSpacing.md,
+              endIndent: AppSpacing.md,
+            ),
           // Existing collections.
           for (final Collection c in collections)
             GlassDialogOption(
@@ -548,7 +551,7 @@ class _KodiScreenState extends ConsumerState<KodiScreen> {
                   if (c.id == settings.targetCollectionId)
                     Icon(Icons.check, size: 18, color: AppColors.brand)
                   else
-                    const SizedBox(width: 18),
+                    const SizedBox(width: AppSpacing.md),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(c.name, overflow: TextOverflow.ellipsis),
@@ -609,7 +612,6 @@ class _KodiScreenState extends ConsumerState<KodiScreen> {
                 IconButton(
                   icon: const Icon(Icons.copy, size: 14),
                   color: AppColors.textTertiary,
-                  visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                   tooltip: l.kodiCopyLog,
@@ -625,7 +627,6 @@ class _KodiScreenState extends ConsumerState<KodiScreen> {
                 IconButton(
                   icon: const Icon(Icons.delete_outline, size: 14),
                   color: AppColors.textTertiary,
-                  visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
                   tooltip: l.kodiClearLog,
@@ -659,7 +660,7 @@ class _KodiScreenState extends ConsumerState<KodiScreen> {
                       log.map((KodiLogEntry e) => e.formatted).join('\n'),
                       style: AppTypography.bodySmall.copyWith(
                         fontFamily: 'monospace',
-                        fontSize: 11,
+                        fontSize: AppTypography.captionSize,
                       ),
                     ),
                   ),
@@ -807,7 +808,7 @@ class _KodiScreenState extends ConsumerState<KodiScreen> {
                           _rawResponse!,
                           style: AppTypography.bodySmall.copyWith(
                             fontFamily: 'monospace',
-                            fontSize: 12,
+                            fontSize: AppTypography.bodySmallSize,
                           ),
                         ),
                       ),
@@ -817,7 +818,6 @@ class _KodiScreenState extends ConsumerState<KodiScreen> {
                         child: IconButton(
                           icon: const Icon(Icons.copy, size: 14),
                           color: AppColors.textTertiary,
-                          visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
                           tooltip: l.kodiCopyToClipboard,

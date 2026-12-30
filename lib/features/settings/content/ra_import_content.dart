@@ -1,35 +1,31 @@
 import 'dart:async';
 
-import 'package:core/models/collection.dart';
 import 'package:core/models/collection_import.dart';
 import 'package:core/models/import_source_kind.dart';
 import 'package:core/models/ra_user_profile.dart';
-import 'package:core/models/universal_import_result.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/api/api_error_extract.dart';
 import '../../../core/api/ra_api.dart';
+import '../../../core/import/import_progress.dart';
 import '../../../core/import/sources/ra/ra_import_service.dart';
+import '../../../core/selfhost/server_credentials.dart';
 import '../../../core/services/import_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/extensions/snackbar_extension.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/theme/app_typography.dart';
-import '../../../shared/widgets/collection_picker_field.dart';
-import '../../collections/providers/canvas_provider.dart';
-import '../../collections/providers/collection_covers_provider.dart';
-import '../../collections/providers/collection_imports_provider.dart';
-import '../../collections/providers/collections_provider.dart';
-import '../../home/providers/all_items_provider.dart';
-import '../../wishlist/providers/wishlist_provider.dart';
-import '../../../core/selfhost/server_credentials.dart';
 import '../providers/settings_provider.dart';
-import '../screens/import_result_screen.dart';
-import '../widgets/settings_group.dart';
+import '../widgets/import/import_helper_link.dart';
+import '../widgets/import/import_notice.dart';
+import '../widgets/import/import_progress_group.dart';
+import '../widgets/import/import_runner.dart';
+import '../widgets/import/import_section_label.dart';
+import '../widgets/import/import_source_scaffold.dart';
+import '../widgets/import/import_target_selector.dart';
 
 /// Flow: credentials input → progress → result.
 class RaImportContent extends ConsumerStatefulWidget {
@@ -41,19 +37,17 @@ class RaImportContent extends ConsumerStatefulWidget {
   ConsumerState<RaImportContent> createState() => _RaImportContentState();
 }
 
-class _RaImportContentState extends ConsumerState<RaImportContent> {
+class _RaImportContentState extends ConsumerState<RaImportContent>
+    with InlineImportRunner<RaImportContent> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _apiKeyController = TextEditingController();
 
-  bool _isImporting = false;
   bool _isCheckingProfile = false;
-  ImportProgress? _progress;
   RaUserProfile? _profile;
 
   bool _addToWishlist = true;
 
-  late bool _useNewCollection = widget.initialCollectionId == null;
-  late int? _selectedCollectionId = widget.initialCollectionId;
+  late ImportTarget _target = ImportTarget.initial(widget.initialCollectionId);
 
   @override
   void initState() {
@@ -80,8 +74,8 @@ class _RaImportContentState extends ConsumerState<RaImportContent> {
   bool get _canStart =>
       _usernameController.text.trim().isNotEmpty &&
       _apiKeyController.text.trim().isNotEmpty &&
-      (_useNewCollection || _selectedCollectionId != null) &&
-      !_isImporting &&
+      _target.isChosen &&
+      !isImporting &&
       _igdbConnected;
 
   bool get _igdbConnected =>
@@ -91,53 +85,24 @@ class _RaImportContentState extends ConsumerState<RaImportContent> {
   @override
   Widget build(BuildContext context) {
     final S l = S.of(context);
+    final ImportProgress? progress = importProgress;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        if (!_igdbConnected) ...<Widget>[
-          _buildIgdbWarning(l),
-          const SizedBox(height: AppSpacing.md),
-        ],
-        _buildInputSection(l),
-        if (_isImporting && _progress != null) ...<Widget>[
-          const SizedBox(height: AppSpacing.md),
-          _buildProgressSection(l),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildIgdbWarning(S l) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.statusDropped.withAlpha(25),
-        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-        border: Border.all(color: AppColors.statusDropped.withAlpha(77)),
-      ),
-      child: Row(
-        children: <Widget>[
-          Icon(Icons.warning_amber, color: AppColors.statusDropped),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              l.importIgdbRequired,
-              style: AppTypography.bodySmall.copyWith(
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInputSection(S l) {
-    return SettingsGroup(
+    return ImportSourceScaffold(
       title: l.raImportTitle,
       subtitle: l.importIgdbMatchNote,
-      children: <Widget>[
+      notice: _igdbConnected
+          ? null
+          : ImportNotice(
+              text: l.importIgdbRequired,
+              icon: Icons.warning_amber,
+              color: AppColors.statusDropped,
+            ),
+      startLabel: l.importStart,
+      onStart: _canStart ? _startImport : null,
+      progress: isImporting && progress != null
+          ? _buildProgress(l, progress)
+          : null,
+      fields: <Widget>[
         Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
@@ -148,30 +113,26 @@ class _RaImportContentState extends ConsumerState<RaImportContent> {
             children: <Widget>[
               TextField(
                 controller: _usernameController,
-                enabled: !_isImporting,
-                decoration: InputDecoration(
-                  labelText: l.importUsername,
-                ),
+                enabled: !isImporting,
+                decoration: InputDecoration(labelText: l.importUsername),
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: AppSpacing.md),
               TextField(
                 controller: _apiKeyController,
-                enabled: !_isImporting,
+                enabled: !isImporting,
                 obscureText: true,
-                decoration: InputDecoration(
-                  labelText: l.credentialsApiKey,
-                ),
+                decoration: InputDecoration(labelText: l.credentialsApiKey),
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: AppSpacing.xs),
-              _buildHelperLink(
-                l.raGetApiKey,
-                'https://retroachievements.org/controlpanel.php',
+              ImportHelperLink(
+                text: l.raGetApiKey,
+                url: 'https://retroachievements.org/controlpanel.php',
               ),
               const SizedBox(height: AppSpacing.md),
               OutlinedButton.icon(
-                onPressed: _isImporting || _isCheckingProfile
+                onPressed: isImporting || _isCheckingProfile
                     ? null
                     : _checkProfile,
                 icon: _isCheckingProfile
@@ -191,221 +152,46 @@ class _RaImportContentState extends ConsumerState<RaImportContent> {
           _buildProfileCard(),
         ],
         const SizedBox(height: AppSpacing.sm),
+        ImportSectionLabel(l.importOptions),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                l.importOptions,
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              CheckboxListTile(
-                title: Text(
-                  l.raImportOptionWishlist,
-                  style: AppTypography.body,
-                ),
-                value: _addToWishlist,
-                dense: true,
-                controlAffinity: ListTileControlAffinity.leading,
-                contentPadding: EdgeInsets.zero,
-                onChanged: _isImporting
-                    ? null
-                    : (bool? value) {
-                        setState(() => _addToWishlist = value ?? true);
-                      },
-              ),
-            ],
+          child: CheckboxListTile(
+            title: Text(l.raImportOptionWishlist, style: AppTypography.body),
+            value: _addToWishlist,
+            dense: true,
+            controlAffinity: ListTileControlAffinity.leading,
+            contentPadding: EdgeInsets.zero,
+            onChanged: isImporting
+                ? null
+                : (bool? value) {
+                    setState(() => _addToWishlist = value ?? true);
+                  },
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        _buildCollectionSelector(l),
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: FilledButton.icon(
-            onPressed: _canStart ? _startImport : null,
-            icon: const Icon(Icons.download),
-            label: Text(l.importStart),
-          ),
+        ImportTargetSelector(
+          target: _target,
+          enabled: !isImporting,
+          onChanged: (ImportTarget target) => setState(() => _target = target),
         ),
       ],
     );
   }
 
-  Widget _buildCollectionSelector(S l) {
-    final AsyncValue<List<Collection>> collectionsAsync =
-        ref.watch(collectionsProvider);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Text(
-            l.importTargetCollection,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ),
-        RadioGroup<bool>(
-          groupValue: _useNewCollection,
-          onChanged: (bool? value) {
-            if (value == null || _isImporting) return;
-            setState(() {
-              _useNewCollection = value;
-              if (value) _selectedCollectionId = null;
-            });
-          },
-          child: Column(
-            children: <Widget>[
-              RadioListTile<bool>(
-                title: Text(l.importCreateNew),
-                value: true,
-                dense: true,
-              ),
-              RadioListTile<bool>(
-                title: Text(l.importUseExistingCollection),
-                value: false,
-                dense: true,
-              ),
-            ],
-          ),
-        ),
-        if (!_useNewCollection)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            child: collectionsAsync.when(
-              data: (List<Collection> collections) {
-                if (collections.isEmpty) {
-                  return Text(
-                    l.importNoCollections,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  );
-                }
-                final bool selectedExists = _selectedCollectionId != null &&
-                    collections.any(
-                      (Collection c) => c.id == _selectedCollectionId,
-                    );
-                return CollectionPickerField(
-                  value: selectedExists ? _selectedCollectionId : null,
-                  hint: l.importSelectCollection,
-                  title: l.importSelectCollection,
-                  enabled: !_isImporting,
-                  onChanged: (int? id) =>
-                      setState(() => _selectedCollectionId = id),
-                );
-              },
-              loading: () =>
-                  const Center(child: CircularProgressIndicator()),
-              error: (Object e, StackTrace s) => Text(
-                l.importErrorLoadingCollections,
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.statusDropped,
-                ),
-              ),
-            ),
-          ),
+  Widget _buildProgress(S l, ImportProgress progress) {
+    return ImportProgressGroup(
+      title: switch (progress.stage) {
+        ImportStage.reading => l.raImportFetchingLibrary,
+        ImportStage.fetchingGames => l.raImportSearchingIgdb,
+        ImportStage.completed => l.importComplete,
+        _ => l.raImportMatching(progress.currentItem ?? ''),
+      },
+      progress: progress,
+      stats: <Widget>[
+        ImportStatRow.imported(l.raImportAdded(progress.imported)),
+        ImportStatRow.updated(l.raImportUpdated(progress.updated)),
+        ImportStatRow.wishlisted(l.raImportToWishlist(progress.wishlisted)),
       ],
-    );
-  }
-
-  Widget _buildProgressSection(S l) {
-    final ImportProgress progress = _progress!;
-
-    final String stageText = switch (progress.stage) {
-      ImportStage.reading => l.raImportFetchingLibrary,
-      ImportStage.fetchingGames => l.raImportSearchingIgdb,
-      ImportStage.completed => l.importComplete,
-      _ => l.raImportMatching(progress.currentItem ?? ''),
-    };
-
-    return SettingsGroup(
-      title: stageText,
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              LinearProgressIndicator(
-                value: progress.total > 0
-                    ? progress.current / progress.total
-                    : null,
-              ),
-              if (progress.total > 0) ...<Widget>[
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  '${progress.current} / ${progress.total}',
-                  style: AppTypography.bodySmall,
-                ),
-              ],
-              const SizedBox(height: AppSpacing.sm),
-              _buildStatRow(
-                Icons.check_circle,
-                AppColors.statusCompleted,
-                l.raImportAdded(progress.imported),
-              ),
-              _buildStatRow(
-                Icons.sync,
-                AppColors.statusInProgress,
-                l.raImportUpdated(progress.updated),
-              ),
-              _buildStatRow(
-                Icons.bookmark_add,
-                AppColors.brand,
-                l.raImportToWishlist(progress.wishlisted),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStatRow(IconData icon, Color color, String text) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: <Widget>[
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(text, style: AppTypography.body),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHelperLink(String text, String url) {
-    return InkWell(
-      onTap: () => launchUrl(
-        Uri.parse(url),
-        mode: LaunchMode.externalApplication,
-      ),
-      borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Text(
-          text,
-          style: AppTypography.bodySmall.copyWith(
-            color: AppColors.brand,
-            decoration: TextDecoration.underline,
-            decorationColor: AppColors.brand,
-          ),
-        ),
-      ),
     );
   }
 
@@ -430,10 +216,9 @@ class _RaImportContentState extends ConsumerState<RaImportContent> {
       await prefs.setString(SettingsKeys.raUsername, username);
       await prefs.setString(SettingsKeys.raApiKey, apiKey);
       await syncCredentialsToServer(prefs);
-      ref.read(raApiProvider).setCredentials(
-            username: username,
-            apiKey: apiKey,
-          );
+      ref
+          .read(raApiProvider)
+          .setCredentials(username: username, apiKey: apiKey);
 
       if (mounted) {
         setState(() {
@@ -473,9 +258,11 @@ class _RaImportContentState extends ConsumerState<RaImportContent> {
                   profile.userPicUrl!,
                   width: 48,
                   height: 48,
-                  errorBuilder: (BuildContext context, Object error,
-                          StackTrace? stack) =>
-                      const Icon(Icons.person, size: 48),
+                  errorBuilder: (
+                    BuildContext context,
+                    Object error,
+                    StackTrace? stack,
+                  ) => const Icon(Icons.person, size: 48),
                 ),
               ),
             const SizedBox(width: AppSpacing.md),
@@ -483,10 +270,7 @@ class _RaImportContentState extends ConsumerState<RaImportContent> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
-                    profile.user,
-                    style: AppTypography.h3,
-                  ),
+                  Text(profile.user, style: AppTypography.h3),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     '${l.raProfilePoints(profile.totalPoints)} \u2022 '
@@ -517,91 +301,38 @@ class _RaImportContentState extends ConsumerState<RaImportContent> {
   Future<void> _startImport() async {
     final String username = _usernameController.text.trim();
     final String apiKey = _apiKeyController.text.trim();
-    final String authorName =
-        ref.read(settingsNotifierProvider).authorName;
+    final String authorName = ref.read(settingsNotifierProvider).authorName;
 
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString(SettingsKeys.raUsername, username);
     await prefs.setString(SettingsKeys.raApiKey, apiKey);
     await syncCredentialsToServer(prefs);
+    if (!mounted) return;
 
-    setState(() {
-      _isImporting = true;
-      _progress = null;
-    });
+    final RaImportService service = ref.read(raImportServiceProvider);
 
-    try {
-      ref.read(raApiProvider).setCredentials(
-            username: username,
-            apiKey: apiKey,
-          );
-
-      final RaImportService service = ref.read(raImportServiceProvider);
-
-      // The collection is created lazily inside the adapter, only after the RA
-      // library loads, so a failed import never leaves an empty collection.
-      final UniversalImportResult result = await service.import(
-        RaImportOptions(
-          raUsername: username,
-          author: authorName,
-          newCollectionName: 'RA Games',
-          addToWishlist: _addToWishlist,
-          collectionId: _useNewCollection ? null : _selectedCollectionId,
-        ),
-        onProgress: (ImportProgress progress) {
-          if (mounted) {
-            setState(() => _progress = progress);
-          }
-        },
-      );
-
-      if (!mounted) return;
-
-      if (!result.success) {
-        setState(() => _isImporting = false);
-        if (result.fatalError != null) {
-          context.showErrorSnack(result.fatalError!, detail: result.fatalDetail);
-        }
-        return;
-      }
-
-      final int? collectionId = result.effectiveCollectionId;
-      ref.invalidate(collectionsProvider);
-      unawaited(recordCollectionImport(
-        ref,
-        source: ImportSourceKind.retroAchievements,
-        collectionId: collectionId,
-        options: <String, Object?>{
-          CollectionImportOption.addToWishlist: _addToWishlist,
-        },
-      ));
-      if (collectionId != null) {
-        ref.invalidate(collectionStatsProvider(collectionId));
-        ref.invalidate(collectionCoversProvider(collectionId));
-        ref.invalidate(collectionItemsNotifierProvider(collectionId));
-        ref.invalidate(canvasNotifierProvider(collectionId));
-      }
-      ref.invalidate(allItemsNotifierProvider);
-      ref.invalidate(wishlistProvider);
-
-      setState(() => _isImporting = false);
-
-      if (!mounted) return;
-
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (BuildContext context) =>
-              ImportResultScreen(result: result),
-        ),
-      );
-    } on Exception catch (e) {
-      if (!mounted) return;
-      setState(() => _isImporting = false);
-      final ApiError err = extractApiError(e);
-      context.showErrorSnack(
-        S.of(context).importFailed(err.message),
-        detail: err.detail,
-      );
-    }
+    // The collection is created lazily inside the adapter, only after the RA
+    // library loads, so a failed import never leaves an empty collection.
+    await runInlineImport(
+      source: ImportSourceKind.retroAchievements,
+      options: <String, Object?>{
+        CollectionImportOption.addToWishlist: _addToWishlist,
+      },
+      start: (void Function(ImportProgress) onProgress) {
+        ref
+            .read(raApiProvider)
+            .setCredentials(username: username, apiKey: apiKey);
+        return service.import(
+          RaImportOptions(
+            raUsername: username,
+            author: authorName,
+            newCollectionName: 'RA Games',
+            addToWishlist: _addToWishlist,
+            collectionId: _target.collectionId,
+          ),
+          onProgress: onProgress,
+        );
+      },
+    );
   }
 }

@@ -2,6 +2,8 @@ import 'package:core/database/dao/audio_dao.dart';
 import 'package:core/database/dao/anime_dao.dart';
 import 'package:core/database/dao/book_dao.dart';
 import 'package:core/database/dao/collection_dao.dart';
+import 'package:core/database/dao/collection_items_dao.dart';
+import 'package:core/database/dao/collection_query_dao.dart';
 import 'package:core/database/dao/custom_media_dao.dart';
 import 'package:core/database/dao/game_dao.dart';
 import 'package:core/database/dao/manga_dao.dart';
@@ -31,6 +33,8 @@ void main() {
 
   late Database db;
   late CollectionDao dao;
+  late CollectionItemsDao itemsDao;
+  late CollectionQueryDao queryDao;
 
   setUp(() async {
     db = await databaseFactory.openDatabase(
@@ -47,7 +51,9 @@ void main() {
       ),
     );
     Future<Database> getDb() async => db;
-    dao = CollectionDao(
+    dao = CollectionDao(getDb);
+    itemsDao = CollectionItemsDao(getDb);
+    queryDao = CollectionQueryDao(
       getDb,
       gameDao: GameDao(getDb),
       movieDao: MovieDao(getDb),
@@ -57,7 +63,7 @@ void main() {
       mangaDao: MangaDao(getDb),
       bookDao: BookDao(getDb),
       audioDao: AudioDao(getDb),
-      customMediaDao: CustomMediaDao(getDb),
+      customMediaDao: CustomMediaDao(getDb),
     );
   });
 
@@ -282,7 +288,7 @@ void main() {
     group('deleteCollection', () {
       test('cascades to its items', () async {
         final int id = await newCollection('Doomed');
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 1,
@@ -291,7 +297,7 @@ void main() {
         await dao.deleteCollection(id);
 
         expect(await dao.getCollectionById(id), isNull);
-        expect(await dao.getCollectionItems(id), isEmpty);
+        expect(await queryDao.getCollectionItems(id), isEmpty);
       });
     });
 
@@ -318,25 +324,25 @@ void main() {
       test('returns the new row id', () async {
         final int id = await newCollection('C');
 
-        final int? itemId = await dao.addItemToCollection(
+        final int? itemId = await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 42,
         );
 
         expect(itemId, isNotNull);
-        expect((await dao.getCollectionItemById(itemId!))?.externalId, 42);
+        expect((await queryDao.getCollectionItemById(itemId!))?.externalId, 42);
       });
 
       test('returns null on a UNIQUE conflict instead of throwing', () async {
         final int id = await newCollection('C');
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.movie,
           externalId: 7,
         );
 
-        final int? second = await dao.addItemToCollection(
+        final int? second = await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.movie,
           externalId: 7,
@@ -346,39 +352,39 @@ void main() {
       });
 
       test('adds uncategorized items when collectionId is null', () async {
-        final int? itemId = await dao.addItemToCollection(
+        final int? itemId = await itemsDao.addItemToCollection(
           collectionId: null,
           mediaType: MediaType.game,
           externalId: 5,
         );
 
         expect(itemId, isNotNull);
-        expect(await dao.getCollectionItems(null), hasLength(1));
+        expect(await queryDao.getCollectionItems(null), hasLength(1));
       });
 
       test('appends an increasing sort order within a collection', () async {
         final int id = await newCollection('C');
 
-        final int? first = await dao.addItemToCollection(
+        final int? first = await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 1,
         );
-        final int? second = await dao.addItemToCollection(
+        final int? second = await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 2,
         );
 
-        final CollectionItem? a = await dao.getCollectionItemById(first!);
-        final CollectionItem? b = await dao.getCollectionItemById(second!);
+        final CollectionItem? a = await queryDao.getCollectionItemById(first!);
+        final CollectionItem? b = await queryDao.getCollectionItemById(second!);
         expect(b!.sortOrder, greaterThan(a!.sortOrder));
       });
 
       test('keeps the supplied addedAt', () async {
         final int id = await newCollection('C');
 
-        final int? itemId = await dao.addItemToCollection(
+        final int? itemId = await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 1,
@@ -386,7 +392,7 @@ void main() {
         );
 
         expect(
-          (await dao.getCollectionItemById(itemId!))?.addedAt,
+          (await queryDao.getCollectionItemById(itemId!))?.addedAt,
           DateTime.fromMillisecondsSinceEpoch(1600000000 * 1000),
         );
       });
@@ -395,7 +401,7 @@ void main() {
     group('findCollectionItem', () {
       test('returns null when nothing matches', () async {
         expect(
-          await dao.findCollectionItem(
+          await queryDao.findCollectionItem(
             collectionId: null,
             mediaType: MediaType.game,
             externalId: 1,
@@ -406,13 +412,13 @@ void main() {
 
       test('searches across collections when collectionId is null', () async {
         final int id = await newCollection('C');
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 42,
         );
 
-        final CollectionItem? found = await dao.findCollectionItem(
+        final CollectionItem? found = await queryDao.findCollectionItem(
           collectionId: null,
           mediaType: MediaType.game,
           externalId: 42,
@@ -423,7 +429,7 @@ void main() {
 
       test('disambiguates games by platform', () async {
         final int id = await newCollection('C');
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 42,
@@ -431,7 +437,7 @@ void main() {
         );
 
         expect(
-          await dao.findCollectionItem(
+          await queryDao.findCollectionItem(
             collectionId: id,
             mediaType: MediaType.game,
             externalId: 42,
@@ -440,7 +446,7 @@ void main() {
           isNull,
         );
         expect(
-          await dao.findCollectionItem(
+          await queryDao.findCollectionItem(
             collectionId: id,
             mediaType: MediaType.game,
             externalId: 42,
@@ -452,14 +458,14 @@ void main() {
 
       test('treats a null stored source as the media default', () async {
         final int id = await newCollection('C');
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.anime,
           externalId: 9,
         );
 
         expect(
-          await dao.findCollectionItem(
+          await queryDao.findCollectionItem(
             collectionId: id,
             mediaType: MediaType.anime,
             externalId: 9,
@@ -468,7 +474,7 @@ void main() {
           isNotNull,
         );
         expect(
-          await dao.findCollectionItem(
+          await queryDao.findCollectionItem(
             collectionId: id,
             mediaType: MediaType.anime,
             externalId: 9,
@@ -482,7 +488,7 @@ void main() {
     group('findCollectionItemWithData', () {
       test('returns null when nothing matches', () async {
         expect(
-          await dao.findCollectionItemWithData(
+          await queryDao.findCollectionItemWithData(
             collectionId: null,
             mediaType: MediaType.game,
             externalId: 1,
@@ -498,13 +504,13 @@ void main() {
           'name': 'Hollow Knight',
           'cached_at': 1700000000,
         });
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 42,
         );
 
-        final CollectionItem? found = await dao.findCollectionItemWithData(
+        final CollectionItem? found = await queryDao.findCollectionItemWithData(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 42,
@@ -518,18 +524,18 @@ void main() {
       test('returns every collection holding the same media', () async {
         final int a = await newCollection('A');
         final int b = await newCollection('B');
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: a,
           mediaType: MediaType.movie,
           externalId: 7,
         );
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: b,
           mediaType: MediaType.movie,
           externalId: 7,
         );
 
-        final List<CollectionItem> found = await dao.findAllCollectionItems(
+        final List<CollectionItem> found = await queryDao.findAllCollectionItems(
           mediaType: MediaType.movie,
           externalId: 7,
         );
@@ -542,7 +548,7 @@ void main() {
 
       test('returns empty when the media is not collected', () async {
         expect(
-          await dao.findAllCollectionItems(
+          await queryDao.findAllCollectionItems(
             mediaType: MediaType.movie,
             externalId: 999,
           ),
@@ -553,14 +559,14 @@ void main() {
       test('filters by source, defaulting null rows to the media default',
           () async {
         final int a = await newCollection('A');
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: a,
           mediaType: MediaType.anime,
           externalId: 9,
         );
 
         expect(
-          await dao.findAllCollectionItems(
+          await queryDao.findAllCollectionItems(
             mediaType: MediaType.anime,
             externalId: 9,
             source: MediaType.anime.defaultSource,
@@ -568,7 +574,7 @@ void main() {
           hasLength(1),
         );
         expect(
-          await dao.findAllCollectionItems(
+          await queryDao.findAllCollectionItems(
             mediaType: MediaType.anime,
             externalId: 9,
             source: DataSource.kitsu,
@@ -580,19 +586,19 @@ void main() {
 
     group('getItemsWithDataByRowIds', () {
       test('returns empty for an empty id list', () async {
-        expect(await dao.getItemsWithDataByRowIds(const <int>[]), isEmpty);
+        expect(await queryDao.getItemsWithDataByRowIds(const <int>[]), isEmpty);
       });
 
       test('skips row ids with no item', () async {
         final int id = await newCollection('C');
-        final int? itemId = await dao.addItemToCollection(
+        final int? itemId = await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 1,
         );
 
         final List<CollectionItem> found =
-            await dao.getItemsWithDataByRowIds(<int>[itemId!, itemId + 999]);
+            await queryDao.getItemsWithDataByRowIds(<int>[itemId!, itemId + 999]);
 
         expect(found, hasLength(1));
         expect(found.single.id, itemId);
@@ -605,14 +611,14 @@ void main() {
           'name': 'Celeste',
           'cached_at': 1700000000,
         });
-        final int? itemId = await dao.addItemToCollection(
+        final int? itemId = await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 42,
         );
 
         final List<CollectionItem> found =
-            await dao.getItemsWithDataByRowIds(<int>[itemId!]);
+            await queryDao.getItemsWithDataByRowIds(<int>[itemId!]);
 
         expect(found.single.game?.name, 'Celeste');
       });
@@ -621,104 +627,104 @@ void main() {
         final int id = await newCollection('C');
         final List<int> itemIds = <int>[];
         for (int i = 0; i < 1100; i++) {
-          itemIds.add((await dao.addItemToCollection(
+          itemIds.add((await itemsDao.addItemToCollection(
             collectionId: id,
             mediaType: MediaType.game,
             externalId: i,
           ))!);
         }
 
-        expect(await dao.getItemsWithDataByRowIds(itemIds), hasLength(1100));
+        expect(await queryDao.getItemsWithDataByRowIds(itemIds), hasLength(1100));
       });
     });
 
     group('getAllCollectionItemsWithData', () {
       test('returns empty on an empty database', () async {
-        expect(await dao.getAllCollectionItemsWithData(), isEmpty);
+        expect(await queryDao.getAllCollectionItemsWithData(), isEmpty);
       });
 
       test('filters by media type', () async {
         final int id = await newCollection('C');
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 1,
         );
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.movie,
           externalId: 2,
         );
 
         expect(
-          await dao.getAllCollectionItemsWithData(mediaType: MediaType.game),
+          await queryDao.getAllCollectionItemsWithData(mediaType: MediaType.game),
           hasLength(1),
         );
       });
 
       test('spans collections and uncategorized items', () async {
         final int id = await newCollection('C');
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 1,
         );
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: null,
           mediaType: MediaType.game,
           externalId: 2,
         );
 
-        expect(await dao.getAllCollectionItemsWithData(), hasLength(2));
+        expect(await queryDao.getAllCollectionItemsWithData(), hasLength(2));
       });
     });
 
     group('updateItemTimeSpent', () {
       test('stores the total minutes', () async {
         final int id = await newCollection('C');
-        final int? itemId = await dao.addItemToCollection(
+        final int? itemId = await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 1,
         );
 
-        await dao.updateItemTimeSpent(itemId!, 125);
+        await itemsDao.updateItemTimeSpent(itemId!, 125);
 
         expect(
-          (await dao.getCollectionItemById(itemId))?.timeSpentMinutes,
+          (await queryDao.getCollectionItemById(itemId))?.timeSpentMinutes,
           125,
         );
       });
 
       test('overwrites rather than accumulates', () async {
         final int id = await newCollection('C');
-        final int? itemId = await dao.addItemToCollection(
+        final int? itemId = await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 1,
         );
 
-        await dao.updateItemTimeSpent(itemId!, 60);
-        await dao.updateItemTimeSpent(itemId, 90);
+        await itemsDao.updateItemTimeSpent(itemId!, 60);
+        await itemsDao.updateItemTimeSpent(itemId, 90);
 
-        expect((await dao.getCollectionItemById(itemId))?.timeSpentMinutes, 90);
+        expect((await queryDao.getCollectionItemById(itemId))?.timeSpentMinutes, 90);
       });
     });
 
     group('setItemFavorite', () {
       test('flips the flag on and back off', () async {
         final int id = await newCollection('C');
-        final int? itemId = await dao.addItemToCollection(
+        final int? itemId = await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 1,
         );
 
-        await dao.setItemFavorite(itemId!, isFavorite: true);
-        expect((await dao.getCollectionItemById(itemId))?.isFavorite, isTrue);
+        await itemsDao.setItemFavorite(itemId!, isFavorite: true);
+        expect((await queryDao.getCollectionItemById(itemId))?.isFavorite, isTrue);
 
-        await dao.setItemFavorite(itemId, isFavorite: false);
-        expect((await dao.getCollectionItemById(itemId))?.isFavorite, isFalse);
+        await itemsDao.setItemFavorite(itemId, isFavorite: false);
+        expect((await queryDao.getCollectionItemById(itemId))?.isFavorite, isFalse);
       });
     });
 
@@ -731,7 +737,7 @@ void main() {
       });
 
       test('includes null for matching uncategorized items', () async {
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: null,
           mediaType: MediaType.game,
           externalId: 1,
@@ -746,19 +752,19 @@ void main() {
 
       test('deduplicates collections holding several matches', () async {
         final int id = await newCollection('C');
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 1,
           status: ItemStatus.completed,
         );
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 2,
           status: ItemStatus.completed,
         );
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 3,
@@ -774,13 +780,13 @@ void main() {
       test('unions the collections of every requested status', () async {
         final int a = await newCollection('A');
         final int b = await newCollection('B');
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: a,
           mediaType: MediaType.game,
           externalId: 1,
           status: ItemStatus.completed,
         );
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: b,
           mediaType: MediaType.game,
           externalId: 2,
@@ -796,7 +802,7 @@ void main() {
       });
 
       test('an empty request matches nothing', () async {
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: null,
           mediaType: MediaType.game,
           externalId: 1,
@@ -814,19 +820,19 @@ void main() {
       test('matches across collections', () async {
         final int a = await newCollection('A');
         final int b = await newCollection('B');
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: a,
           mediaType: MediaType.game,
           externalId: 42,
         );
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: b,
           mediaType: MediaType.game,
           externalId: 42,
         );
 
         final List<({int id, int? collectionId, int? platformId})> found =
-            await dao.getItemIdsByExternalId(42, 'game');
+            await queryDao.getItemIdsByExternalId(42, 'game');
 
         expect(
           found.map((({int id, int? collectionId, int? platformId}) r) =>
@@ -837,7 +843,7 @@ void main() {
 
       test('ignores platform unless filterByPlatform is set', () async {
         final int a = await newCollection('A');
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: a,
           mediaType: MediaType.game,
           externalId: 42,
@@ -845,11 +851,11 @@ void main() {
         );
 
         expect(
-          await dao.getItemIdsByExternalId(42, 'game', platformId: 48),
+          await queryDao.getItemIdsByExternalId(42, 'game', platformId: 48),
           hasLength(1),
         );
         expect(
-          await dao.getItemIdsByExternalId(
+          await queryDao.getItemIdsByExternalId(
             42,
             'game',
             platformId: 48,
@@ -862,20 +868,20 @@ void main() {
       test('a null platform with filterByPlatform matches only NULL rows',
           () async {
         final int a = await newCollection('A');
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: a,
           mediaType: MediaType.game,
           externalId: 42,
           platformId: 6,
         );
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: a,
           mediaType: MediaType.game,
           externalId: 42,
         );
 
         final List<({int id, int? collectionId, int? platformId})> found =
-            await dao.getItemIdsByExternalId(
+            await queryDao.getItemIdsByExternalId(
           42,
           'game',
           filterByPlatform: true,
@@ -886,7 +892,7 @@ void main() {
       });
 
       test('returns empty for an uncollected external id', () async {
-        expect(await dao.getItemIdsByExternalId(999, 'game'), isEmpty);
+        expect(await queryDao.getItemIdsByExternalId(999, 'game'), isEmpty);
       });
     });
 
@@ -898,7 +904,7 @@ void main() {
           'name': 'Celeste',
           'cached_at': 1700000000,
         });
-        await dao.addItemToCollection(
+        await itemsDao.addItemToCollection(
           collectionId: id,
           mediaType: MediaType.game,
           externalId: 42,
@@ -907,7 +913,7 @@ void main() {
         await dao.clearAllData();
 
         expect(await dao.getAllCollections(), isEmpty);
-        expect(await dao.getAllCollectionItemsWithData(), isEmpty);
+        expect(await queryDao.getAllCollectionItemsWithData(), isEmpty);
         expect(await db.query('games'), isEmpty);
       });
 
@@ -942,14 +948,14 @@ void main() {
       required int externalId,
       int? platformId,
     }) async {
-      final int? itemId = await dao.addItemToCollection(
+      final int? itemId = await itemsDao.addItemToCollection(
         collectionId: collectionId,
         mediaType: mediaType,
         externalId: externalId,
         platformId: platformId,
       );
       final List<CollectionItem> items =
-          await dao.getItemsWithDataByRowIds(<int>[itemId!]);
+          await queryDao.getItemsWithDataByRowIds(<int>[itemId!]);
       return items.single;
     }
 
@@ -1112,22 +1118,22 @@ void main() {
           .upsertManga(createTestManga(id: 400, title: 'Manga'));
 
       final List<int> ids = <int>[
-        (await dao.addItemToCollection(
+        (await itemsDao.addItemToCollection(
           collectionId: collectionId,
           mediaType: MediaType.game,
           externalId: 42,
         ))!,
-        (await dao.addItemToCollection(
+        (await itemsDao.addItemToCollection(
           collectionId: collectionId,
           mediaType: MediaType.movie,
           externalId: 100,
         ))!,
-        (await dao.addItemToCollection(
+        (await itemsDao.addItemToCollection(
           collectionId: collectionId,
           mediaType: MediaType.anime,
           externalId: 300,
         ))!,
-        (await dao.addItemToCollection(
+        (await itemsDao.addItemToCollection(
           collectionId: collectionId,
           mediaType: MediaType.manga,
           externalId: 400,
@@ -1135,7 +1141,7 @@ void main() {
       ];
 
       final List<CollectionItem> items =
-          await dao.getItemsWithDataByRowIds(ids);
+          await queryDao.getItemsWithDataByRowIds(ids);
 
       expect(
         items.map((CollectionItem i) => i.itemName).toSet(),

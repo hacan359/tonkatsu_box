@@ -1,4 +1,5 @@
 import 'package:core/models/tag.dart';
+import 'package:core/models/tag_folder.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +23,7 @@ void main() {
         createTestTag(id: 2, name: 'Beta', sortOrder: 1),
       ],
     );
+    when(() => mockDao.getFolders()).thenAnswer((_) async => <TagFolder>[]);
     when(
       () => mockDao.getAllItemTags(),
     ).thenAnswer((_) async => <int, List<int>>{});

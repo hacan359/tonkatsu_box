@@ -6,6 +6,7 @@ import 'package:core/models/data_source.dart';
 import 'package:core/models/tv_episode.dart';
 import 'package:core/models/tv_season.dart';
 import 'package:core/models/tv_show.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -58,24 +59,7 @@ class RemoteTvShowDao implements TvShowDao {
           'showId': encodeInt(showId),
           'seasonNumber': encodeInt(seasonNumber),
         });
-    return asList(result)
-        .map(
-          (Object? e) => TvEpisode(
-            tmdbShowId: decodeInt(asObject(e)['tmdbShowId']),
-            seasonNumber: decodeInt(asObject(e)['seasonNumber']),
-            episodeNumber: decodeInt(asObject(e)['episodeNumber']),
-            name: asObject(e)['name'] as String,
-            overview: asObject(e)['overview'] as String?,
-            airDate: asObject(e)['airDate'] as String?,
-            stillUrl: asObject(e)['stillUrl'] as String?,
-            runtime: decodeIntOrNull(asObject(e)['runtime']),
-            source: decodeEnum<DataSource>(
-              asObject(e)['source'],
-              DataSource.values,
-            ),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeTvEpisode(e)).toList();
   }
 
   @override
@@ -91,24 +75,7 @@ class RemoteTvShowDao implements TvShowDao {
         'showId': encodeInt(showId),
       },
     );
-    return asList(result)
-        .map(
-          (Object? e) => TvEpisode(
-            tmdbShowId: decodeInt(asObject(e)['tmdbShowId']),
-            seasonNumber: decodeInt(asObject(e)['seasonNumber']),
-            episodeNumber: decodeInt(asObject(e)['episodeNumber']),
-            name: asObject(e)['name'] as String,
-            overview: asObject(e)['overview'] as String?,
-            airDate: asObject(e)['airDate'] as String?,
-            stillUrl: asObject(e)['stillUrl'] as String?,
-            runtime: decodeIntOrNull(asObject(e)['runtime']),
-            source: decodeEnum<DataSource>(
-              asObject(e)['source'],
-              DataSource.values,
-            ),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeTvEpisode(e)).toList();
   }
 
   @override
@@ -124,22 +91,7 @@ class RemoteTvShowDao implements TvShowDao {
         'showId': encodeInt(showId),
       },
     );
-    return asList(result)
-        .map(
-          (Object? e) => TvSeason(
-            tmdbShowId: decodeInt(asObject(e)['tmdbShowId']),
-            seasonNumber: decodeInt(asObject(e)['seasonNumber']),
-            name: asObject(e)['name'] as String?,
-            episodeCount: decodeIntOrNull(asObject(e)['episodeCount']),
-            posterUrl: asObject(e)['posterUrl'] as String?,
-            airDate: asObject(e)['airDate'] as String?,
-            source: decodeEnum<DataSource>(
-              asObject(e)['source'],
-              DataSource.values,
-            ),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeTvSeason(e)).toList();
   }
 
   @override
@@ -155,43 +107,7 @@ class RemoteTvShowDao implements TvShowDao {
         'source': encodeEnum(source),
       },
     );
-    return decodeNullable<TvShow>(
-      result,
-      (Object? v) => TvShow(
-        tmdbId: decodeInt(asObject(v)['tmdbId']),
-        title: asObject(v)['title'] as String,
-        originalTitle: asObject(v)['originalTitle'] as String?,
-        posterUrl: asObject(v)['posterUrl'] as String?,
-        backdropUrl: asObject(v)['backdropUrl'] as String?,
-        overview: asObject(v)['overview'] as String?,
-        genres: asObject(v)['genres'] == null
-            ? null
-            : asList(
-                asObject(v)['genres'],
-              ).map((Object? e) => e as String).toList(),
-        firstAirYear: decodeIntOrNull(asObject(v)['firstAirYear']),
-        totalSeasons: decodeIntOrNull(asObject(v)['totalSeasons']),
-        totalEpisodes: decodeIntOrNull(asObject(v)['totalEpisodes']),
-        rating: (asObject(v)['rating'] as num?)?.toDouble(),
-        status: asObject(v)['status'] as String?,
-        creators: asObject(v)['creators'] == null
-            ? null
-            : asList(
-                asObject(v)['creators'],
-              ).map((Object? e) => e as String).toList(),
-        studios: asObject(v)['studios'] == null
-            ? null
-            : asList(
-                asObject(v)['studios'],
-              ).map((Object? e) => e as String).toList(),
-        externalUrl: asObject(v)['externalUrl'] as String?,
-        cachedAt: decodeIntOrNull(asObject(v)['cachedAt']),
-        source: decodeEnum<DataSource>(
-          asObject(v)['source'],
-          DataSource.values,
-        ),
-      ),
-    );
+    return decodeNullable<TvShow>(result, decodeTvShow);
   }
 
   @override
@@ -203,44 +119,7 @@ class RemoteTvShowDao implements TvShowDao {
         'tmdbIds': tmdbIds.map((int e) => encodeInt(e)).toList(),
       },
     );
-    return asList(result)
-        .map(
-          (Object? e) => TvShow(
-            tmdbId: decodeInt(asObject(e)['tmdbId']),
-            title: asObject(e)['title'] as String,
-            originalTitle: asObject(e)['originalTitle'] as String?,
-            posterUrl: asObject(e)['posterUrl'] as String?,
-            backdropUrl: asObject(e)['backdropUrl'] as String?,
-            overview: asObject(e)['overview'] as String?,
-            genres: asObject(e)['genres'] == null
-                ? null
-                : asList(
-                    asObject(e)['genres'],
-                  ).map((Object? e) => e as String).toList(),
-            firstAirYear: decodeIntOrNull(asObject(e)['firstAirYear']),
-            totalSeasons: decodeIntOrNull(asObject(e)['totalSeasons']),
-            totalEpisodes: decodeIntOrNull(asObject(e)['totalEpisodes']),
-            rating: (asObject(e)['rating'] as num?)?.toDouble(),
-            status: asObject(e)['status'] as String?,
-            creators: asObject(e)['creators'] == null
-                ? null
-                : asList(
-                    asObject(e)['creators'],
-                  ).map((Object? e) => e as String).toList(),
-            studios: asObject(e)['studios'] == null
-                ? null
-                : asList(
-                    asObject(e)['studios'],
-                  ).map((Object? e) => e as String).toList(),
-            externalUrl: asObject(e)['externalUrl'] as String?,
-            cachedAt: decodeIntOrNull(asObject(e)['cachedAt']),
-            source: decodeEnum<DataSource>(
-              asObject(e)['source'],
-              DataSource.values,
-            ),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeTvShow(e)).toList();
   }
 
   @override
@@ -459,21 +338,7 @@ class RemoteTvShowDao implements TvShowDao {
   @override
   Future<void> upsertEpisodes(List<TvEpisode> episodes) async {
     await _transport.call('TvShowDao', 'upsertEpisodes', <String, Object?>{
-      'episodes': episodes
-          .map(
-            (TvEpisode e) => <String, Object?>{
-              'tmdbShowId': encodeInt(e.tmdbShowId),
-              'seasonNumber': encodeInt(e.seasonNumber),
-              'episodeNumber': encodeInt(e.episodeNumber),
-              'name': e.name,
-              'overview': e.overview,
-              'airDate': e.airDate,
-              'stillUrl': e.stillUrl,
-              'runtime': encodeIntOrNull(e.runtime),
-              'source': encodeEnum(e.source),
-            },
-          )
-          .toList(),
+      'episodes': episodes.map((TvEpisode e) => encodeTvEpisode(e)).toList(),
     });
     return;
   }
@@ -481,19 +346,7 @@ class RemoteTvShowDao implements TvShowDao {
   @override
   Future<void> upsertTvSeasons(List<TvSeason> seasons) async {
     await _transport.call('TvShowDao', 'upsertTvSeasons', <String, Object?>{
-      'seasons': seasons
-          .map(
-            (TvSeason e) => <String, Object?>{
-              'tmdbShowId': encodeInt(e.tmdbShowId),
-              'seasonNumber': encodeInt(e.seasonNumber),
-              'name': e.name,
-              'episodeCount': encodeIntOrNull(e.episodeCount),
-              'posterUrl': e.posterUrl,
-              'airDate': e.airDate,
-              'source': encodeEnum(e.source),
-            },
-          )
-          .toList(),
+      'seasons': seasons.map((TvSeason e) => encodeTvSeason(e)).toList(),
     });
     return;
   }
@@ -501,25 +354,7 @@ class RemoteTvShowDao implements TvShowDao {
   @override
   Future<void> upsertTvShow(TvShow tvShow) async {
     await _transport.call('TvShowDao', 'upsertTvShow', <String, Object?>{
-      'tvShow': <String, Object?>{
-        'tmdbId': encodeInt(tvShow.tmdbId),
-        'title': tvShow.title,
-        'originalTitle': tvShow.originalTitle,
-        'posterUrl': tvShow.posterUrl,
-        'backdropUrl': tvShow.backdropUrl,
-        'overview': tvShow.overview,
-        'genres': tvShow.genres?.map((String e) => e).toList(),
-        'firstAirYear': encodeIntOrNull(tvShow.firstAirYear),
-        'totalSeasons': encodeIntOrNull(tvShow.totalSeasons),
-        'totalEpisodes': encodeIntOrNull(tvShow.totalEpisodes),
-        'rating': tvShow.rating,
-        'status': tvShow.status,
-        'creators': tvShow.creators?.map((String e) => e).toList(),
-        'studios': tvShow.studios?.map((String e) => e).toList(),
-        'externalUrl': tvShow.externalUrl,
-        'cachedAt': encodeIntOrNull(tvShow.cachedAt),
-        'source': encodeEnum(tvShow.source),
-      },
+      'tvShow': encodeTvShow(tvShow),
     });
     return;
   }
@@ -527,29 +362,7 @@ class RemoteTvShowDao implements TvShowDao {
   @override
   Future<void> upsertTvShows(List<TvShow> tvShows) async {
     await _transport.call('TvShowDao', 'upsertTvShows', <String, Object?>{
-      'tvShows': tvShows
-          .map(
-            (TvShow e) => <String, Object?>{
-              'tmdbId': encodeInt(e.tmdbId),
-              'title': e.title,
-              'originalTitle': e.originalTitle,
-              'posterUrl': e.posterUrl,
-              'backdropUrl': e.backdropUrl,
-              'overview': e.overview,
-              'genres': e.genres?.map((String e) => e).toList(),
-              'firstAirYear': encodeIntOrNull(e.firstAirYear),
-              'totalSeasons': encodeIntOrNull(e.totalSeasons),
-              'totalEpisodes': encodeIntOrNull(e.totalEpisodes),
-              'rating': e.rating,
-              'status': e.status,
-              'creators': e.creators?.map((String e) => e).toList(),
-              'studios': e.studios?.map((String e) => e).toList(),
-              'externalUrl': e.externalUrl,
-              'cachedAt': encodeIntOrNull(e.cachedAt),
-              'source': encodeEnum(e.source),
-            },
-          )
-          .toList(),
+      'tvShows': tvShows.map((TvShow e) => encodeTvShow(e)).toList(),
     });
     return;
   }

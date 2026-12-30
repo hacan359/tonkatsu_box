@@ -35,6 +35,8 @@ jobs:
         run: |
           dart run tool/generate_rpc.dart
           git diff --exit-code -- lib/rpc/generated
+          dart run tool/generate_models.dart
+          git diff --exit-code -- lib/models
 
       - name: Analyze code
         run: flutter analyze --fatal-infos --fatal-warnings

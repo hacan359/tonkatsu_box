@@ -1815,9 +1815,6 @@ class SEn extends S {
   }
 
   @override
-  String get importEmptyUsername => 'Enter a username';
-
-  @override
   String importFailed(String error) {
     return 'Import failed: $error';
   }
@@ -1924,10 +1921,10 @@ class SEn extends S {
   String get customItemGenresHint => 'e.g. RPG, Action, Puzzle';
 
   @override
-  String get customItemAuthors => 'Authors';
+  String get customItemAuthorsHint => 'e.g. Hideo Kojima, Yoji Shinkawa';
 
   @override
-  String get customItemAuthorsHint => 'e.g. Hideo Kojima, Yoji Shinkawa';
+  String get customItemStudiosHint => 'e.g. Madhouse, MAPPA';
 
   @override
   String get creatorDirector => 'Director';
@@ -2095,6 +2092,26 @@ class SEn extends S {
 
   @override
   String get tagTextColor => 'Text color';
+
+  @override
+  String get tagFolderNew => 'New folder';
+
+  @override
+  String get tagFolderRename => 'Rename folder';
+
+  @override
+  String get tagFolderDelete => 'Delete folder';
+
+  @override
+  String tagFolderDeleteConfirm(String name) {
+    return 'Delete folder \"$name\"? Its tags stay, outside any folder.';
+  }
+
+  @override
+  String get tagFolderMove => 'Move to folder';
+
+  @override
+  String get tagFolderNone => 'No folder';
 
   @override
   String get tagCreated => 'Tag created';
@@ -5139,12 +5156,6 @@ class SEn extends S {
   String aniListImportPrivateProfile(String username) {
     return 'AniList profile \"$username\" is private';
   }
-
-  @override
-  String get aniListImportEmptyUsername => 'Enter your AniList username';
-
-  @override
-  String get aniListImportSelectAtLeastOne => 'Select anime or manga to import';
 
   @override
   String get settingsCustomCardsImport => 'Custom cards';

@@ -9,6 +9,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/segmented_pill.dart';
 import '../../../../shared/widgets/glass_dialog.dart';
 import '../../../../shared/services/file_dialogs.dart';
+import '../../../../shared/theme/app_spacing.dart';
 
 enum _ImageSource { url, file }
 
@@ -120,7 +121,7 @@ class _AddImageDialogState extends State<AddImageDialog> {
       scrollable: true,
       title: Text(_isEditing ? l.editImageTitle : l.canvasAddImage),
       content: SizedBox(
-        width: 400,
+        width: AppSpacing.dialogNarrowWidth,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -143,7 +144,7 @@ class _AddImageDialogState extends State<AddImageDialog> {
                   selected: _source,
                   onChanged: (_ImageSource s) => setState(() => _source = s),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.md),
               ],
 
               if (_source == _ImageSource.url) ...<Widget>[
@@ -158,7 +159,7 @@ class _AddImageDialogState extends State<AddImageDialog> {
                   onChanged: (_) => setState(() {}),
                   onSubmitted: (_) => _submit(),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.ms),
                 if (_urlController.text.trim().startsWith('http'))
                   SizedBox(
                     height: 150,
@@ -183,7 +184,7 @@ class _AddImageDialogState extends State<AddImageDialog> {
               if (_source == _ImageSource.file) ...<Widget>[
                 if (_fileName != null) ...<Widget>[
                   Text(_fileName!, style: theme.textTheme.bodyMedium),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   if (_pickedBytes != null)
                     SizedBox(
                       height: 150,
@@ -204,7 +205,7 @@ class _AddImageDialogState extends State<AddImageDialog> {
                         ),
                       ),
                     ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                 ],
                 OutlinedButton.icon(
                   onPressed: _pickFile,

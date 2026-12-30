@@ -57,6 +57,25 @@ class GlobalTagsNotifier extends AsyncNotifier<List<Tag>> {
     );
   }
 
+  /// Pass `null` to take the tag out of its folder.
+  Future<void> setFolder(int tagId, int? folderId) async {
+    _patch(
+      tagId,
+      (Tag t) =>
+          t.copyWith(folderId: folderId, clearFolderId: folderId == null),
+    );
+    await ref.read(globalTagDaoProvider).setTagFolder(tagId, folderId);
+  }
+
+  /// State only: the DAO has already unfiled the tags of a deleted folder.
+  void clearFolder(int folderId) {
+    final List<Tag> current = state.valueOrNull ?? <Tag>[];
+    state = AsyncData<List<Tag>>(<Tag>[
+      for (final Tag t in current)
+        t.folderId == folderId ? t.copyWith(clearFolderId: true) : t,
+    ]);
+  }
+
   /// Deletes the tag and drops it from every item's tag set.
   Future<void> delete(int tagId) async {
     final GlobalTagDao dao = ref.read(globalTagDaoProvider);

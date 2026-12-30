@@ -1,10 +1,30 @@
 import '../query_chunk.dart';
 import '../../models/tag.dart';
+import '../../models/tag_folder.dart';
 import 'package:sqflite_common/sqlite_api.dart';
 
 /// Name + colors for a tag to resolve or create in
-/// [GlobalTagDao.resolveOrCreateAll].
-typedef TagSeed = ({String name, int? color, int? textColor});
+/// [GlobalTagDao.resolveOrCreateAll]. [folder] applies to a created tag only.
+typedef TagSeed = ({
+  String name,
+  int? color,
+  int? textColor,
+  String? folder,
+  int? folderColor,
+});
+
+typedef TagFolderSeed = ({String name, int? color});
+
+/// Reads one tag entry written by `exportTagsWithFolders` under [name].
+TagSeed tagSeedFromExport(Map<String, dynamic> data, String name) {
+  return (
+    name: name,
+    color: data['color'] as int?,
+    textColor: data['text_color'] as int?,
+    folder: data['folder'] as String?,
+    folderColor: data['folder_color'] as int?,
+  );
+}
 
 /// Deletions clean `item_tags` explicitly rather than leaning on
 /// `ON DELETE CASCADE`, so they behave alike without `PRAGMA foreign_keys`.
@@ -37,7 +57,12 @@ class GlobalTagDao {
 
   /// Appends the new tag to the end of the manual order. If the name already
   /// exists (a caller raced another writer), adopts the existing row instead.
-  Future<Tag> create(String name, {int? color, int? textColor}) async {
+  Future<Tag> create(
+    String name, {
+    int? color,
+    int? textColor,
+    int? folderId,
+  }) async {
     final Database db = await _getDatabase();
     final int now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final List<Map<String, Object?>> maxRow =
@@ -49,6 +74,7 @@ class GlobalTagDao {
         'color': color,
         'text_color': textColor,
         'sort_order': sortOrder,
+        'folder_id': folderId,
         'created_at': now,
       });
       return Tag(
@@ -57,6 +83,7 @@ class GlobalTagDao {
         color: color,
         textColor: textColor,
         sortOrder: sortOrder,
+        folderId: folderId,
         createdAt: now,
       );
     } on DatabaseException catch (e) {
@@ -122,7 +149,15 @@ class GlobalTagDao {
   /// creating a new tag with the given colors when none exists.
   Future<int> resolveOrCreate(String name, {int? color, int? textColor}) async {
     final Map<String, int> ids = await resolveOrCreateAll(
-      <TagSeed>[(name: name, color: color, textColor: textColor)],
+      <TagSeed>[
+        (
+          name: name,
+          color: color,
+          textColor: textColor,
+          folder: null,
+          folderColor: null,
+        ),
+      ],
     );
     return ids[nameKey(name)]!;
   }
@@ -133,11 +168,145 @@ class GlobalTagDao {
     final Map<String, int> byKey = <String, int>{
       for (final Tag tag in await getAll()) nameKey(tag.name): tag.id,
     };
+    // An existing tag keeps the folder it has here, so only the folders of
+    // tags about to be created are resolved.
+    final Map<String, int> folderIds =
+        await resolveOrCreateFolders(<TagFolderSeed>[
+      for (final TagSeed seed in seeds)
+        if (seed.folder case final String folder
+            when !byKey.containsKey(nameKey(seed.name)))
+          (name: folder, color: seed.folderColor),
+    ]);
     for (final TagSeed seed in seeds) {
       final String key = nameKey(seed.name);
       if (byKey.containsKey(key)) continue;
-      final Tag created =
-          await create(seed.name, color: seed.color, textColor: seed.textColor);
+      final String? folder = seed.folder;
+      final Tag created = await create(
+        seed.name,
+        color: seed.color,
+        textColor: seed.textColor,
+        folderId: folder == null ? null : folderIds[nameKey(folder)],
+      );
+      byKey[key] = created.id;
+    }
+    return byKey;
+  }
+
+  /// Sorted by manual order, then by name.
+  Future<List<TagFolder>> getFolders() async {
+    final Database db = await _getDatabase();
+    final List<Map<String, dynamic>> rows = await db.query(
+      'tag_folders',
+      orderBy: 'sort_order ASC, name ASC',
+    );
+    return rows.map(TagFolder.fromDb).toList();
+  }
+
+  /// Appends the folder to the end of the manual order; an already taken name
+  /// adopts the existing row instead.
+  Future<TagFolder> createFolder(String name, {int? color}) async {
+    final Database db = await _getDatabase();
+    final int now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final List<Map<String, Object?>> maxRow =
+        await db.rawQuery('SELECT MAX(sort_order) AS m FROM tag_folders');
+    final int sortOrder = (maxRow.first['m'] as int? ?? -1) + 1;
+    try {
+      final int id = await db.insert('tag_folders', <String, dynamic>{
+        'name': name,
+        'color': color,
+        'sort_order': sortOrder,
+        'created_at': now,
+      });
+      return TagFolder(
+        id: id,
+        name: name,
+        color: color,
+        sortOrder: sortOrder,
+        createdAt: now,
+      );
+    } on DatabaseException catch (e) {
+      if (!e.isUniqueConstraintError()) rethrow;
+      final List<Map<String, dynamic>> rows = await db.query(
+        'tag_folders',
+        where: 'name = ?',
+        whereArgs: <Object?>[name],
+        limit: 1,
+      );
+      if (rows.isEmpty) rethrow;
+      return TagFolder.fromDb(rows.first);
+    }
+  }
+
+  Future<void> renameFolder(int id, String name) {
+    return _updateFolder(id, <String, dynamic>{'name': name});
+  }
+
+  Future<void> updateFolderColor(int id, int? color) {
+    return _updateFolder(id, <String, dynamic>{'color': color});
+  }
+
+  Future<void> setFolderCollapsed(int id, bool collapsed) {
+    return _updateFolder(id, <String, dynamic>{'collapsed': collapsed ? 1 : 0});
+  }
+
+  Future<void> _updateFolder(int id, Map<String, dynamic> values) async {
+    final Database db = await _getDatabase();
+    await db.update(
+      'tag_folders',
+      values,
+      where: 'id = ?',
+      whereArgs: <Object?>[id],
+    );
+  }
+
+  /// Deletes the folder only; its tags stay and fall out of any folder.
+  Future<void> deleteFolder(int id) async {
+    final Database db = await _getDatabase();
+    await db.transaction((Transaction txn) async {
+      await txn.update(
+        'tags',
+        <String, dynamic>{'folder_id': null},
+        where: 'folder_id = ?',
+        whereArgs: <Object?>[id],
+      );
+      await txn.delete('tag_folders', where: 'id = ?', whereArgs: <Object?>[id]);
+    });
+  }
+
+  Future<void> setFolderSortOrders(List<int> orderedIds) {
+    return _writeSortOrders('tag_folders', orderedIds);
+  }
+
+  /// Pass `null` to take the tag out of its folder.
+  Future<void> setTagFolder(int tagId, int? folderId) async {
+    final Database db = await _getDatabase();
+    await db.update(
+      'tags',
+      <String, dynamic>{'folder_id': folderId},
+      where: 'id = ?',
+      whereArgs: <Object?>[tagId],
+    );
+  }
+
+  /// Existing names keep their local settings, missing folders are created in
+  /// seed order. Returns a [nameKey] → id map for every named seed.
+  Future<Map<String, int>> resolveOrCreateFolders(
+    Iterable<TagFolderSeed> seeds,
+  ) async {
+    final List<TagFolderSeed> named = <TagFolderSeed>[
+      for (final TagFolderSeed seed in seeds)
+        if (seed.name.trim().isNotEmpty) seed,
+    ];
+    if (named.isEmpty) return <String, int>{};
+    final Map<String, int> byKey = <String, int>{
+      for (final TagFolder folder in await getFolders())
+        nameKey(folder.name): folder.id,
+    };
+    for (final TagFolderSeed seed in named) {
+      final String key = nameKey(seed.name);
+      if (byKey.containsKey(key)) continue;
+      final TagFolder created =
+          await createFolder(seed.name.trim(), color: seed.color);
       byKey[key] = created.id;
     }
     return byKey;
@@ -324,13 +493,17 @@ class GlobalTagDao {
   }
 
   /// Persists a manual reorder: [orderedIds] in their new display order.
-  Future<void> setSortOrders(List<int> orderedIds) async {
+  Future<void> setSortOrders(List<int> orderedIds) {
+    return _writeSortOrders('tags', orderedIds);
+  }
+
+  Future<void> _writeSortOrders(String table, List<int> orderedIds) async {
     if (orderedIds.isEmpty) return;
     final Database db = await _getDatabase();
     final Batch batch = db.batch();
     for (int i = 0; i < orderedIds.length; i++) {
       batch.update(
-        'tags',
+        table,
         <String, dynamic>{'sort_order': i},
         where: 'id = ?',
         whereArgs: <Object?>[orderedIds[i]],

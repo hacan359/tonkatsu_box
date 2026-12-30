@@ -63,7 +63,7 @@ class ScreenAppBar extends StatelessWidget implements PreferredSizeWidget {
                   child: Text(
                     title!,
                     style: AppTypography.body.copyWith(
-                      fontSize: 14,
+                      fontSize: AppTypography.h3Size,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textSecondary,
                     ),

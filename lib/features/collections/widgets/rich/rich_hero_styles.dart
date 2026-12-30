@@ -285,7 +285,7 @@ class _StatusBadges extends StatelessWidget {
                     '${stats.byStatus[i].value}',
                     style: AppTypography.caption.copyWith(
                       color: _sticker,
-                      fontSize: 10,
+                      fontSize: AppTypography.microSize,
                       height: 1.0,
                       fontWeight: FontWeight.w900,
                     ),
@@ -485,7 +485,7 @@ class _ComicPanels extends StatelessWidget {
                       ),
                     ],
                   ),
-                  padding: const EdgeInsets.all(3),
+                  padding: const EdgeInsets.all(AppSpacing.xxs),
                   child: _ImageSlice(
                     provider: hero,
                     index: i,
@@ -565,7 +565,12 @@ class _StickerHero extends StatelessWidget {
       angle: -0.035,
       child: Container(
         width: isCompact ? 190 : 260,
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.sm,
+          AppSpacing.sm,
+          AppSpacing.sm,
+          0,
+        ),
         decoration: BoxDecoration(
           color: _sticker,
           boxShadow: <BoxShadow>[
@@ -716,7 +721,7 @@ class _StickerHeroSide extends StatelessWidget {
                 Transform.rotate(
                   angle: ((i * 7) % 5 - 2) * 0.03,
                   child: Container(
-                    padding: const EdgeInsets.all(3),
+                    padding: const EdgeInsets.all(AppSpacing.xxs),
                     decoration: BoxDecoration(
                       color: _sticker,
                       borderRadius: BorderRadius.circular(4),

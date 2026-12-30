@@ -1,4 +1,7 @@
 import 'exportable.dart';
+import 'model_annotations.dart';
+
+part 'collection.model.g.dart';
 
 enum CollectionType {
   own('own'),
@@ -22,7 +25,8 @@ enum CollectionType {
   }
 }
 
-class Collection with Exportable {
+@generateCopyWith
+class Collection with Exportable, _$CollectionCopyWith {
   const Collection({
     required this.id,
     required this.name,
@@ -91,9 +95,11 @@ class Collection with Exportable {
 
   /// Path under `<appDocs>/`, e.g. `collections/hero_17.jpg`. Local, so it is
   /// absent from the JSON — the binary rides in `.xcollx` separately.
+  @Clearable('clearHeroImage')
   final String? heroImagePath;
 
   /// Tagline for the rich hero.
+  @Clearable()
   final String? description;
 
   /// Keeps the collection in the list but stops it from showing its content:
@@ -102,7 +108,6 @@ class Collection with Exportable {
 
   /// Always true — imported collections behave like ordinary ones.
   bool get isEditable => true;
-
 
   @override
   Set<String> get internalDbFields => const <String>{
@@ -148,37 +153,6 @@ class Collection with Exportable {
       'created': createdAt.toIso8601String(),
       'description': description,
     };
-  }
-
-  Collection copyWith({
-    int? id,
-    String? name,
-    String? author,
-    CollectionType? type,
-    DateTime? createdAt,
-    String? originalSnapshot,
-    String? forkedFromAuthor,
-    String? forkedFromName,
-    String? heroImagePath,
-    String? description,
-    bool? isHidden,
-    bool clearHeroImage = false,
-    bool clearDescription = false,
-  }) {
-    return Collection(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      author: author ?? this.author,
-      type: type ?? this.type,
-      createdAt: createdAt ?? this.createdAt,
-      originalSnapshot: originalSnapshot ?? this.originalSnapshot,
-      forkedFromAuthor: forkedFromAuthor ?? this.forkedFromAuthor,
-      forkedFromName: forkedFromName ?? this.forkedFromName,
-      heroImagePath:
-          clearHeroImage ? null : (heroImagePath ?? this.heroImagePath),
-      description: clearDescription ? null : (description ?? this.description),
-      isHidden: isHidden ?? this.isHidden,
-    );
   }
 
   @override

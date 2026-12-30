@@ -26,7 +26,7 @@ class UserRatingSection extends StatelessWidget {
         Row(
           children: <Widget>[
             Icon(Icons.star, size: 18, color: AppColors.ratingStar),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpacing.xs),
             Text(
               S.of(context).detailMyRating,
               style: AppTypography.h3.copyWith(fontWeight: FontWeight.w600),
@@ -42,7 +42,7 @@ class UserRatingSection extends StatelessWidget {
             ],
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.xs),
         FractionalStarRating(
           value: value,
           onChanged: onChanged,

@@ -35,7 +35,6 @@ void main() {
       WidgetTester tester,
       MoodGrid grid, {
       List<MoodGridCell> cells = const <MoodGridCell>[],
-      double cellWidth = 140,
     }) async {
       await tester.pumpApp(
         Material(
@@ -47,7 +46,6 @@ void main() {
                 grid: grid,
                 cells: cells,
                 mediaByPosition: const <int, MoodGridCellMedia>{},
-                cellWidth: cellWidth,
               ),
             ),
           ),
@@ -104,7 +102,7 @@ void main() {
       expect(find.byIcon(Icons.add), findsNothing);
     });
 
-    testWidgets('should size cells from cellWidth', (
+    testWidgets('should size cells from the grid cell width', (
       WidgetTester tester,
     ) async {
       const List<MoodGridCell> cells = <MoodGridCell>[
@@ -119,9 +117,8 @@ void main() {
 
       await pumpView(
         tester,
-        createGrid(rows: 1, cols: 1),
+        createGrid(rows: 1, cols: 1).copyWith(cellWidth: 200),
         cells: cells,
-        cellWidth: 200,
       );
 
       final Size size = tester.getSize(find.byType(MoodGridCellWidget));

@@ -179,7 +179,7 @@ void main() {
         ],
         child: CollectionCard(
           collection: collection,
-          onLongPress: () => longPressed = true,
+          onLongPress: (_) => longPressed = true,
         ),
       ));
       await tester.pumpAndSettle();

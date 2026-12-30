@@ -44,6 +44,7 @@ import 'database_screen.dart';
 import '../../../core/services/backup_service.dart';
 import '../../collections/providers/collections_provider.dart';
 import '../../collections/providers/global_tags_provider.dart';
+import '../../collections/providers/tag_folders_provider.dart';
 import '../../collections/providers/item_tags_provider.dart';
 import '../../home/providers/all_items_provider.dart';
 import '../../releases/providers/releases_provider.dart';
@@ -981,7 +982,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   if (isSelected(value))
                     Icon(Icons.check, size: 18, color: AppColors.brand)
                   else
-                    const SizedBox(width: 18),
+                    const SizedBox(width: AppSpacing.md),
                   const SizedBox(width: AppSpacing.sm),
                   Text(label(value)),
                 ],
@@ -1217,7 +1218,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               color: AppColors.warning,
               size: 24,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(child: Text(l.updateWarningTitle)),
           ],
         ),
@@ -1313,12 +1314,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       manifest.wishlistCount,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     dl.restoreConfirmHint,
                     style: Theme.of(ctx).textTheme.bodySmall,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.md),
                   CheckboxListTile(
                     value: restoreWishlist,
                     onChanged: (bool? v) =>
@@ -1409,6 +1410,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ref.invalidate(wishlistProvider);
       ref.invalidate(releasesProvider);
       ref.invalidate(globalTagsProvider);
+      ref.invalidate(tagFoldersProvider);
       ref.invalidate(itemTagsProvider);
 
       context.showSnack(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/models/media_type.dart';
 import 'package:core/models/mood_grid.dart';
 import 'package:core/models/mood_grid_cell.dart';
@@ -145,6 +147,38 @@ void main() {
           );
 
       verifyNever(() => mockDao.setCellLabel(any(), any()));
+    });
+  });
+
+  group('MoodGridDetailNotifier.setCellWidth', () {
+    test('persists and updates state', () async {
+      stubGrid(createGrid());
+      when(() => mockDao.setCellWidth(gridId, any())).thenAnswer((_) async {});
+      await load();
+
+      await container
+          .read(moodGridDetailProvider(gridId).notifier)
+          .setCellWidth(200);
+
+      verify(() => mockDao.setCellWidth(gridId, 200)).called(1);
+      final MoodGridDetailState state = await load();
+      expect(state.grid.cellWidth, 200);
+    });
+
+    test('shows the new width before the write returns', () async {
+      stubGrid(createGrid());
+      final Completer<void> write = Completer<void>();
+      when(() => mockDao.setCellWidth(gridId, any()))
+          .thenAnswer((_) => write.future);
+      await load();
+
+      final Future<void> pending = container
+          .read(moodGridDetailProvider(gridId).notifier)
+          .setCellWidth(200);
+
+      expect((await load()).grid.cellWidth, 200);
+      write.complete();
+      await pending;
     });
   });
 

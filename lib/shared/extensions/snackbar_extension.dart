@@ -5,6 +5,7 @@ import '../constants/platform_features.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/error_details_dialog.dart';
+import '../theme/app_typography.dart';
 
 enum SnackType {
   success,
@@ -63,20 +64,20 @@ extension SnackBarExtension on BuildContext {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             leadingIcon,
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             Flexible(
               child: Text(
                 message,
                 style: TextStyle(
                   color: AppColors.textPrimary,
-                  fontSize: 13,
+                  fontSize: AppTypography.bodySize,
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
             if (countdown) ...<Widget>[
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               _SnackCountdown(duration: duration),
             ],
           ],
@@ -89,7 +90,10 @@ extension SnackBarExtension on BuildContext {
         ),
         width: kIsMobile ? null : 360,
         margin: kIsMobile
-            ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
+            ? const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            )
             : null,
         elevation: 4,
         duration: duration,
@@ -154,7 +158,7 @@ class _SnackCountdown extends StatelessWidget {
                 '$seconds',
                 style: TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: 11,
+                  fontSize: AppTypography.captionSize,
                   fontWeight: FontWeight.w600,
                 ),
               ),

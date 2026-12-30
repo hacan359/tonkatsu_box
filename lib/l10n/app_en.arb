@@ -789,7 +789,6 @@
       "username": {"type": "String"}
     }
   },
-  "importEmptyUsername": "Enter a username",
   "importFailed": "Import failed: {error}",
   "@importFailed": {
     "placeholders": {
@@ -833,8 +832,8 @@
   "year": "Year",
   "genres": "Genres",
   "customItemGenresHint": "e.g. RPG, Action, Puzzle",
-  "customItemAuthors": "Authors",
   "customItemAuthorsHint": "e.g. Hideo Kojima, Yoji Shinkawa",
+  "customItemStudiosHint": "e.g. Madhouse, MAPPA",
   "creatorDirector": "Director",
   "creatorCreator": "Creator",
   "creatorDeveloper": "Developer",
@@ -903,6 +902,17 @@
   "tagAssign": "Assign tags",
   "tagNone": "No tags",
   "tagTextColor": "Text color",
+  "tagFolderNew": "New folder",
+  "tagFolderRename": "Rename folder",
+  "tagFolderDelete": "Delete folder",
+  "tagFolderDeleteConfirm": "Delete folder \"{name}\"? Its tags stay, outside any folder.",
+  "@tagFolderDeleteConfirm": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "tagFolderMove": "Move to folder",
+  "tagFolderNone": "No folder",
   "tagCreated": "Tag created",
   "tagRenamed": "Tag renamed",
   "tagDeleted": "Tag deleted",
@@ -2289,8 +2299,6 @@
       "username": {"type": "String"}
     }
   },
-  "aniListImportEmptyUsername": "Enter your AniList username",
-  "aniListImportSelectAtLeastOne": "Select anime or manga to import",
   "settingsCustomCardsImport": "Custom cards",
   "settingsCustomCardsImportSubtitle": "Import cards from a JSON or CSV file",
   "customImportTitle": "Import custom cards",

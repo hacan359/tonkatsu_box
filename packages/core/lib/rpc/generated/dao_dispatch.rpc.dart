@@ -7,8 +7,11 @@ import 'audio_dao.dispatch.rpc.dart';
 import 'book_dao.dispatch.rpc.dart';
 import 'calendar_entry_dao.dispatch.rpc.dart';
 import 'canvas_dao.dispatch.rpc.dart';
+import 'collection_batch_dao.dispatch.rpc.dart';
 import 'collection_dao.dispatch.rpc.dart';
 import 'collection_import_dao.dispatch.rpc.dart';
+import 'collection_items_dao.dispatch.rpc.dart';
+import 'collection_query_dao.dispatch.rpc.dart';
 import 'custom_media_dao.dispatch.rpc.dart';
 import 'game_dao.dispatch.rpc.dart';
 import 'global_tag_dao.dispatch.rpc.dart';
@@ -25,8 +28,11 @@ import 'package:core/database/dao/audio_dao.dart';
 import 'package:core/database/dao/book_dao.dart';
 import 'package:core/database/dao/calendar_entry_dao.dart';
 import 'package:core/database/dao/canvas_dao.dart';
+import 'package:core/database/dao/collection_batch_dao.dart';
 import 'package:core/database/dao/collection_dao.dart';
 import 'package:core/database/dao/collection_import_dao.dart';
+import 'package:core/database/dao/collection_items_dao.dart';
+import 'package:core/database/dao/collection_query_dao.dart';
 import 'package:core/database/dao/custom_media_dao.dart';
 import 'package:core/database/dao/game_dao.dart';
 import 'package:core/database/dao/global_tag_dao.dart';
@@ -58,8 +64,11 @@ export 'package:core/database/dao/audio_dao.dart';
 export 'package:core/database/dao/book_dao.dart';
 export 'package:core/database/dao/calendar_entry_dao.dart';
 export 'package:core/database/dao/canvas_dao.dart';
+export 'package:core/database/dao/collection_batch_dao.dart';
 export 'package:core/database/dao/collection_dao.dart';
 export 'package:core/database/dao/collection_import_dao.dart';
+export 'package:core/database/dao/collection_items_dao.dart';
+export 'package:core/database/dao/collection_query_dao.dart';
 export 'package:core/database/dao/custom_media_dao.dart';
 export 'package:core/database/dao/game_dao.dart';
 export 'package:core/database/dao/global_tag_dao.dart';
@@ -88,8 +97,11 @@ Map<String, DaoDispatch> buildDaoDispatchTable({
   required BookDao bookDao,
   required CalendarEntryDao calendarEntryDao,
   required CanvasDao canvasDao,
+  required CollectionBatchDao collectionBatchDao,
   required CollectionDao collectionDao,
   required CollectionImportDao collectionImportDao,
+  required CollectionItemsDao collectionItemsDao,
+  required CollectionQueryDao collectionQueryDao,
   required CustomMediaDao customMediaDao,
   required GameDao gameDao,
   required GlobalTagDao globalTagDao,
@@ -121,10 +133,16 @@ Map<String, DaoDispatch> buildDaoDispatchTable({
         dispatchCalendarEntryDao(calendarEntryDao, m, a),
     'CanvasDao': (String m, Map<String, Object?> a) =>
         dispatchCanvasDao(canvasDao, m, a),
+    'CollectionBatchDao': (String m, Map<String, Object?> a) =>
+        dispatchCollectionBatchDao(collectionBatchDao, m, a),
     'CollectionDao': (String m, Map<String, Object?> a) =>
         dispatchCollectionDao(collectionDao, m, a),
     'CollectionImportDao': (String m, Map<String, Object?> a) =>
         dispatchCollectionImportDao(collectionImportDao, m, a),
+    'CollectionItemsDao': (String m, Map<String, Object?> a) =>
+        dispatchCollectionItemsDao(collectionItemsDao, m, a),
+    'CollectionQueryDao': (String m, Map<String, Object?> a) =>
+        dispatchCollectionQueryDao(collectionQueryDao, m, a),
     'CustomMediaDao': (String m, Map<String, Object?> a) =>
         dispatchCustomMediaDao(customMediaDao, m, a),
     'GameDao': (String m, Map<String, Object?> a) =>

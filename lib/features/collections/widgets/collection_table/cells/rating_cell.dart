@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../../shared/theme/app_colors.dart';
 import '../../../../../shared/theme/app_typography.dart';
 import '../../../../../shared/widgets/rating_popup.dart';
+import '../../../../../shared/theme/app_spacing.dart';
 
 class RatingCell extends StatelessWidget {
   const RatingCell({
@@ -22,7 +23,7 @@ class RatingCell extends StatelessWidget {
             textAlign: TextAlign.center,
             style: AppTypography.body.copyWith(
               color: AppColors.textTertiary,
-              fontSize: 13,
+              fontSize: AppTypography.bodySize,
             ),
           )
         : Row(
@@ -34,13 +35,13 @@ class RatingCell extends StatelessWidget {
                 size: 14,
                 color: AppColors.ratingStar,
               ),
-              const SizedBox(width: 2),
+              const SizedBox(width: AppSpacing.xxs),
               Text(
                 rating!.toStringAsFixed(1),
                 style: AppTypography.body.copyWith(
                   color: AppColors.ratingStar,
                   fontWeight: FontWeight.w600,
-                  fontSize: 13,
+                  fontSize: AppTypography.bodySize,
                 ),
               ),
             ],

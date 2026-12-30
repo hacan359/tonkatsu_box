@@ -1,10 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:core/models/collection.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/import/sources/custom_file/custom_card_entry.dart';
 import '../../../core/import/sources/custom_file/custom_cards_import_service.dart';
@@ -12,16 +12,16 @@ import '../../../core/import/sources/custom_file/custom_cards_template.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/constants/platform_features.dart';
 import '../../../shared/extensions/snackbar_extension.dart';
-import '../../../shared/theme/app_colors.dart';
+import '../../../shared/services/file_dialogs.dart';
 import '../../../shared/theme/app_spacing.dart';
-import '../../../shared/theme/app_typography.dart';
 import '../../../shared/utils/custom_cards_parse_error_l10n.dart';
-import '../../../shared/widgets/collection_picker_field.dart';
-import '../../collections/providers/collections_provider.dart';
 import '../providers/settings_provider.dart';
 import '../screens/custom_cards_preview_screen.dart';
+import '../widgets/import/import_file_field.dart';
+import '../widgets/import/import_section_label.dart';
+import '../widgets/import/import_start_button.dart';
+import '../widgets/import/import_target_selector.dart';
 import '../widgets/settings_group.dart';
-import '../../../shared/services/file_dialogs.dart';
 
 /// Flow: JSON/CSV file pick → parse + validate → target collection →
 /// preview screen with per-row checkboxes → import.
@@ -39,9 +39,8 @@ class _CustomCardsImportContentState
     extends ConsumerState<CustomCardsImportContent> {
   String? _fileName;
   List<CustomCardRow>? _rows;
-  late bool _useNewCollection = widget.initialCollectionId == null;
+  late ImportTarget _target = ImportTarget.initial(widget.initialCollectionId);
   bool _resolveFromSources = false;
-  late int? _selectedCollectionId = widget.initialCollectionId;
 
   @override
   Widget build(BuildContext context) {
@@ -62,58 +61,12 @@ class _CustomCardsImportContentState
     return SettingsGroup(
       title: l.customImportTitle,
       children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Text(
-            l.customImportDescription,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
+        ImportSectionLabel(l.customImportDescription),
+        ImportFileField(
+          fileName: _fileName,
+          pickLabel: l.customImportSelectFile,
+          onPick: _pickFile,
         ),
-        if (_fileName != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            child: Row(
-              children: <Widget>[
-                Icon(
-                  Icons.check_circle,
-                  color: AppColors.statusCompleted,
-                  size: 20,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    _fileName ?? '',
-                    style: AppTypography.body,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                TextButton(
-                  onPressed: _pickFile,
-                  child: Text(l.change),
-                ),
-              ],
-            ),
-          )
-        else
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            child: OutlinedButton.icon(
-              onPressed: _pickFile,
-              icon: const Icon(Icons.folder_open),
-              label: Text(l.customImportSelectFile),
-            ),
-          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.md,
@@ -165,97 +118,25 @@ class _CustomCardsImportContentState
   }
 
   Widget _buildTargetSection(BuildContext context) {
-    final AsyncValue<List<Collection>> collectionsAsync =
-        ref.watch(collectionsProvider);
     final S l = S.of(context);
-
     return SettingsGroup(
       title: l.importTargetCollection,
       children: <Widget>[
-        RadioGroup<bool>(
-          groupValue: _useNewCollection,
-          onChanged: (bool? value) {
-            if (value == null) return;
-            setState(() {
-              _useNewCollection = value;
-              if (value) _selectedCollectionId = null;
-            });
-          },
-          child: Column(
-            children: <Widget>[
-              ListTile(
-                title: Text(l.importCreateNew),
-                leading: const Radio<bool>(value: true),
-                dense: true,
-                onTap: () => setState(() {
-                  _useNewCollection = true;
-                  _selectedCollectionId = null;
-                }),
-              ),
-              ListTile(
-                title: Text(l.importUseExisting),
-                leading: const Radio<bool>(value: false),
-                dense: true,
-                onTap: () => setState(() {
-                  _useNewCollection = false;
-                }),
-              ),
-            ],
-          ),
+        ImportTargetSelector(
+          target: _target,
+          showLabel: false,
+          onChanged: (ImportTarget target) => setState(() => _target = target),
         ),
-        if (!_useNewCollection)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              0,
-              AppSpacing.md,
-              AppSpacing.md,
-            ),
-            child: collectionsAsync.when(
-              data: (List<Collection> collections) {
-                if (collections.isEmpty) {
-                  return Text(
-                    l.noCollectionsYet,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  );
-                }
-                final bool selectedExists = _selectedCollectionId != null &&
-                    collections.any(
-                      (Collection c) => c.id == _selectedCollectionId,
-                    );
-                return CollectionPickerField(
-                  value: selectedExists ? _selectedCollectionId : null,
-                  hint: l.importSelectCollection,
-                  title: l.importSelectCollection,
-                  onChanged: (int? id) =>
-                      setState(() => _selectedCollectionId = id),
-                );
-              },
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (Object e, StackTrace s) => Text(
-                l.collectionsFailedToLoad,
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.statusDropped,
-                ),
-              ),
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: FilledButton.icon(
-            onPressed: _canPreview ? _openPreview : null,
-            icon: const Icon(Icons.playlist_add_check),
-            label: Text(l.customImportPreviewButton),
-          ),
+        ImportStartButton(
+          label: l.customImportPreviewButton,
+          icon: Icons.playlist_add_check,
+          onPressed: _canPreview ? _openPreview : null,
         ),
       ],
     );
   }
 
-  bool get _canPreview =>
-      _rows != null && (_useNewCollection || _selectedCollectionId != null);
+  bool get _canPreview => _rows != null && _target.isChosen;
 
   Future<void> _pickFile() async {
     final S l = S.of(context);
@@ -271,11 +152,14 @@ class _CustomCardsImportContentState
     final Uint8List? bytes = await picked.readBytesOrNull();
     if (bytes == null || !mounted) return;
 
-    final CustomCardsImportService service =
-        ref.read(customCardsImportServiceProvider);
+    final CustomCardsImportService service = ref.read(
+      customCardsImportServiceProvider,
+    );
     try {
-      final List<CustomCardRow> rows =
-          service.parseFile(bytes, fileName: picked.name);
+      final List<CustomCardRow> rows = service.parseFile(
+        bytes,
+        fileName: picked.name,
+      );
       if (!mounted) return;
       setState(() {
         _fileName = picked.name;
@@ -303,9 +187,10 @@ class _CustomCardsImportContentState
 
   Future<void> _openPreview() async {
     final List<CustomCardRow> rows = _rows!;
-    final int? collectionId = _useNewCollection ? null : _selectedCollectionId;
-    final CustomCardsImportService service =
-        ref.read(customCardsImportServiceProvider);
+    final int? collectionId = _target.collectionId;
+    final CustomCardsImportService service = ref.read(
+      customCardsImportServiceProvider,
+    );
     final Set<int> duplicates = await service.duplicateRowIndexes(
       collectionId: collectionId,
       rows: rows,

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/widgets/glass_panel.dart';
 import '../../../shared/theme/app_durations.dart';
+import '../../../shared/utils/menu_position.dart';
 
 /// Receives the current dim animation, usable in an [AnimatedBuilder] for
 /// hover effects.
@@ -23,7 +24,7 @@ class CollectionCardShell extends StatefulWidget {
 
   final VoidCallback? onTap;
 
-  final VoidCallback? onLongPress;
+  final void Function(Offset globalPosition)? onLongPress;
 
   /// Called with the tap position in global coordinates.
   final void Function(Offset globalPosition)? onSecondaryTap;
@@ -68,12 +69,19 @@ class _CollectionCardShellState extends State<CollectionCardShell>
 
   @override
   Widget build(BuildContext context) {
+    final void Function(Offset globalPosition)? onLongPress =
+        widget.onLongPress;
+    final void Function(Offset globalPosition)? onSecondaryTap =
+        widget.onSecondaryTap;
     return InkWell(
       focusNode: _focusNode,
       onTap: widget.onTap,
-      onLongPress: widget.onLongPress,
-      onSecondaryTapUp: widget.onSecondaryTap != null
-          ? (TapUpDetails d) => widget.onSecondaryTap!(d.globalPosition)
+      // Stays a plain callback: the gamepad's context button invokes it.
+      onLongPress: onLongPress != null
+          ? () => onLongPress(centerOf(context))
+          : null,
+      onSecondaryTapUp: onSecondaryTap != null
+          ? (TapUpDetails d) => onSecondaryTap(d.globalPosition)
           : null,
       onFocusChange: (bool hasFocus) {
         if (hasFocus) {

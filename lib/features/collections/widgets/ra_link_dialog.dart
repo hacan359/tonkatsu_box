@@ -149,7 +149,10 @@ class _RaLinkDialogState extends ConsumerState<_RaLinkDialog> {
 
     return GlassDialogFrame(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420, maxHeight: 500),
+        constraints: const BoxConstraints(
+          maxWidth: AppSpacing.dialogNarrowWidth,
+          maxHeight: AppSpacing.dialogListMaxHeight,
+        ),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
@@ -202,7 +205,9 @@ class _RaLinkDialogState extends ConsumerState<_RaLinkDialog> {
                     focusedBorder: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     filled: false,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.sm,
+                    ),
                   ),
                 ),
               ),
@@ -268,7 +273,7 @@ class _RaLinkDialogState extends ConsumerState<_RaLinkDialog> {
       dense: true,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.xs,
-        vertical: 2,
+        vertical: AppSpacing.xxs,
       ),
       leading: ClipRRect(
         borderRadius: BorderRadius.circular(AppSpacing.radiusXs),

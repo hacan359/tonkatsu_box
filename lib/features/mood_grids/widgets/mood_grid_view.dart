@@ -19,7 +19,6 @@ class MoodGridView extends StatefulWidget {
     this.onCellTap,
     this.onCellLabelTap,
     this.onCellContextMenu,
-    this.cellWidth = 140,
     this.captionWidth = 220,
     super.key,
   });
@@ -35,7 +34,6 @@ class MoodGridView extends StatefulWidget {
   final void Function(MoodGridCell)? onCellLabelTap;
   final void Function(MoodGridCell, Offset)? onCellContextMenu;
 
-  final double cellWidth;
   final double captionWidth;
 
   @override
@@ -127,7 +125,7 @@ class _MoodGridViewState extends State<MoodGridView> {
         cell: cell,
         media:
             widget.mediaByPosition[cell.position] ?? MoodGridCellMedia.empty,
-        width: widget.cellWidth,
+        width: widget.grid.cellWidth.toDouble(),
         onTap: widget.onCellTap == null
             ? null
             : () => widget.onCellTap!(cell),

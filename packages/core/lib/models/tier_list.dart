@@ -1,4 +1,9 @@
-class TierList {
+import 'model_annotations.dart';
+
+part 'tier_list.model.g.dart';
+
+@generateCopyWith
+class TierList with _$TierListCopyWith {
   const TierList({
     required this.id,
     required this.name,
@@ -22,6 +27,7 @@ class TierList {
   final String name;
 
   /// `null` scopes the list globally, across every item.
+  @Clearable()
   final int? collectionId;
 
   final DateTime createdAt;
@@ -35,22 +41,6 @@ class TierList {
       'collection_id': collectionId,
       'created_at': createdAt.millisecondsSinceEpoch ~/ 1000,
     };
-  }
-
-  TierList copyWith({
-    int? id,
-    String? name,
-    int? collectionId,
-    bool clearCollectionId = false,
-    DateTime? createdAt,
-  }) {
-    return TierList(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      collectionId:
-          clearCollectionId ? null : (collectionId ?? this.collectionId),
-      createdAt: createdAt ?? this.createdAt,
-    );
   }
 
   @override

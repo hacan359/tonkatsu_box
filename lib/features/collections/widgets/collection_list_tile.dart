@@ -7,9 +7,11 @@ import '../../../data/repositories/collection_repository.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_typography.dart';
+import '../../../shared/utils/menu_position.dart';
 import '../providers/collections_provider.dart';
 import '../providers/rich_collections_provider.dart';
 import 'media_type_dots.dart';
+import '../../../shared/theme/app_spacing.dart';
 
 class CollectionListTile extends ConsumerWidget {
   const CollectionListTile({
@@ -24,13 +26,15 @@ class CollectionListTile extends ConsumerWidget {
 
   final VoidCallback? onTap;
 
-  final VoidCallback? onLongPress;
+  final void Function(Offset globalPosition)? onLongPress;
 
   /// Called with the tap position in global coordinates (for showMenu).
   final void Function(Offset globalPosition)? onSecondaryTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final void Function(Offset globalPosition)? onLongPress =
+        this.onLongPress;
     final AsyncValue<CollectionStats> statsAsync = ref.watch(
       collectionStatsProvider(collection.id),
     );
@@ -55,7 +59,8 @@ class CollectionListTile extends ConsumerWidget {
               color: AppColors.textSecondary,
             ),
           ),
-          loading: () => const SizedBox(height: 14),
+          // An empty line of the stats style: the tile keeps its height.
+          loading: () => Text('', style: AppTypography.bodySmall),
           error: (Object error, StackTrace stack) => Text(
             S.of(context).collectionTileError,
             style: AppTypography.caption.copyWith(color: AppColors.error),
@@ -63,7 +68,7 @@ class CollectionListTile extends ConsumerWidget {
         ),
         if (showDescription)
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.only(top: AppSpacing.xxs),
             child: Text(
               collection.description!,
               style: AppTypography.caption.copyWith(
@@ -99,7 +104,9 @@ class CollectionListTile extends ConsumerWidget {
             ? null
             : MediaTypeDots(types: mediaTypes, dotSize: 22),
         onTap: onTap,
-        onLongPress: onLongPress,
+        onLongPress: onLongPress != null
+            ? () => onLongPress(centerOf(context))
+            : null,
       ),
     );
   }
@@ -136,7 +143,7 @@ class UncategorizedListTile extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.only(top: AppSpacing.xxs),
             child: Row(
               children: <Widget>[
                 Icon(
@@ -144,7 +151,7 @@ class UncategorizedListTile extends StatelessWidget {
                   color: AppColors.error,
                   size: 16,
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
                     l.uncategorizedDeprecationBadge,

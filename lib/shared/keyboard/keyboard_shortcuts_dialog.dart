@@ -38,7 +38,7 @@ class KeyboardShortcutsDialog extends StatelessWidget {
         ],
       ),
       content: SizedBox(
-        width: 440,
+        width: AppSpacing.dialogNarrowWidth,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -73,7 +73,7 @@ class KeyboardShortcutsDialog extends StatelessWidget {
         const SizedBox(height: AppSpacing.xs),
         for (final ShortcutEntry entry in group.entries)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
             child: Row(
               children: <Widget>[
                 SizedBox(width: 180, child: _KeyBadge(keys: entry.keys)),
@@ -106,7 +106,7 @@ class _KeyBadge extends StatelessWidget {
         for (int i = 0; i < parts.length; i++) ...<Widget>[
           if (i > 0)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
               child: Text(
                 '+',
                 style: AppTypography.bodySmall.copyWith(
@@ -117,7 +117,7 @@ class _KeyBadge extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.sm,
-              vertical: 2,
+              vertical: AppSpacing.xxs,
             ),
             decoration: BoxDecoration(
               color: glassTileColor(),

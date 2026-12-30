@@ -342,12 +342,12 @@ class _GamepadDebugScreenState extends ConsumerState<GamepadDebugScreen> {
                     itemBuilder: (BuildContext context, int index) {
                       final _EventEntry entry = events[index];
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 2),
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
                         child: Text(
                           '${_formatTime(entry.time)}  ${entry.text}',
                           style: TextStyle(
                             fontFamily: 'monospace',
-                            fontSize: 11,
+                            fontSize: AppTypography.captionSize,
                             color: AppColors.textSecondary,
                           ),
                         ),

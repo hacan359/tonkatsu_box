@@ -3,6 +3,7 @@
 
 import 'package:core/database/dao/mangadex_tag_dao.dart';
 import 'package:core/models/mangadex_tag.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 
 /// Server-side entry point: runs [method] on a real [MangaDexTagDao].
@@ -14,29 +15,11 @@ Future<Object?> dispatchMangaDexTagDao(
   switch (method) {
     case 'getAll':
       final List<MangaDexTag> value = await dao.getAll();
-      return value
-          .map(
-            (MangaDexTag e) => <String, Object?>{
-              'id': e.id,
-              'name': e.name,
-              'group': e.group,
-              'updatedAt': encodeIntOrNull(e.updatedAt),
-            },
-          )
-          .toList();
+      return value.map((MangaDexTag e) => encodeMangaDexTag(e)).toList();
 
     case 'replaceAll':
       await dao.replaceAll(
-        asList(args['tags'])
-            .map(
-              (Object? e) => MangaDexTag(
-                id: asObject(e)['id'] as String,
-                name: asObject(e)['name'] as String,
-                group: asObject(e)['group'] as String,
-                updatedAt: decodeIntOrNull(asObject(e)['updatedAt']),
-              ),
-            )
-            .toList(),
+        asList(args['tags']).map((Object? e) => decodeMangaDexTag(e)).toList(),
       );
       return null;
 

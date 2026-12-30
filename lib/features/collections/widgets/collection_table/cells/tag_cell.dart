@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../../shared/theme/app_colors.dart';
 import '../../../../../shared/theme/app_spacing.dart';
 import '../../../../../shared/theme/app_typography.dart';
+import '../../../../../shared/utils/readable_color.dart';
 import '../../../../../shared/widgets/glass_panel.dart';
 
 /// Chips of the item's tags; tapping the cell opens the multi-select picker.
@@ -49,13 +50,18 @@ class TagCell extends StatelessWidget {
     final Color chipColor = t.color != null
         ? Color(t.color!)
         : AppColors.textSecondary;
-    final Color labelColor = t.textColor != null
-        ? Color(t.textColor!)
-        : chipColor;
+    final Color fill = glassChipColor(tint: chipColor, tintAlpha: 80);
+    final Color labelColor = readableOn(
+      t.textColor != null ? Color(t.textColor!) : chipColor,
+      fill,
+    );
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: AppSpacing.xxs,
+      ),
       decoration: BoxDecoration(
-        color: glassChipColor(tint: chipColor, tintAlpha: 80),
+        color: fill,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
         border: Border.all(color: chipColor.withAlpha(110)),
       ),
@@ -63,7 +69,7 @@ class TagCell extends StatelessWidget {
         t.name,
         style: AppTypography.caption.copyWith(
           color: labelColor,
-          fontSize: 10,
+          fontSize: AppTypography.microSize,
           fontWeight: FontWeight.w600,
         ),
         maxLines: 1,
@@ -74,7 +80,10 @@ class TagCell extends StatelessWidget {
 
   Widget _buildMoreChip(int count) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: AppSpacing.xxs,
+      ),
       decoration: BoxDecoration(
         color: glassChipColor(),
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
@@ -84,7 +93,7 @@ class TagCell extends StatelessWidget {
         '+$count',
         style: AppTypography.caption.copyWith(
           color: AppColors.textSecondary,
-          fontSize: 10,
+          fontSize: AppTypography.microSize,
           fontWeight: FontWeight.w600,
         ),
       ),

@@ -1,7 +1,12 @@
 import 'dart:convert';
 
+import 'model_annotations.dart';
+
+part 'visual_novel.model.g.dart';
+
 /// Visual novel from the VNDB API.
-class VisualNovel {
+@generateCopyWith
+class VisualNovel with _$VisualNovelCopyWith {
   const VisualNovel({
     required this.id,
     required this.title,
@@ -250,42 +255,6 @@ class VisualNovel {
     final Map<String, dynamic> data = toDb();
     data.remove('updated_at');
     return data;
-  }
-
-  VisualNovel copyWith({
-    String? id,
-    String? title,
-    String? altTitle,
-    String? description,
-    String? imageUrl,
-    double? rating,
-    int? voteCount,
-    String? released,
-    int? lengthMinutes,
-    int? length,
-    List<String>? tags,
-    List<String>? developers,
-    List<String>? platforms,
-    String? externalUrl,
-    int? updatedAt,
-  }) {
-    return VisualNovel(
-      id: id ?? this.id,
-      title: title ?? this.title,
-      altTitle: altTitle ?? this.altTitle,
-      description: description ?? this.description,
-      imageUrl: imageUrl ?? this.imageUrl,
-      rating: rating ?? this.rating,
-      voteCount: voteCount ?? this.voteCount,
-      released: released ?? this.released,
-      lengthMinutes: lengthMinutes ?? this.lengthMinutes,
-      length: length ?? this.length,
-      tags: tags ?? this.tags,
-      developers: developers ?? this.developers,
-      platforms: platforms ?? this.platforms,
-      externalUrl: externalUrl ?? this.externalUrl,
-      updatedAt: updatedAt ?? this.updatedAt,
-    );
   }
 
   static final RegExp _urlPattern = RegExp(r'\[url=[^\]]*\]');

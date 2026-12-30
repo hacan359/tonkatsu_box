@@ -4,6 +4,7 @@
 import 'package:core/database/dao/movie_dao.dart';
 import 'package:core/models/data_source.dart';
 import 'package:core/models/movie.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -32,41 +33,7 @@ class RemoteMovieDao implements MovieDao {
         'source': encodeEnum(source),
       },
     );
-    return decodeNullable<Movie>(
-      result,
-      (Object? v) => Movie(
-        tmdbId: decodeInt(asObject(v)['tmdbId']),
-        title: asObject(v)['title'] as String,
-        originalTitle: asObject(v)['originalTitle'] as String?,
-        posterUrl: asObject(v)['posterUrl'] as String?,
-        backdropUrl: asObject(v)['backdropUrl'] as String?,
-        overview: asObject(v)['overview'] as String?,
-        genres: asObject(v)['genres'] == null
-            ? null
-            : asList(
-                asObject(v)['genres'],
-              ).map((Object? e) => e as String).toList(),
-        releaseYear: decodeIntOrNull(asObject(v)['releaseYear']),
-        rating: (asObject(v)['rating'] as num?)?.toDouble(),
-        runtime: decodeIntOrNull(asObject(v)['runtime']),
-        directors: asObject(v)['directors'] == null
-            ? null
-            : asList(
-                asObject(v)['directors'],
-              ).map((Object? e) => e as String).toList(),
-        studios: asObject(v)['studios'] == null
-            ? null
-            : asList(
-                asObject(v)['studios'],
-              ).map((Object? e) => e as String).toList(),
-        externalUrl: asObject(v)['externalUrl'] as String?,
-        cachedAt: decodeIntOrNull(asObject(v)['cachedAt']),
-        source: decodeEnum<DataSource>(
-          asObject(v)['source'],
-          DataSource.values,
-        ),
-      ),
-    );
+    return decodeNullable<Movie>(result, decodeMovie);
   }
 
   @override
@@ -78,42 +45,7 @@ class RemoteMovieDao implements MovieDao {
         'tmdbIds': tmdbIds.map((int e) => encodeInt(e)).toList(),
       },
     );
-    return asList(result)
-        .map(
-          (Object? e) => Movie(
-            tmdbId: decodeInt(asObject(e)['tmdbId']),
-            title: asObject(e)['title'] as String,
-            originalTitle: asObject(e)['originalTitle'] as String?,
-            posterUrl: asObject(e)['posterUrl'] as String?,
-            backdropUrl: asObject(e)['backdropUrl'] as String?,
-            overview: asObject(e)['overview'] as String?,
-            genres: asObject(e)['genres'] == null
-                ? null
-                : asList(
-                    asObject(e)['genres'],
-                  ).map((Object? e) => e as String).toList(),
-            releaseYear: decodeIntOrNull(asObject(e)['releaseYear']),
-            rating: (asObject(e)['rating'] as num?)?.toDouble(),
-            runtime: decodeIntOrNull(asObject(e)['runtime']),
-            directors: asObject(e)['directors'] == null
-                ? null
-                : asList(
-                    asObject(e)['directors'],
-                  ).map((Object? e) => e as String).toList(),
-            studios: asObject(e)['studios'] == null
-                ? null
-                : asList(
-                    asObject(e)['studios'],
-                  ).map((Object? e) => e as String).toList(),
-            externalUrl: asObject(e)['externalUrl'] as String?,
-            cachedAt: decodeIntOrNull(asObject(e)['cachedAt']),
-            source: decodeEnum<DataSource>(
-              asObject(e)['source'],
-              DataSource.values,
-            ),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeMovie(e)).toList();
   }
 
   @override
@@ -134,23 +66,7 @@ class RemoteMovieDao implements MovieDao {
   @override
   Future<void> upsertMovie(Movie movie) async {
     await _transport.call('MovieDao', 'upsertMovie', <String, Object?>{
-      'movie': <String, Object?>{
-        'tmdbId': encodeInt(movie.tmdbId),
-        'title': movie.title,
-        'originalTitle': movie.originalTitle,
-        'posterUrl': movie.posterUrl,
-        'backdropUrl': movie.backdropUrl,
-        'overview': movie.overview,
-        'genres': movie.genres?.map((String e) => e).toList(),
-        'releaseYear': encodeIntOrNull(movie.releaseYear),
-        'rating': movie.rating,
-        'runtime': encodeIntOrNull(movie.runtime),
-        'directors': movie.directors?.map((String e) => e).toList(),
-        'studios': movie.studios?.map((String e) => e).toList(),
-        'externalUrl': movie.externalUrl,
-        'cachedAt': encodeIntOrNull(movie.cachedAt),
-        'source': encodeEnum(movie.source),
-      },
+      'movie': encodeMovie(movie),
     });
     return;
   }
@@ -158,27 +74,7 @@ class RemoteMovieDao implements MovieDao {
   @override
   Future<void> upsertMovies(List<Movie> movies) async {
     await _transport.call('MovieDao', 'upsertMovies', <String, Object?>{
-      'movies': movies
-          .map(
-            (Movie e) => <String, Object?>{
-              'tmdbId': encodeInt(e.tmdbId),
-              'title': e.title,
-              'originalTitle': e.originalTitle,
-              'posterUrl': e.posterUrl,
-              'backdropUrl': e.backdropUrl,
-              'overview': e.overview,
-              'genres': e.genres?.map((String e) => e).toList(),
-              'releaseYear': encodeIntOrNull(e.releaseYear),
-              'rating': e.rating,
-              'runtime': encodeIntOrNull(e.runtime),
-              'directors': e.directors?.map((String e) => e).toList(),
-              'studios': e.studios?.map((String e) => e).toList(),
-              'externalUrl': e.externalUrl,
-              'cachedAt': encodeIntOrNull(e.cachedAt),
-              'source': encodeEnum(e.source),
-            },
-          )
-          .toList(),
+      'movies': movies.map((Movie e) => encodeMovie(e)).toList(),
     });
     return;
   }

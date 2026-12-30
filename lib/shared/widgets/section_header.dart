@@ -32,7 +32,7 @@ class SectionHeader extends StatelessWidget {
             onPressed: onAction,
             style: TextButton.styleFrom(
               foregroundColor: AppColors.textSecondary,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
               minimumSize: const Size(0, AppSpacing.buttonHeightCompact),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),

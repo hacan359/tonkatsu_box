@@ -1849,9 +1849,6 @@ class SFr extends S {
   }
 
   @override
-  String get importEmptyUsername => 'Entrez un nom d\'utilisateur';
-
-  @override
   String importFailed(String error) {
     return 'Erreur lors de l\'importation : $error';
   }
@@ -1959,10 +1956,10 @@ class SFr extends S {
   String get customItemGenresHint => 'ex : RPG, Action, Puzzle';
 
   @override
-  String get customItemAuthors => 'Auteurs';
+  String get customItemAuthorsHint => 'ex : Hideo Kojima, Yoji Shinkawa';
 
   @override
-  String get customItemAuthorsHint => 'ex : Hideo Kojima, Yoji Shinkawa';
+  String get customItemStudiosHint => 'ex : Madhouse, MAPPA';
 
   @override
   String get creatorDirector => 'Réalisateur';
@@ -2132,6 +2129,26 @@ class SFr extends S {
 
   @override
   String get tagTextColor => 'Couleur du texte';
+
+  @override
+  String get tagFolderNew => 'Nouveau dossier';
+
+  @override
+  String get tagFolderRename => 'Renommer le dossier';
+
+  @override
+  String get tagFolderDelete => 'Supprimer le dossier';
+
+  @override
+  String tagFolderDeleteConfirm(String name) {
+    return 'Supprimer le dossier \"$name\"? Ses tags sont conservés, sans dossier.';
+  }
+
+  @override
+  String get tagFolderMove => 'Déplacer vers un dossier';
+
+  @override
+  String get tagFolderNone => 'Sans dossier';
 
   @override
   String get tagCreated => 'Tag créé';
@@ -5224,14 +5241,6 @@ class SFr extends S {
   String aniListImportPrivateProfile(String username) {
     return 'Le profil de \"$username\" sur AniList est privé';
   }
-
-  @override
-  String get aniListImportEmptyUsername =>
-      'Entrez votre nom d\'utilisateur AniList';
-
-  @override
-  String get aniListImportSelectAtLeastOne =>
-      'Sélectionnez les animes ou mangas à importer';
 
   @override
   String get settingsCustomCardsImport => 'Cartes personnalisées';

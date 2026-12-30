@@ -7,7 +7,10 @@ import 'package:core/database/dao/book_dao.dart';
 import 'package:core/database/dao/calendar_entry_dao.dart';
 import 'package:core/database/dao/collection_import_dao.dart';
 import 'package:core/database/dao/canvas_dao.dart';
+import 'package:core/database/dao/collection_batch_dao.dart';
 import 'package:core/database/dao/collection_dao.dart';
+import 'package:core/database/dao/collection_items_dao.dart';
+import 'package:core/database/dao/collection_query_dao.dart';
 import 'package:core/database/dao/custom_media_dao.dart';
 import 'package:core/database/dao/game_dao.dart';
 import 'package:core/database/dao/global_tag_dao.dart';
@@ -92,6 +95,11 @@ final Provider<AnimeDao> animeDaoProvider = Provider<AnimeDao>((Ref ref) {
 final Provider<CollectionDao> collectionDaoProvider =
     Provider<CollectionDao>((Ref ref) {
   return ref.watch(databaseServiceProvider).collectionDao;
+});
+
+final Provider<CollectionQueryDao> collectionQueryDaoProvider =
+    Provider<CollectionQueryDao>((Ref ref) {
+  return ref.watch(databaseServiceProvider).collectionQueryDao;
 });
 
 final Provider<CanvasDao> canvasDaoProvider = Provider<CanvasDao>((Ref ref) {
@@ -218,8 +226,17 @@ class DatabaseService {
       _remote?.customMediaDao ?? CustomMediaDao(() => database);
 
   late final CollectionDao collectionDao =
-      _remote?.collectionDao ??
-          CollectionDao(
+      _remote?.collectionDao ?? CollectionDao(() => database);
+
+  late final CollectionItemsDao collectionItemsDao =
+      _remote?.collectionItemsDao ?? CollectionItemsDao(() => database);
+
+  late final CollectionBatchDao collectionBatchDao =
+      _remote?.collectionBatchDao ?? CollectionBatchDao(() => database);
+
+  late final CollectionQueryDao collectionQueryDao =
+      _remote?.collectionQueryDao ??
+          CollectionQueryDao(
             () => database,
             gameDao: gameDao,
             movieDao: movieDao,
@@ -342,7 +359,7 @@ class DatabaseService {
     required MediaType mediaType,
     required int externalId,
   }) =>
-      collectionDao.findAllCollectionItems(
+      collectionQueryDao.findAllCollectionItems(
         mediaType: mediaType,
         externalId: externalId,
       );
@@ -399,13 +416,13 @@ class DatabaseService {
     int? collectionId, {
     MediaType? mediaType,
   }) =>
-      collectionDao.getCollectionItems(collectionId, mediaType: mediaType);
+      collectionQueryDao.getCollectionItems(collectionId, mediaType: mediaType);
 
   Future<List<CollectionItem>> getCollectionItemsWithData(
     int? collectionId, {
     MediaType? mediaType,
   }) =>
-      collectionDao.getCollectionItemsWithData(
+      collectionQueryDao.getCollectionItemsWithData(
         collectionId,
         mediaType: mediaType,
       );
@@ -413,15 +430,15 @@ class DatabaseService {
   Future<List<CollectionItem>> getAllCollectionItems({
     MediaType? mediaType,
   }) =>
-      collectionDao.getAllCollectionItems(mediaType: mediaType);
+      collectionQueryDao.getAllCollectionItems(mediaType: mediaType);
 
   Future<List<CollectionItem>> getAllCollectionItemsWithData({
     MediaType? mediaType,
   }) =>
-      collectionDao.getAllCollectionItemsWithData(mediaType: mediaType);
+      collectionQueryDao.getAllCollectionItemsWithData(mediaType: mediaType);
 
   Future<CollectionItem?> getCollectionItemById(int id) =>
-      collectionDao.getCollectionItemById(id);
+      collectionQueryDao.getCollectionItemById(id);
 
   Future<List<CollectionItem>> resolveCardLink({
     required MediaType mediaType,
@@ -430,7 +447,7 @@ class DatabaseService {
     int? platformId,
     int? collectionId,
   }) =>
-      collectionDao.resolveCardLink(
+      collectionQueryDao.resolveCardLink(
         mediaType: mediaType,
         externalId: externalId,
         source: source,
@@ -445,7 +462,7 @@ class DatabaseService {
     int? platformId,
     DataSource? source,
   }) =>
-      collectionDao.findCollectionItem(
+      collectionQueryDao.findCollectionItem(
         collectionId: collectionId,
         mediaType: mediaType,
         externalId: externalId,
@@ -463,7 +480,7 @@ class DatabaseService {
     ItemStatus status = ItemStatus.notStarted,
     DateTime? addedAt,
   }) =>
-      collectionDao.addItemToCollection(
+      collectionItemsDao.addItemToCollection(
         collectionId: collectionId,
         mediaType: mediaType,
         externalId: externalId,
@@ -475,26 +492,26 @@ class DatabaseService {
       );
 
   Future<int> getNextSortOrder(int? collectionId) =>
-      collectionDao.getNextSortOrder(collectionId);
+      collectionItemsDao.getNextSortOrder(collectionId);
 
   Future<void> reorderItems(
     int? collectionId,
     List<int> orderedItemIds,
   ) =>
-      collectionDao.reorderItems(collectionId, orderedItemIds);
+      collectionBatchDao.reorderItems(collectionId, orderedItemIds);
 
   Future<void> removeItemFromCollection(int id) =>
-      collectionDao.removeItemFromCollection(id);
+      collectionItemsDao.removeItemFromCollection(id);
 
   Future<void> updateItemStatus(
     int id,
     ItemStatus status, {
     required MediaType mediaType,
   }) =>
-      collectionDao.updateItemStatus(id, status, mediaType: mediaType);
+      collectionItemsDao.updateItemStatus(id, status, mediaType: mediaType);
 
   Future<void> updateItemRewatchCount(int id, int? count) =>
-      collectionDao.updateItemRewatchCount(id, count);
+      collectionItemsDao.updateItemRewatchCount(id, count);
 
   Future<void> updateItemActivityDates(
     int id, {
@@ -504,7 +521,7 @@ class DatabaseService {
     bool clearStartedAt = false,
     bool clearCompletedAt = false,
   }) =>
-      collectionDao.updateItemActivityDates(
+      collectionItemsDao.updateItemActivityDates(
         id,
         startedAt: startedAt,
         completedAt: completedAt,
@@ -520,7 +537,7 @@ class DatabaseService {
     int? platformId,
     bool filterByPlatform = false,
   }) =>
-      collectionDao.getItemIdsByExternalId(
+      collectionQueryDao.getItemIdsByExternalId(
         externalId,
         mediaType,
         platformId: platformId,
@@ -532,44 +549,44 @@ class DatabaseService {
     int? currentSeason,
     int? currentEpisode,
   }) =>
-      collectionDao.updateItemProgress(
+      collectionItemsDao.updateItemProgress(
         id,
         currentSeason: currentSeason,
         currentEpisode: currentEpisode,
       );
 
   Future<void> updateItemAuthorComment(int id, String? comment) =>
-      collectionDao.updateItemAuthorComment(id, comment);
+      collectionItemsDao.updateItemAuthorComment(id, comment);
 
   Future<void> updateItemUserComment(int id, String? comment) =>
-      collectionDao.updateItemUserComment(id, comment);
+      collectionItemsDao.updateItemUserComment(id, comment);
 
   /// Rating range: 1.0-10.0 (step 0.1) or null.
   Future<void> updateItemUserRating(int id, double? rating) =>
-      collectionDao.updateItemUserRating(id, rating);
+      collectionItemsDao.updateItemUserRating(id, rating);
 
   /// Empty / whitespace-only `name` clears the override (NULL).
   Future<void> setItemOverrideName(int id, String? name) =>
-      collectionDao.setItemOverrideName(id, name);
+      collectionItemsDao.setItemOverrideName(id, name);
 
   Future<void> setItemOverrideCoverUrl(int id, String? url) =>
-      collectionDao.setItemOverrideCoverUrl(id, url);
+      collectionItemsDao.setItemOverrideCoverUrl(id, url);
 
   Future<int> countItemsWithOverrideCover(String url) =>
-      collectionDao.countItemsWithOverrideCover(url);
+      collectionItemsDao.countItemsWithOverrideCover(url);
 
   /// `totalMinutes` is stored in minutes.
   Future<void> updateItemTimeSpent(int id, int totalMinutes) =>
-      collectionDao.updateItemTimeSpent(id, totalMinutes);
+      collectionItemsDao.updateItemTimeSpent(id, totalMinutes);
 
   Future<void> setItemFavorite(int id, {required bool isFavorite}) =>
-      collectionDao.setItemFavorite(id, isFavorite: isFavorite);
+      collectionItemsDao.setItemFavorite(id, isFavorite: isFavorite);
 
   Future<bool> updateItemCollectionId(int id, int? collectionId) =>
-      collectionDao.updateItemCollectionId(id, collectionId);
+      collectionItemsDao.updateItemCollectionId(id, collectionId);
 
   Future<int?> cloneItemToCollection(int itemId, int targetCollectionId) =>
-      collectionDao.cloneItemToCollection(itemId, targetCollectionId);
+      collectionItemsDao.cloneItemToCollection(itemId, targetCollectionId);
 
   Future<List<int>> getUniquePlatformIds({int? collectionId}) =>
       collectionDao.getUniquePlatformIds(collectionId: collectionId);
@@ -591,7 +608,7 @@ class DatabaseService {
   Future<Map<int, List<CollectedItemInfo>>> getCollectedItemInfos(
     MediaType mediaType,
   ) =>
-      collectionDao.getCollectedItemInfos(mediaType);
+      collectionQueryDao.getCollectedItemInfos(mediaType);
 
   Future<int> getUncategorizedItemCount() =>
       collectionDao.getUncategorizedItemCount();

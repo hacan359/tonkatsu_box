@@ -59,7 +59,7 @@ class _ExpandableDescriptionState extends State<ExpandableDescription> {
                 onTap: () => setState(() => _expanded = !_expanded),
                 borderRadius: BorderRadius.circular(AppSpacing.radiusXs),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
                   child: Text(
                     _expanded
                         ? S.of(context).showLess

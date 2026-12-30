@@ -3,6 +3,8 @@
 
 import 'package:core/database/dao/global_tag_dao.dart';
 import 'package:core/models/tag.dart';
+import 'package:core/models/tag_folder.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 
 /// Server-side entry point: runs [method] on a real [GlobalTagDao].
@@ -38,34 +40,28 @@ Future<Object?> dispatchGlobalTagDao(
         args['name'] as String,
         color: decodeIntOrNull(args['color']),
         textColor: decodeIntOrNull(args['textColor']),
+        folderId: decodeIntOrNull(args['folderId']),
       );
-      return <String, Object?>{
-        'id': encodeInt(value.id),
-        'name': value.name,
-        'createdAt': encodeInt(value.createdAt),
-        'color': encodeIntOrNull(value.color),
-        'textColor': encodeIntOrNull(value.textColor),
-        'sortOrder': encodeInt(value.sortOrder),
-      };
+      return encodeTag(value);
+
+    case 'createFolder':
+      final TagFolder value = await dao.createFolder(
+        args['name'] as String,
+        color: decodeIntOrNull(args['color']),
+      );
+      return encodeTagFolder(value);
 
     case 'delete':
       await dao.delete(decodeInt(args['id']));
       return null;
 
+    case 'deleteFolder':
+      await dao.deleteFolder(decodeInt(args['id']));
+      return null;
+
     case 'getAll':
       final List<Tag> value = await dao.getAll();
-      return value
-          .map(
-            (Tag e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'name': e.name,
-              'createdAt': encodeInt(e.createdAt),
-              'color': encodeIntOrNull(e.color),
-              'textColor': encodeIntOrNull(e.textColor),
-              'sortOrder': encodeInt(e.sortOrder),
-            },
-          )
-          .toList();
+      return value.map((Tag e) => encodeTag(e)).toList();
 
     case 'getAllItemTags':
       final Map<int, List<int>> value = await dao.getAllItemTags();
@@ -78,17 +74,11 @@ Future<Object?> dispatchGlobalTagDao(
 
     case 'getById':
       final Tag? value = await dao.getById(decodeInt(args['id']));
-      return encodeNullable<Tag>(
-        value,
-        (Tag v) => <String, Object?>{
-          'id': encodeInt(v.id),
-          'name': v.name,
-          'createdAt': encodeInt(v.createdAt),
-          'color': encodeIntOrNull(v.color),
-          'textColor': encodeIntOrNull(v.textColor),
-          'sortOrder': encodeInt(v.sortOrder),
-        },
-      );
+      return encodeNullable<Tag>(value, encodeTag);
+
+    case 'getFolders':
+      final List<TagFolder> value = await dao.getFolders();
+      return value.map((TagFolder e) => encodeTagFolder(e)).toList();
 
     case 'getTagIdsByItem':
       final List<int> value = await dao.getTagIdsByItem(
@@ -118,6 +108,10 @@ Future<Object?> dispatchGlobalTagDao(
       await dao.rename(decodeInt(args['id']), args['name'] as String);
       return null;
 
+    case 'renameFolder':
+      await dao.renameFolder(decodeInt(args['id']), args['name'] as String);
+      return null;
+
     case 'resolveOrCreate':
       final int value = await dao.resolveOrCreate(
         args['name'] as String,
@@ -132,6 +126,8 @@ Future<Object?> dispatchGlobalTagDao(
             .map(
               (Object? e) => (
                 color: decodeIntOrNull(asObject(e)['color']),
+                folder: asObject(e)['folder'] as String?,
+                folderColor: decodeIntOrNull(asObject(e)['folderColor']),
                 name: asObject(e)['name'] as String,
                 textColor: decodeIntOrNull(asObject(e)['textColor']),
               ),
@@ -141,6 +137,34 @@ Future<Object?> dispatchGlobalTagDao(
       return value.map(
         (String k, int v) => MapEntry<String, Object?>(k, encodeInt(v)),
       );
+
+    case 'resolveOrCreateFolders':
+      final Map<String, int> value = await dao.resolveOrCreateFolders(
+        asList(args['seeds'])
+            .map(
+              (Object? e) => (
+                color: decodeIntOrNull(asObject(e)['color']),
+                name: asObject(e)['name'] as String,
+              ),
+            )
+            .toList(),
+      );
+      return value.map(
+        (String k, int v) => MapEntry<String, Object?>(k, encodeInt(v)),
+      );
+
+    case 'setFolderCollapsed':
+      await dao.setFolderCollapsed(
+        decodeInt(args['id']),
+        args['collapsed'] as bool,
+      );
+      return null;
+
+    case 'setFolderSortOrders':
+      await dao.setFolderSortOrders(
+        asList(args['orderedIds']).map((Object? e) => decodeInt(e)).toList(),
+      );
+      return null;
 
     case 'setItemTagPositions':
       await dao.setItemTagPositions(
@@ -162,8 +186,22 @@ Future<Object?> dispatchGlobalTagDao(
       );
       return null;
 
+    case 'setTagFolder':
+      await dao.setTagFolder(
+        decodeInt(args['tagId']),
+        decodeIntOrNull(args['folderId']),
+      );
+      return null;
+
     case 'updateColor':
       await dao.updateColor(
+        decodeInt(args['id']),
+        decodeIntOrNull(args['color']),
+      );
+      return null;
+
+    case 'updateFolderColor':
+      await dao.updateFolderColor(
         decodeInt(args['id']),
         decodeIntOrNull(args['color']),
       );
@@ -178,18 +216,7 @@ Future<Object?> dispatchGlobalTagDao(
 
     case 'upsertAll':
       await dao.upsertAll(
-        asList(args['tags'])
-            .map(
-              (Object? e) => Tag(
-                id: decodeInt(asObject(e)['id']),
-                name: asObject(e)['name'] as String,
-                createdAt: decodeInt(asObject(e)['createdAt']),
-                color: decodeIntOrNull(asObject(e)['color']),
-                textColor: decodeIntOrNull(asObject(e)['textColor']),
-                sortOrder: decodeInt(asObject(e)['sortOrder']),
-              ),
-            )
-            .toList(),
+        asList(args['tags']).map((Object? e) => decodeTag(e)).toList(),
       );
       return null;
 

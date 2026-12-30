@@ -2,6 +2,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart'
     show GlassDefaults, GlassMaterializeTransition;
 import 'package:material_ui/material_ui.dart';
 
+import '../constants/platform_features.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_surface.dart';
 import 'glass_panel.dart';
@@ -47,13 +48,18 @@ Future<T?> showGlassDialog<T>({
   );
 }
 
+/// Gap between a dialog and the screen edge, and inside it between the edge
+/// and its content: a phone cannot spare 24px on each side.
+double dialogEdge(BuildContext context) =>
+    isCompactScreen(context) ? AppSpacing.md : AppSpacing.lg;
+
 /// A dialog body on a [GlassPanel]: the route's own Material stays clear
 /// and the panel blurs the page under the barrier.
 class GlassDialog extends StatelessWidget {
   const GlassDialog({
     required this.children,
     this.title,
-    this.maxWidth = 420,
+    this.maxWidth = AppSpacing.dialogNarrowWidth,
     super.key,
   });
 
@@ -65,12 +71,13 @@ class GlassDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextStyle? titleStyle = Theme.of(context).dialogTheme.titleTextStyle;
     final String? title = this.title;
+    final double edge = dialogEdge(context);
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
       shadowColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
-      insetPadding: const EdgeInsets.all(AppSpacing.lg),
+      insetPadding: EdgeInsets.all(edge),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
         child: GlassPanel(
@@ -82,12 +89,7 @@ class GlassDialog extends StatelessWidget {
             children: <Widget>[
               if (title != null)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    0,
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                  ),
+                  padding: EdgeInsets.fromLTRB(edge, 0, edge, AppSpacing.sm),
                   child: Text(title, style: titleStyle),
                 ),
               // A long option list (languages) must scroll, not overflow.
@@ -124,8 +126,8 @@ class GlassDialogOption extends StatelessWidget {
     return InkWell(
       onTap: onPressed,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
+        padding: EdgeInsets.symmetric(
+          horizontal: dialogEdge(context),
           vertical: AppSpacing.sm,
         ),
         child: child,
@@ -146,8 +148,8 @@ class GlassAlertDialog extends StatelessWidget {
     this.actionsPadding,
     this.actionsAlignment = MainAxisAlignment.end,
     this.scrollable = false,
-    this.insetPadding = const EdgeInsets.all(AppSpacing.lg),
-    this.maxWidth = 560,
+    this.insetPadding,
+    this.maxWidth = AppSpacing.dialogMaxWidth,
     super.key,
   });
 
@@ -161,21 +163,10 @@ class GlassAlertDialog extends StatelessWidget {
 
   /// Scrolls the content when it is taller than the dialog may be.
   final bool scrollable;
-  final EdgeInsets insetPadding;
+  /// Null keeps [dialogEdge] around the dialog.
+  final EdgeInsets? insetPadding;
   final double maxWidth;
 
-  static const EdgeInsets _titleDefault = EdgeInsets.fromLTRB(
-    AppSpacing.lg,
-    AppSpacing.lg,
-    AppSpacing.lg,
-    0,
-  );
-  static const EdgeInsets _contentDefault = EdgeInsets.fromLTRB(
-    AppSpacing.lg,
-    AppSpacing.md,
-    AppSpacing.lg,
-    AppSpacing.lg,
-  );
   static const EdgeInsets _actionsDefault = EdgeInsets.fromLTRB(
     AppSpacing.md,
     0,
@@ -204,13 +195,14 @@ class GlassAlertDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DialogThemeData dialogTheme = Theme.of(context).dialogTheme;
+    final double edge = dialogEdge(context);
     final Widget? title = this.title;
     final Widget? content = this.content;
     final List<Widget>? actions = this.actions;
     final Widget? titleBlock = title == null
         ? null
         : Padding(
-            padding: titlePadding ?? _titleDefault,
+            padding: titlePadding ?? EdgeInsets.fromLTRB(edge, edge, edge, 0),
             child: DefaultTextStyle.merge(
               style: dialogTheme.titleTextStyle,
               child: title,
@@ -219,7 +211,9 @@ class GlassAlertDialog extends StatelessWidget {
     final Widget? contentBlock = content == null
         ? null
         : Padding(
-            padding: contentPadding ?? _contentDefault,
+            padding:
+                contentPadding ??
+                EdgeInsets.fromLTRB(edge, AppSpacing.md, edge, edge),
             child: DefaultTextStyle.merge(
               style: dialogTheme.contentTextStyle,
               child: content,
@@ -230,7 +224,7 @@ class GlassAlertDialog extends StatelessWidget {
       elevation: 0,
       shadowColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
-      insetPadding: insetPadding,
+      insetPadding: insetPadding ?? EdgeInsets.all(edge),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
         child: GlassPanel(
@@ -322,12 +316,14 @@ Future<T?> showGlassSheet<T>({
 class GlassDialogFrame extends StatelessWidget {
   const GlassDialogFrame({
     required this.child,
-    this.insetPadding = const EdgeInsets.all(AppSpacing.lg),
+    this.insetPadding,
     super.key,
   });
 
   final Widget child;
-  final EdgeInsets insetPadding;
+
+  /// Null keeps [dialogEdge] around the dialog.
+  final EdgeInsets? insetPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -336,7 +332,7 @@ class GlassDialogFrame extends StatelessWidget {
       elevation: 0,
       shadowColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
-      insetPadding: insetPadding,
+      insetPadding: insetPadding ?? EdgeInsets.all(dialogEdge(context)),
       child: GlassPanel(radius: AppSpacing.radiusLg, child: child),
     );
   }

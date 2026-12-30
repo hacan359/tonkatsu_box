@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_durations.dart';
 import 'horizontal_mouse_scroll.dart';
+import '../theme/app_spacing.dart';
 
 /// Overlays scroll arrows on screens wider than 600px; narrower ones get the
 /// bare list.
@@ -153,7 +154,7 @@ class _ArrowButton extends StatelessWidget {
             customBorder: const CircleBorder(),
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(AppSpacing.xs),
               child: Icon(
                 icon,
                 color: AppColors.textSecondary,

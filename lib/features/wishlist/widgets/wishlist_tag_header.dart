@@ -9,6 +9,7 @@ import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/filter_segments.dart';
 import '../../../shared/widgets/media_type_icon_strip.dart';
+import '../../../shared/widgets/context_menu_item.dart';
 
 /// Bulk operation surfaced when a tag/search filter narrows the visible list.
 enum WishlistBulkAction { applyTag, removeTag, delete }
@@ -183,26 +184,16 @@ class _TagPickerSegment extends StatelessWidget {
       if (canManage) ...<PopupMenuEntry<_TagMenuChoice>>[
         const PopupMenuDivider(),
         if (selected is WishlistTagFilterNamed)
-          PopupMenuItem<_TagMenuChoice>(
+          contextMenuItem<_TagMenuChoice>(
             value: const _TagMenuChoice.rename(),
-            child: ListTile(
-              leading: const Icon(Icons.edit),
-              title: Text(l.tagRename),
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-            ),
+            icon: Icons.edit,
+            label: l.tagRename,
           ),
-        PopupMenuItem<_TagMenuChoice>(
+        contextMenuItem<_TagMenuChoice>(
           value: const _TagMenuChoice.deleteTag(),
-          child: ListTile(
-            leading: Icon(Icons.delete, color: AppColors.error),
-            title: Text(
-              l.wishlistTagDelete,
-              style: TextStyle(color: AppColors.error),
-            ),
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-          ),
+          icon: Icons.delete,
+          label: l.wishlistTagDelete,
+          color: AppColors.error,
         ),
       ],
     ];
@@ -300,36 +291,22 @@ class _BulkActionsSegment extends StatelessWidget {
       menuBuilder: (BuildContext ctx) {
         final S sl = S.of(ctx);
         return <PopupMenuEntry<WishlistBulkAction>>[
-          PopupMenuItem<WishlistBulkAction>(
+          contextMenuItem<WishlistBulkAction>(
             value: WishlistBulkAction.applyTag,
-            child: ListTile(
-              leading: const Icon(Icons.label),
-              title: Text(sl.wishlistBulkApplyTag),
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-            ),
+            icon: Icons.label,
+            label: sl.wishlistBulkApplyTag,
           ),
-          PopupMenuItem<WishlistBulkAction>(
+          contextMenuItem<WishlistBulkAction>(
             value: WishlistBulkAction.removeTag,
-            child: ListTile(
-              leading: const Icon(Icons.label_off),
-              title: Text(sl.wishlistBulkRemoveTag),
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-            ),
+            icon: Icons.label_off,
+            label: sl.wishlistBulkRemoveTag,
           ),
           const PopupMenuDivider(),
-          PopupMenuItem<WishlistBulkAction>(
+          contextMenuItem<WishlistBulkAction>(
             value: WishlistBulkAction.delete,
-            child: ListTile(
-              leading: Icon(Icons.delete, color: AppColors.error),
-              title: Text(
-                sl.wishlistBulkDelete,
-                style: TextStyle(color: AppColors.error),
-              ),
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-            ),
+            icon: Icons.delete,
+            label: sl.wishlistBulkDelete,
+            color: AppColors.error,
           ),
         ];
       },

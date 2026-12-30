@@ -3549,7 +3549,12 @@ void main() {
             },
           ],
           tags: const <Map<String, dynamic>>[
-            <String, dynamic>{'name': 'Fav', 'sort_order': 0},
+            <String, dynamic>{
+              'name': 'Fav',
+              'sort_order': 0,
+              'folder': 'Genres',
+              'folder_color': 9,
+            },
             <String, dynamic>{'name': 'Meh', 'sort_order': 1},
           ],
         );
@@ -3590,6 +3595,13 @@ void main() {
         expect(result.success, isTrue);
         verify(() => mockTagDao.setItemTags(11, <int>{1})).called(1);
         verify(() => mockTagDao.setItemTags(22, <int>{2})).called(1);
+        final Iterable<TagSeed> seeds =
+            verify(() => mockTagDao.resolveOrCreateAll(captureAny()))
+                .captured
+                .single as Iterable<TagSeed>;
+        expect(seeds.first.folder, 'Genres');
+        expect(seeds.first.folderColor, 9);
+        expect(seeds.last.folder, isNull);
       });
 
       test('should place each source in its own tier when they share an id',

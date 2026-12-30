@@ -814,7 +814,9 @@ class _CredentialsContentState extends ConsumerState<CredentialsContent> {
           Expanded(
             child: Text(
               '$description ($sourceName)',
-              style: AppTypography.h3.copyWith(fontSize: 13),
+              style: AppTypography.h3.copyWith(
+                fontSize: AppTypography.bodySize,
+              ),
             ),
           ),
         ],
@@ -1039,7 +1041,6 @@ class _CredentialsContentState extends ConsumerState<CredentialsContent> {
             onPressed: onReset,
             icon: const Icon(Icons.restart_alt, size: 18),
             tooltip: S.of(context).reset,
-            visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(
               minWidth: 32,
@@ -1056,7 +1057,6 @@ class _CredentialsContentState extends ConsumerState<CredentialsContent> {
                 )
               : const Icon(Icons.sync, size: 20),
           tooltip: actionTooltip,
-          visualDensity: VisualDensity.compact,
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(
             minWidth: 32,
@@ -1304,7 +1304,7 @@ class _CredentialsContentState extends ConsumerState<CredentialsContent> {
 
   Widget _ssQuotaRow(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
       child: Row(
         children: <Widget>[
           Expanded(

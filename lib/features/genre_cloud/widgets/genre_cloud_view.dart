@@ -9,6 +9,8 @@ import '../../../shared/widgets/logo_loader.dart';
 import '../facet_value.dart';
 import '../genre_cloud_layout.dart';
 import '../../../shared/widgets/glass_panel.dart';
+import '../../../shared/theme/app_spacing.dart';
+import '../../../shared/theme/app_typography.dart';
 
 /// Base text style for a cloud word.
 TextStyle genreWordStyle(double fontSize, Color color) => TextStyle(
@@ -307,7 +309,10 @@ class _GenreCloudViewState extends State<GenreCloudView> {
                 bottom: 8,
                 child: Text(
                   widget.hiddenLabel!(layout.hidden),
-                  style: TextStyle(fontSize: 11, color: AppColors.textTertiary),
+                  style: TextStyle(
+                    fontSize: AppTypography.captionSize,
+                    color: AppColors.textTertiary,
+                  ),
                 ),
               ),
           ],
@@ -335,7 +340,7 @@ class _RecenterButton extends StatelessWidget {
         onTap: onTap,
         customBorder: const CircleBorder(),
         child: Padding(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(AppSpacing.sm),
           child: Icon(
             Icons.filter_center_focus,
             size: 20,

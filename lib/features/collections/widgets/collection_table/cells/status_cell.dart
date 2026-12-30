@@ -29,7 +29,12 @@ class StatusCell extends StatelessWidget {
     final Widget chip = Align(
       alignment: Alignment.center,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(6, 3, 8, 3),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xs,
+          AppSpacing.xxs,
+          AppSpacing.sm,
+          AppSpacing.xxs,
+        ),
         decoration: BoxDecoration(
           color: color.withAlpha(40),
           borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
@@ -43,13 +48,13 @@ class StatusCell extends StatelessWidget {
               height: 6,
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpacing.xs),
             Flexible(
               child: Text(
                 status.localizedLabel(l, mediaType),
                 style: AppTypography.caption.copyWith(
                   color: color,
-                  fontSize: 10,
+                  fontSize: AppTypography.microSize,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.2,
                 ),
@@ -91,11 +96,11 @@ class StatusCell extends StatelessWidget {
           child: Row(
             children: <Widget>[
               Icon(s.materialIcon, size: 16, color: s.color),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Text(
                 s.localizedLabel(l, mediaType),
                 style: AppTypography.body.copyWith(
-                  fontSize: 13,
+                  fontSize: AppTypography.bodySize,
                   color: s.color,
                 ),
               ),

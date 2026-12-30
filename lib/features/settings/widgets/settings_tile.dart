@@ -104,7 +104,7 @@ class SettingsTile extends StatelessWidget {
                         ),
                       ),
                       if (statusDotColor != null) ...<Widget>[
-                        const SizedBox(width: 6),
+                        const SizedBox(width: AppSpacing.xs),
                         Container(
                           width: compact ? 7 : 8,
                           height: compact ? 7 : 8,

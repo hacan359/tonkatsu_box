@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_spacing.dart';
+import '../../../shared/theme/app_typography.dart';
 
 class StepIndicator extends StatelessWidget {
   const StepIndicator({
@@ -50,7 +51,10 @@ class StepIndicator extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xxs,
+        ),
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
@@ -60,11 +64,11 @@ class StepIndicator extends StatelessWidget {
           children: <Widget>[
             _buildCircle(circleColor),
             if (showLabel) ...<Widget>[
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.xs),
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: AppTypography.captionSize,
                   fontWeight: FontWeight.w500,
                   color: textColor,
                 ),
@@ -90,7 +94,7 @@ class StepIndicator extends StatelessWidget {
           : Text(
               '$number',
               style: TextStyle(
-                fontSize: 11,
+                fontSize: AppTypography.captionSize,
                 fontWeight: FontWeight.w700,
                 color: AppColors.onBrand,
               ),

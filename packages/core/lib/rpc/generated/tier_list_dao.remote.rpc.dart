@@ -5,6 +5,7 @@ import 'package:core/database/dao/tier_list_dao.dart';
 import 'package:core/models/tier_definition.dart';
 import 'package:core/models/tier_list.dart';
 import 'package:core/models/tier_list_entry.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -34,12 +35,7 @@ class RemoteTierListDao implements TierListDao {
         'collectionId': encodeIntOrNull(collectionId),
       },
     );
-    return TierList(
-      id: decodeInt(asObject(result)['id']),
-      name: asObject(result)['name'] as String,
-      createdAt: decodeDateTime(asObject(result)['createdAt']),
-      collectionId: decodeIntOrNull(asObject(result)['collectionId']),
-    );
+    return decodeTierList(result);
   }
 
   @override
@@ -57,16 +53,7 @@ class RemoteTierListDao implements TierListDao {
       'getAllTierLists',
       <String, Object?>{},
     );
-    return asList(result)
-        .map(
-          (Object? e) => TierList(
-            id: decodeInt(asObject(e)['id']),
-            name: asObject(e)['name'] as String,
-            createdAt: decodeDateTime(asObject(e)['createdAt']),
-            collectionId: decodeIntOrNull(asObject(e)['collectionId']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeTierList(e)).toList();
   }
 
   @override
@@ -86,16 +73,7 @@ class RemoteTierListDao implements TierListDao {
       'getTierDefinitions',
       <String, Object?>{'tierListId': encodeInt(tierListId)},
     );
-    return asList(result)
-        .map(
-          (Object? e) => TierDefinition(
-            tierKey: asObject(e)['tierKey'] as String,
-            label: asObject(e)['label'] as String,
-            colorValue: decodeInt(asObject(e)['colorValue']),
-            sortOrder: decodeInt(asObject(e)['sortOrder']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeTierDefinition(e)).toList();
   }
 
   @override
@@ -105,15 +83,7 @@ class RemoteTierListDao implements TierListDao {
       'getTierListById',
       <String, Object?>{'id': encodeInt(id)},
     );
-    return decodeNullable<TierList>(
-      result,
-      (Object? v) => TierList(
-        id: decodeInt(asObject(v)['id']),
-        name: asObject(v)['name'] as String,
-        createdAt: decodeDateTime(asObject(v)['createdAt']),
-        collectionId: decodeIntOrNull(asObject(v)['collectionId']),
-      ),
-    );
+    return decodeNullable<TierList>(result, decodeTierList);
   }
 
   @override
@@ -123,15 +93,7 @@ class RemoteTierListDao implements TierListDao {
       'getTierListEntries',
       <String, Object?>{'tierListId': encodeInt(tierListId)},
     );
-    return asList(result)
-        .map(
-          (Object? e) => TierListEntry(
-            collectionItemId: decodeInt(asObject(e)['collectionItemId']),
-            tierKey: asObject(e)['tierKey'] as String,
-            sortOrder: decodeInt(asObject(e)['sortOrder']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeTierListEntry(e)).toList();
   }
 
   @override
@@ -151,16 +113,7 @@ class RemoteTierListDao implements TierListDao {
       'getTierListsByCollection',
       <String, Object?>{'collectionId': encodeInt(collectionId)},
     );
-    return asList(result)
-        .map(
-          (Object? e) => TierList(
-            id: decodeInt(asObject(e)['id']),
-            name: asObject(e)['name'] as String,
-            createdAt: decodeDateTime(asObject(e)['createdAt']),
-            collectionId: decodeIntOrNull(asObject(e)['collectionId']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeTierList(e)).toList();
   }
 
   @override
@@ -217,23 +170,13 @@ class RemoteTierListDao implements TierListDao {
     int tierListId,
     List<TierDefinition> definitions,
   ) async {
-    await _transport.call(
-      'TierListDao',
-      'saveTierDefinitions',
-      <String, Object?>{
-        'tierListId': encodeInt(tierListId),
-        'definitions': definitions
-            .map(
-              (TierDefinition e) => <String, Object?>{
-                'tierKey': e.tierKey,
-                'label': e.label,
-                'colorValue': encodeInt(e.colorValue),
-                'sortOrder': encodeInt(e.sortOrder),
-              },
-            )
-            .toList(),
-      },
-    );
+    await _transport
+        .call('TierListDao', 'saveTierDefinitions', <String, Object?>{
+          'tierListId': encodeInt(tierListId),
+          'definitions': definitions
+              .map((TierDefinition e) => encodeTierDefinition(e))
+              .toList(),
+        });
     return;
   }
 

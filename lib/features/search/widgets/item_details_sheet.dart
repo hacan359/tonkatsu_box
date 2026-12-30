@@ -750,14 +750,14 @@ class ItemDetailsSheet extends StatelessWidget {
             if (rating != null) ...<Widget>[
               const SizedBox(width: AppSpacing.sm),
               Icon(Icons.star, size: 14, color: AppColors.ratingStar),
-              const SizedBox(width: 2),
+              const SizedBox(width: AppSpacing.xxs),
               Text(rating!, style: AppTypography.bodySmall),
             ],
             if (extraInfo != null) ...<Widget>[
               const SizedBox(width: AppSpacing.sm),
               if (extraInfoIcon != null) ...<Widget>[
                 Icon(extraInfoIcon, size: 14, color: AppColors.brand),
-                const SizedBox(width: 2),
+                const SizedBox(width: AppSpacing.xxs),
               ],
               Flexible(
                 child: Text(
@@ -784,8 +784,8 @@ class ItemDetailsSheet extends StatelessWidget {
         if (genres != null && genres!.isNotEmpty) ...<Widget>[
           const SizedBox(height: AppSpacing.sm),
           Wrap(
-            spacing: 6,
-            runSpacing: 4,
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
             children: (maxGenres != null ? genres!.take(maxGenres!) : genres!)
                 .map((String g) => _buildGenreChip(context, g))
                 .toList(),
@@ -794,8 +794,8 @@ class ItemDetailsSheet extends StatelessWidget {
         if (tags != null && tags!.isNotEmpty) ...<Widget>[
           const SizedBox(height: AppSpacing.xs),
           Wrap(
-            spacing: 6,
-            runSpacing: 4,
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
             children: (maxTags != null ? tags!.take(maxTags!) : tags!)
                 .map((String t) => _buildTagChip(context, t))
                 .toList(),
@@ -812,7 +812,7 @@ class ItemDetailsSheet extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Icon(chip.icon, size: 14, color: AppColors.brand),
-        const SizedBox(width: 4),
+        const SizedBox(width: AppSpacing.xs),
         Flexible(
           child: Text(
             chip.text,
@@ -825,10 +825,13 @@ class ItemDetailsSheet extends StatelessWidget {
       ],
     );
     if (onTap == null) {
-      return Padding(padding: const EdgeInsets.only(bottom: 2), child: row);
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
+        child: row,
+      );
     }
     return Padding(
-      padding: const EdgeInsets.only(bottom: 2),
+      padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
         onTap: () {
@@ -842,7 +845,10 @@ class ItemDetailsSheet extends StatelessWidget {
 
   Widget _buildGenreChip(BuildContext context, String genre) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
       decoration: BoxDecoration(
         color: glassTileColor(),
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
@@ -856,7 +862,10 @@ class ItemDetailsSheet extends StatelessWidget {
 
   Widget _buildTagChip(BuildContext context, String tag) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs,
+        vertical: AppSpacing.xxs,
+      ),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
         border: Border.all(color: glassTileBorderColor()),
@@ -865,7 +874,7 @@ class ItemDetailsSheet extends StatelessWidget {
         tag,
         style: AppTypography.caption.copyWith(
           color: AppColors.textTertiary,
-          fontSize: 11,
+          fontSize: AppTypography.captionSize,
         ),
       ),
     );

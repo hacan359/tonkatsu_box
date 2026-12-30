@@ -260,7 +260,7 @@ class StatusDropdownSegment extends StatelessWidget {
           children: <Widget>[
             Icon(icon, size: 18, color: tileFg),
             if (!compact) ...<Widget>[
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.xs),
               Text(
                 label,
                 style: AppTypography.bodySmall.copyWith(
@@ -269,7 +269,7 @@ class StatusDropdownSegment extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(width: 2),
+            const SizedBox(width: AppSpacing.xxs),
             Icon(Icons.keyboard_arrow_down, size: 16, color: tileFg),
           ],
         ),
@@ -383,10 +383,10 @@ class _StatusMenuRow extends StatelessWidget {
                 size: 16,
                 color: iconColor,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.xs),
             ],
             Icon(icon, size: 16, color: iconColor),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             Text(
               label,
               style: AppTypography.body.copyWith(

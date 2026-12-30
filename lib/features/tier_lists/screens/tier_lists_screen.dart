@@ -28,6 +28,7 @@ import 'tier_list_detail_screen.dart';
 import '../../../shared/keyboard/shortcut_helper.dart';
 import '../../../shared/widgets/glass_dialog.dart';
 import '../../../shared/utils/menu_position.dart';
+import '../../../shared/widgets/context_menu_item.dart';
 
 /// When [collectionId] is set, shows only that collection's tier lists;
 /// when null, shows all tier lists (the global navigation tab).
@@ -347,7 +348,7 @@ class _TierListCard extends ConsumerWidget {
               ),
             );
           },
-          onLongPress: () => _showContextMenu(context, ref),
+          onLongPress: () => _showPopupMenu(context, ref, centerOf(context)),
           onSecondaryTapUp: kIsMobile
               ? null
               : (TapUpDetails details) =>
@@ -368,7 +369,7 @@ class _TierListCard extends ConsumerWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpacing.xxs),
                       Text(
                         tierList.isGlobal
                             ? S.of(context).tierListScopeAll
@@ -400,21 +401,17 @@ class _TierListCard extends ConsumerWidget {
       context: context,
       position: position,
       items: <PopupMenuEntry<String>>[
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'rename',
-          child: ListTile(
-            leading: const Icon(Icons.edit),
-            title: Text(l.rename),
-            contentPadding: EdgeInsets.zero,
-          ),
+          icon: Icons.edit,
+          label: l.rename,
         ),
-        PopupMenuItem<String>(
+        const PopupMenuDivider(),
+        contextMenuItem<String>(
           value: 'delete',
-          child: ListTile(
-            leading: Icon(Icons.delete, color: AppColors.error),
-            title: Text(l.delete, style: TextStyle(color: AppColors.error)),
-            contentPadding: EdgeInsets.zero,
-          ),
+          icon: Icons.delete,
+          label: l.delete,
+          color: AppColors.error,
         ),
       ],
     ).then((String? action) {
@@ -425,38 +422,6 @@ class _TierListCard extends ConsumerWidget {
         _handleDelete(context, ref);
       }
     });
-  }
-
-  void _showContextMenu(BuildContext context, WidgetRef ref) {
-    final S l = S.of(context);
-    showGlassSheet<void>(
-      context: context,
-      builder: (BuildContext ctx) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              ListTile(
-                leading: const Icon(Icons.edit),
-                title: Text(l.rename),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _handleRename(context, ref);
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.delete, color: AppColors.error),
-                title: Text(l.delete, style: TextStyle(color: AppColors.error)),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _handleDelete(context, ref);
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
   }
 
   Future<void> _handleRename(BuildContext context, WidgetRef ref) async {
@@ -631,7 +596,8 @@ class _MoodGridCard extends ConsumerWidget {
                 MoodGridDetailScreen(gridId: grid.id),
           ),
         ),
-        onLongPress: () => _showMoodGridSheet(context, ref),
+        onLongPress: () =>
+            _showMoodGridPopupMenu(context, ref, centerOf(context)),
         onSecondaryTapUp: kIsMobile
             ? null
             : (TapUpDetails d) =>
@@ -652,7 +618,7 @@ class _MoodGridCard extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpacing.xxs),
                     Text(
                       '${grid.rows} × ${grid.cols} · ${l.moodGridBadge}',
                       style: AppTypography.bodySmall.copyWith(
@@ -670,57 +636,23 @@ class _MoodGridCard extends ConsumerWidget {
     );
   }
 
-  void _showMoodGridSheet(BuildContext context, WidgetRef ref) {
-    final S l = S.of(context);
-    showGlassSheet<void>(
-      context: context,
-      builder: (BuildContext ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            ListTile(
-              leading: const Icon(Icons.edit),
-              title: Text(l.rename),
-              onTap: () {
-                Navigator.pop(ctx);
-                _renameGrid(context, ref);
-              },
-            ),
-            ListTile(
-              leading: Icon(Icons.delete, color: AppColors.error),
-              title: Text(l.delete, style: TextStyle(color: AppColors.error)),
-              onTap: () {
-                Navigator.pop(ctx);
-                _deleteGrid(context, ref);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   void _showMoodGridPopupMenu(BuildContext context, WidgetRef ref, Offset pos) {
     final S l = S.of(context);
     showMenu<String>(
       context: context,
       position: menuRectAt(context, pos),
       items: <PopupMenuEntry<String>>[
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'rename',
-          child: ListTile(
-            leading: const Icon(Icons.edit),
-            title: Text(l.rename),
-            contentPadding: EdgeInsets.zero,
-          ),
+          icon: Icons.edit,
+          label: l.rename,
         ),
-        PopupMenuItem<String>(
+        const PopupMenuDivider(),
+        contextMenuItem<String>(
           value: 'delete',
-          child: ListTile(
-            leading: Icon(Icons.delete, color: AppColors.error),
-            title: Text(l.delete, style: TextStyle(color: AppColors.error)),
-            contentPadding: EdgeInsets.zero,
-          ),
+          icon: Icons.delete,
+          label: l.delete,
+          color: AppColors.error,
         ),
       ],
     ).then((String? action) {

@@ -27,7 +27,7 @@ also points `/proxy` (below) at that server.
 ```json
 {
   "protocol": 1,
-  "dao": "CollectionDao",
+  "dao": "CollectionBatchDao",
   "method": "addItemsBatchReturningIds",
   "args": { "collectionId": 12, "items": [ /* … */ ] }
 }

@@ -1,9 +1,13 @@
 import 'data_source.dart';
 import '../utils/tvdb_json.dart';
 import '../utils/tvmaze_json.dart';
+import 'model_annotations.dart';
+
+part 'tv_season.model.g.dart';
 
 /// One season of a TV show.
-class TvSeason {
+@generateCopyWith
+class TvSeason with _$TvSeasonCopyWith {
   const TvSeason({
     required this.tmdbShowId,
     required this.seasonNumber,
@@ -98,26 +102,6 @@ class TvSeason {
       'air_date': airDate,
       'source': source.name,
     };
-  }
-
-  TvSeason copyWith({
-    int? tmdbShowId,
-    int? seasonNumber,
-    String? name,
-    int? episodeCount,
-    String? posterUrl,
-    String? airDate,
-    DataSource? source,
-  }) {
-    return TvSeason(
-      tmdbShowId: tmdbShowId ?? this.tmdbShowId,
-      seasonNumber: seasonNumber ?? this.seasonNumber,
-      name: name ?? this.name,
-      episodeCount: episodeCount ?? this.episodeCount,
-      posterUrl: posterUrl ?? this.posterUrl,
-      airDate: airDate ?? this.airDate,
-      source: source ?? this.source,
-    );
   }
 
   @override

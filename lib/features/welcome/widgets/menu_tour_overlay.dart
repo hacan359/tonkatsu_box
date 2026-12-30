@@ -299,7 +299,7 @@ class _TourCard extends StatelessWidget {
           Row(
             children: <Widget>[
               Icon(item.activeIcon, size: 22, color: AppColors.brand),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(child: Text(item.label, style: AppTypography.h3)),
             ],
           ),
@@ -318,9 +318,14 @@ class _TourCard extends StatelessWidget {
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.textTertiary,
                   minimumSize: const Size(0, AppSpacing.buttonHeightCompact),
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                  ),
                 ),
-                child: Text(skipLabel, style: const TextStyle(fontSize: 12)),
+                child: Text(
+                  skipLabel,
+                  style: TextStyle(fontSize: AppTypography.bodySmallSize),
+                ),
               ),
               const Spacer(),
               Text(
@@ -339,8 +344,8 @@ class _TourCard extends StatelessWidget {
                   // min so this one fits inside the Row.
                   minimumSize: const Size(0, AppSpacing.buttonHeightCompact),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 8,
+                    horizontal: AppSpacing.ms,
+                    vertical: AppSpacing.sm,
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
@@ -351,12 +356,12 @@ class _TourCard extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       nextLabel,
-                      style: const TextStyle(
-                        fontSize: 13,
+                      style: TextStyle(
+                        fontSize: AppTypography.bodySize,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: AppSpacing.xs),
                     Icon(
                       isLast ? Icons.check : Icons.arrow_forward,
                       size: 16,

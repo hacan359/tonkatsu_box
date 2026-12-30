@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -14,6 +15,7 @@ class CommentSectionHeader extends StatelessWidget {
     required this.title,
     required this.isEditing,
     this.onToggleEdit,
+    this.tapRegionGroup,
     super.key,
   });
 
@@ -22,6 +24,10 @@ class CommentSectionHeader extends StatelessWidget {
   final String title;
   final bool isEditing;
   final VoidCallback? onToggleEdit;
+
+  /// Shared with the editor's [TapRegion]: the toggle sits past the editor's
+  /// box, and a press on it must not count as a click outside.
+  final Object? tapRegionGroup;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +39,7 @@ class CommentSectionHeader extends StatelessWidget {
           child: Row(
             children: <Widget>[
               Icon(icon, size: 18, color: iconColor),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.xs),
               Flexible(
                 child: Text(
                   title,
@@ -47,12 +53,14 @@ class CommentSectionHeader extends StatelessWidget {
           ),
         ),
         if (onToggleEdit != null)
-          IconButton(
-            onPressed: onToggleEdit,
-            icon: Icon(isEditing ? Icons.check : Icons.edit, size: 18),
-            iconSize: 18,
-            visualDensity: VisualDensity.compact,
-            tooltip: isEditing ? l.done : l.edit,
+          TapRegion(
+            groupId: tapRegionGroup,
+            child: IconButton(
+              onPressed: onToggleEdit,
+              icon: Icon(isEditing ? Icons.check : Icons.edit, size: 18),
+              iconSize: 18,
+              tooltip: isEditing ? l.done : l.edit,
+            ),
           ),
       ],
     );
@@ -70,6 +78,8 @@ class CommentContainer extends StatelessWidget {
     required this.displayWidget,
     this.onTap,
     this.onInsertCardLink,
+    this.onTapOutside,
+    this.tapRegionGroup,
     super.key,
   });
 
@@ -80,6 +90,12 @@ class CommentContainer extends StatelessWidget {
   final Widget displayWidget;
   final VoidCallback? onTap;
   final VoidCallback? onInsertCardLink;
+
+  /// A mouse click past the editor and its toolbar while editing.
+  final VoidCallback? onTapOutside;
+
+  /// Widgets in the same group count as inside for [onTapOutside].
+  final Object? tapRegionGroup;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +108,7 @@ class CommentContainer extends StatelessWidget {
     const EdgeInsets padding = EdgeInsets.all(AppSpacing.md - 4);
 
     if (isEditing) {
-      return Container(
+      final Widget editor = Container(
         width: double.infinity,
         padding: padding,
         decoration: decoration,
@@ -103,7 +119,7 @@ class CommentContainer extends StatelessWidget {
               controller: controller,
               onInsertCardLink: onInsertCardLink,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             TextField(
               controller: controller,
               maxLines: 5,
@@ -123,6 +139,17 @@ class CommentContainer extends StatelessWidget {
           ],
         ),
       );
+      final VoidCallback? onTapOutside = this.onTapOutside;
+      if (onTapOutside == null) return editor;
+      return TapRegion(
+        groupId: tapRegionGroup,
+        onTapOutside: (PointerDownEvent event) {
+          // Touch is left alone: a drag to scroll the page starts outside too.
+          if (event.kind != PointerDeviceKind.mouse) return;
+          if (_isOnTopRoute(context)) onTapOutside();
+        },
+        child: editor,
+      );
     }
 
     final Widget content = Container(
@@ -140,5 +167,19 @@ class CommentContainer extends StatelessWidget {
       );
     }
     return content;
+  }
+}
+
+/// False while anything is pushed over [context]'s route in any navigator up
+/// the tree: a click in the link dialog the toolbar opened is not "outside".
+bool _isOnTopRoute(BuildContext context) {
+  BuildContext current = context;
+  while (true) {
+    final ModalRoute<Object?>? route = ModalRoute.of(current);
+    if (route != null && !route.isCurrent) return false;
+    final NavigatorState? navigator = current
+        .findAncestorStateOfType<NavigatorState>();
+    if (navigator == null) return true;
+    current = navigator.context;
   }
 }

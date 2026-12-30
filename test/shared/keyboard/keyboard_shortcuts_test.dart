@@ -12,6 +12,7 @@ void main() {
     late bool nextTabCalled;
     late bool previousTabCalled;
     late bool backCalled;
+    late bool focusSearchCalled;
     late bool searchCalled;
     late bool refreshCalled;
     late bool helpCalled;
@@ -25,6 +26,7 @@ void main() {
         onNextTab: () => nextTabCalled = true,
         onPreviousTab: () => previousTabCalled = true,
         onBack: () => backCalled = true,
+        onFocusSearch: () => focusSearchCalled = true,
         onSearch: () => searchCalled = true,
         onRefresh: () => refreshCalled = true,
         onShowHelp: () => helpCalled = true,
@@ -40,6 +42,7 @@ void main() {
       nextTabCalled = false;
       previousTabCalled = false;
       backCalled = false;
+      focusSearchCalled = false;
       searchCalled = false;
       refreshCalled = false;
       helpCalled = false;
@@ -51,7 +54,7 @@ void main() {
       final Map<ShortcutActivator, VoidCallback> shortcuts =
           buildTestShortcuts();
 
-      expect(shortcuts.length, 22);
+      expect(shortcuts.length, 23);
     });
 
     test('should map Ctrl+7 to the last slot', () {
@@ -158,7 +161,7 @@ void main() {
       expect(backCalled, isTrue);
     });
 
-    test('should map Ctrl+F to search', () {
+    test('should map Ctrl+F to the current screen search field', () {
       final Map<ShortcutActivator, VoidCallback> shortcuts =
           buildTestShortcuts();
       const SingleActivator activator = SingleActivator(
@@ -168,7 +171,21 @@ void main() {
 
       shortcuts[activator]!();
 
+      expect(focusSearchCalled, isTrue);
+      expect(searchCalled, isFalse);
+    });
+
+    test('should map F3 to the Search tab', () {
+      final Map<ShortcutActivator, VoidCallback> shortcuts =
+          buildTestShortcuts();
+      const SingleActivator activator = SingleActivator(
+        LogicalKeyboardKey.f3,
+      );
+
+      shortcuts[activator]!();
+
       expect(searchCalled, isTrue);
+      expect(focusSearchCalled, isFalse);
     });
 
     test('should map F5 to refresh', () {

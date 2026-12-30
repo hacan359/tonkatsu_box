@@ -28,7 +28,14 @@ class DaoRegistry {
 
   late final CanvasDao canvasDao = CanvasDao(_get);
 
-  late final CollectionDao collectionDao = CollectionDao.withMediaDaos(_get);
+  late final CollectionBatchDao collectionBatchDao = CollectionBatchDao(_get);
+
+  late final CollectionDao collectionDao = CollectionDao(_get);
+
+  late final CollectionItemsDao collectionItemsDao = CollectionItemsDao(_get);
+
+  late final CollectionQueryDao collectionQueryDao =
+      CollectionQueryDao.withMediaDaos(_get);
 
   late final CollectionImportDao collectionImportDao =
       CollectionImportDao(_get);
@@ -74,7 +81,10 @@ class DaoRegistry {
     bookDao: bookDao,
     calendarEntryDao: calendarEntryDao,
     canvasDao: canvasDao,
+    collectionBatchDao: collectionBatchDao,
     collectionDao: collectionDao,
+    collectionItemsDao: collectionItemsDao,
+    collectionQueryDao: collectionQueryDao,
     collectionImportDao: collectionImportDao,
     customMediaDao: customMediaDao,
     gameDao: gameDao,

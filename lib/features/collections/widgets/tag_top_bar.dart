@@ -5,6 +5,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/theme/app_typography.dart';
+import '../../../shared/utils/readable_color.dart';
+import '../../../shared/widgets/glass_panel.dart';
 import '../../../shared/widgets/scrollable_row_with_arrows.dart';
 import '../helpers/tag_name_filter.dart';
 
@@ -115,7 +117,7 @@ class _TagTopBarState extends State<TagTopBar> {
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.md,
-            vertical: 6,
+            vertical: AppSpacing.xs,
           ),
           children: <Widget>[
             _TagBarChip(
@@ -152,7 +154,10 @@ class _TagTopBarState extends State<TagTopBar> {
                 onClear: _clearSearch,
               ),
             Container(
-              margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              margin: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xs,
+                vertical: AppSpacing.xs,
+              ),
               width: 1,
               color: AppColors.surfaceBorder,
             ),
@@ -162,7 +167,7 @@ class _TagTopBarState extends State<TagTopBar> {
                   S.of(context).tagNone,
                   style: AppTypography.caption.copyWith(
                     color: AppColors.textTertiary,
-                    fontSize: 11,
+                    fontSize: AppTypography.captionSize,
                   ),
                 ),
               ),
@@ -210,7 +215,10 @@ class _TagBarSearchField extends StatelessWidget {
       padding: const EdgeInsets.only(right: AppSpacing.xs),
       child: Container(
         width: _width,
-        padding: const EdgeInsets.only(left: 10, right: 4),
+        padding: const EdgeInsets.only(
+          left: AppSpacing.sm,
+          right: AppSpacing.xs,
+        ),
         decoration: BoxDecoration(
           color: color.withAlpha(20),
           borderRadius: BorderRadius.circular(13),
@@ -219,7 +227,7 @@ class _TagBarSearchField extends StatelessWidget {
         child: Row(
           children: <Widget>[
             Icon(Icons.search, size: 12, color: color),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: TextField(
                 key: const ValueKey<String>('tagTopBarSearchField'),
@@ -227,13 +235,13 @@ class _TagBarSearchField extends StatelessWidget {
                 focusNode: focusNode,
                 style: AppTypography.caption.copyWith(
                   color: AppColors.textPrimary,
-                  fontSize: 11,
+                  fontSize: AppTypography.captionSize,
                 ),
                 decoration: InputDecoration.collapsed(
                   hintText: S.of(context).tagPickerSearchHint,
                   hintStyle: AppTypography.caption.copyWith(
                     color: AppColors.textTertiary,
-                    fontSize: 11,
+                    fontSize: AppTypography.captionSize,
                   ),
                 ),
                 onChanged: (_) => onChanged(),
@@ -244,7 +252,7 @@ class _TagBarSearchField extends StatelessWidget {
               onTap: onClear,
               borderRadius: BorderRadius.circular(9),
               child: Padding(
-                padding: const EdgeInsets.all(3),
+                padding: const EdgeInsets.all(AppSpacing.xxs),
                 child: Icon(Icons.close, size: 12, color: color),
               ),
             ),
@@ -275,21 +283,28 @@ class _TagBarChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  static const int _selectedTintAlpha = 70;
+  static const int _idleTintAlpha = 20;
+
   @override
   Widget build(BuildContext context) {
+    final Color fill = glassChipColor(
+      tint: color,
+      tintAlpha: selected ? _selectedTintAlpha : _idleTintAlpha,
+    );
     final Color textColor = selected
         ? AppColors.textPrimary
-        : (labelColor ?? color);
+        : readableOn(labelColor ?? color, fill);
     return Padding(
       padding: const EdgeInsets.only(right: AppSpacing.xs),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(13),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: color.withAlpha(selected ? 70 : 20),
+            color: fill,
             borderRadius: BorderRadius.circular(13),
             border: Border.all(
               color: color.withAlpha(selected ? 255 : 80),
@@ -301,19 +316,19 @@ class _TagBarChip extends StatelessWidget {
             children: <Widget>[
               if (icon != null) ...<Widget>[
                 Icon(icon, size: 12, color: textColor),
-                if (label.isNotEmpty) const SizedBox(width: 4),
+                if (label.isNotEmpty) const SizedBox(width: AppSpacing.xs),
               ],
               if (label.isNotEmpty)
                 Text(
                   label,
                   style: AppTypography.caption.copyWith(
                     color: textColor,
-                    fontSize: 11,
+                    fontSize: AppTypography.captionSize,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
               if (count != null) ...<Widget>[
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpacing.xs),
                 Text(
                   '$count',
                   style: AppTypography.caption.copyWith(

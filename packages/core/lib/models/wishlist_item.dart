@@ -1,7 +1,11 @@
 import 'media_type.dart';
+import 'model_annotations.dart';
+
+part 'wishlist_item.model.g.dart';
 
 /// A free-text note about content to track down later.
-class WishlistItem {
+@generateCopyWith
+class WishlistItem with _$WishlistItemCopyWith {
   const WishlistItem({
     required this.id,
     required this.text,
@@ -40,9 +44,11 @@ class WishlistItem {
   /// The content's name, as typed.
   final String text;
 
+  @Clearable()
   final MediaType? mediaTypeHint;
 
   /// Free-form extras: platform, year, where the user heard about it.
+  @Clearable()
   final String? note;
 
   final bool isResolved;
@@ -50,9 +56,11 @@ class WishlistItem {
   final DateTime createdAt;
 
   /// Set once the item is found and added to a collection.
+  @Clearable()
   final DateTime? resolvedAt;
 
   /// Grouping tag, e.g. an importer's auto-tag.
+  @Clearable()
   final String? tag;
 
   bool get hasNote => note != null && note!.isNotEmpty;
@@ -70,34 +78,6 @@ class WishlistItem {
           : null,
       'tag': tag,
     };
-  }
-
-  WishlistItem copyWith({
-    int? id,
-    String? text,
-    MediaType? mediaTypeHint,
-    bool clearMediaTypeHint = false,
-    String? note,
-    bool clearNote = false,
-    bool? isResolved,
-    DateTime? createdAt,
-    DateTime? resolvedAt,
-    bool clearResolvedAt = false,
-    String? tag,
-    bool clearTag = false,
-  }) {
-    return WishlistItem(
-      id: id ?? this.id,
-      text: text ?? this.text,
-      mediaTypeHint:
-          clearMediaTypeHint ? null : (mediaTypeHint ?? this.mediaTypeHint),
-      note: clearNote ? null : (note ?? this.note),
-      isResolved: isResolved ?? this.isResolved,
-      createdAt: createdAt ?? this.createdAt,
-      resolvedAt:
-          clearResolvedAt ? null : (resolvedAt ?? this.resolvedAt),
-      tag: clearTag ? null : (tag ?? this.tag),
-    );
   }
 
   @override

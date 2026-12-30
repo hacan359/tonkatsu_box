@@ -124,7 +124,11 @@ abstract final class AppSurface {
 
   static bool get detailBackdrop => skin.detailBackdrop;
 
-  /// The one scrim for dialogs, sheets and overlays: palette hue, skin depth.
-  static Color barrier([AppPalette? palette]) =>
-      _p(palette).barrier.withAlpha(skin.barrierAlpha.of(_b(palette)));
+  /// The one scrim for dialogs, sheets and overlays. Clear glass shows it
+  /// through, so under dark text it washes the page pale instead of dimming.
+  static Color barrier([AppPalette? palette]) {
+    final bool wash = skin.liquidGlass && _b(palette) == Brightness.light;
+    final Color hue = wash ? _p(palette).background : _p(palette).barrier;
+    return hue.withAlpha(skin.barrierAlpha.of(_b(palette)));
+  }
 }

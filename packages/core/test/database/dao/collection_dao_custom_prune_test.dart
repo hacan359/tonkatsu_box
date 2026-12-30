@@ -1,13 +1,5 @@
-import 'package:core/database/dao/audio_dao.dart';
-import 'package:core/database/dao/anime_dao.dart';
-import 'package:core/database/dao/book_dao.dart';
 import 'package:core/database/dao/collection_dao.dart';
-import 'package:core/database/dao/custom_media_dao.dart';
-import 'package:core/database/dao/game_dao.dart';
-import 'package:core/database/dao/manga_dao.dart';
-import 'package:core/database/dao/movie_dao.dart';
-import 'package:core/database/dao/tv_show_dao.dart';
-import 'package:core/database/dao/visual_novel_dao.dart';
+import 'package:core/database/dao/collection_items_dao.dart';
 import 'package:core/database/migrations/migration.dart';
 import 'package:core/database/migrations/migration_registry.dart';
 import 'package:test/test.dart';
@@ -21,6 +13,7 @@ void main() {
 
   late Database db;
   late CollectionDao dao;
+  late CollectionItemsDao itemsDao;
 
   setUp(() async {
     db = await databaseFactory.openDatabase(
@@ -36,18 +29,8 @@ void main() {
       ),
     );
     Future<Database> getDb() async => db;
-    dao = CollectionDao(
-      getDb,
-      gameDao: GameDao(getDb),
-      movieDao: MovieDao(getDb),
-      tvShowDao: TvShowDao(getDb),
-      visualNovelDao: VisualNovelDao(getDb),
-      animeDao: AnimeDao(getDb),
-      mangaDao: MangaDao(getDb),
-      bookDao: BookDao(getDb),
-      audioDao: AudioDao(getDb),
-      customMediaDao: CustomMediaDao(getDb),
-    );
+    dao = CollectionDao(getDb);
+    itemsDao = CollectionItemsDao(getDb);
     for (final int id in <int>[1, 2]) {
       await db.insert('collections', <String, Object?>{
         'id': id,
@@ -88,7 +71,7 @@ void main() {
         await insertCard(7);
         final int itemId = await insertItem(1, 7);
 
-        await dao.removeItemFromCollection(itemId);
+        await itemsDao.removeItemFromCollection(itemId);
 
         expect(await cardIds(), isEmpty);
       });
@@ -105,7 +88,7 @@ void main() {
           },
         );
 
-        await dao.removeItemFromCollection(gameItem);
+        await itemsDao.removeItemFromCollection(gameItem);
 
         expect(await cardIds(), <int>{9});
       });
@@ -115,7 +98,7 @@ void main() {
         final int itemId = await insertItem(1, 7);
         await insertItem(2, 7);
 
-        await dao.removeItemFromCollection(itemId);
+        await itemsDao.removeItemFromCollection(itemId);
 
         expect(await cardIds(), <int>{7});
       });
@@ -130,7 +113,7 @@ void main() {
           'created_at': 0,
         });
 
-        await dao.removeItemFromCollection(itemId);
+        await itemsDao.removeItemFromCollection(itemId);
 
         expect(await cardIds(), <int>{7});
       });
@@ -147,7 +130,7 @@ void main() {
           'external_id': 7,
         });
 
-        await dao.removeItemFromCollection(itemId);
+        await itemsDao.removeItemFromCollection(itemId);
 
         expect(await cardIds(), <int>{7});
       });

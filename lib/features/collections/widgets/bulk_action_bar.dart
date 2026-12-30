@@ -476,7 +476,6 @@ class _CloseButton extends StatelessWidget {
     return IconButton(
       icon: const Icon(Icons.close_rounded),
       iconSize: 20,
-      visualDensity: VisualDensity.compact,
       color: AppColors.brand,
       tooltip: S.of(context).bulkClearSelection,
       onPressed: onPressed,
@@ -502,7 +501,6 @@ class _BarAction extends StatelessWidget {
     return IconButton(
       icon: Icon(icon),
       iconSize: 20,
-      visualDensity: VisualDensity.compact,
       color: danger ? AppColors.error : AppColors.textPrimary,
       tooltip: tooltip,
       onPressed: onTap,

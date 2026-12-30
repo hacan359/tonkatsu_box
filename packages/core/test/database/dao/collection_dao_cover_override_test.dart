@@ -3,6 +3,8 @@ import 'package:core/database/dao/anime_dao.dart';
 import 'package:core/database/dao/book_dao.dart';
 import 'package:core/database/dao/canvas_dao.dart';
 import 'package:core/database/dao/collection_dao.dart';
+import 'package:core/database/dao/collection_items_dao.dart';
+import 'package:core/database/dao/collection_query_dao.dart';
 import 'package:core/database/dao/custom_media_dao.dart';
 import 'package:core/database/dao/game_dao.dart';
 import 'package:core/database/dao/manga_dao.dart';
@@ -30,6 +32,8 @@ void main() {
 
   late Database db;
   late CollectionDao dao;
+  late CollectionItemsDao itemsDao;
+  late CollectionQueryDao queryDao;
   late GameDao gameDao;
   late CanvasDao canvasDao;
 
@@ -48,7 +52,9 @@ void main() {
     Future<Database> getDb() async => db;
     gameDao = GameDao(getDb);
     canvasDao = CanvasDao(getDb);
-    dao = CollectionDao(
+    dao = CollectionDao(getDb);
+    itemsDao = CollectionItemsDao(getDb);
+    queryDao = CollectionQueryDao(
       getDb,
       gameDao: gameDao,
       movieDao: MovieDao(getDb),
@@ -58,7 +64,7 @@ void main() {
       mangaDao: MangaDao(getDb),
       bookDao: BookDao(getDb),
       audioDao: AudioDao(getDb),
-      customMediaDao: CustomMediaDao(getDb),
+      customMediaDao: CustomMediaDao(getDb),
     );
 
     await db.insert('collections', <String, Object?>{
@@ -85,13 +91,13 @@ void main() {
   });
 
   Future<CollectionItem> item(int id) async =>
-      (await dao.getItemsWithDataByRowIds(<int>[id])).single;
+      (await queryDao.getItemsWithDataByRowIds(<int>[id])).single;
 
   group('CollectionDao', () {
     group('setItemOverrideCoverUrl', () {
       test('should store the override and expose it through the getters',
           () async {
-        await dao.setItemOverrideCoverUrl(1, override);
+        await itemsDao.setItemOverrideCoverUrl(1, override);
 
         final CollectionItem stored = await item(1);
         expect(stored.overrideCoverUrl, override);
@@ -101,8 +107,8 @@ void main() {
       });
 
       test('should clear the override when given null', () async {
-        await dao.setItemOverrideCoverUrl(1, override);
-        await dao.setItemOverrideCoverUrl(1, null);
+        await itemsDao.setItemOverrideCoverUrl(1, override);
+        await itemsDao.setItemOverrideCoverUrl(1, null);
 
         final CollectionItem stored = await item(1);
         expect(stored.overrideCoverUrl, isNull);
@@ -110,7 +116,7 @@ void main() {
       });
 
       test('should survive an API refetch replacing the game row', () async {
-        await dao.setItemOverrideCoverUrl(1, override);
+        await itemsDao.setItemOverrideCoverUrl(1, override);
 
         await gameDao.upsertGame(
           const Game(id: 10, name: 'G', coverUrl: 'https://new/cover.jpg'),
@@ -122,7 +128,7 @@ void main() {
       });
 
       test('should touch only the given row', () async {
-        await dao.setItemOverrideCoverUrl(1, override);
+        await itemsDao.setItemOverrideCoverUrl(1, override);
 
         expect((await item(2)).overrideCoverUrl, isNull);
       });
@@ -130,19 +136,19 @@ void main() {
 
     group('countItemsWithOverrideCover', () {
       test('should count every row showing the same override', () async {
-        expect(await dao.countItemsWithOverrideCover(override), 0);
+        expect(await itemsDao.countItemsWithOverrideCover(override), 0);
 
-        await dao.setItemOverrideCoverUrl(1, override);
-        expect(await dao.countItemsWithOverrideCover(override), 1);
+        await itemsDao.setItemOverrideCoverUrl(1, override);
+        expect(await itemsDao.countItemsWithOverrideCover(override), 1);
 
-        await dao.setItemOverrideCoverUrl(2, override);
-        expect(await dao.countItemsWithOverrideCover(override), 2);
+        await itemsDao.setItemOverrideCoverUrl(2, override);
+        expect(await itemsDao.countItemsWithOverrideCover(override), 2);
       });
     });
 
     group('getCollectionCovers', () {
       test('should carry the override next to the API cover', () async {
-        await dao.setItemOverrideCoverUrl(1, override);
+        await itemsDao.setItemOverrideCoverUrl(1, override);
 
         final CoverInfo cover = (await dao.getCollectionCovers(1)).single;
         expect(cover.overrideCoverUrl, override);
@@ -155,7 +161,7 @@ void main() {
         await gameDao.upsertGame(const Game(id: 10, name: 'G'));
         expect(await dao.getCollectionCovers(1), isEmpty);
 
-        await dao.setItemOverrideCoverUrl(1, override);
+        await itemsDao.setItemOverrideCoverUrl(1, override);
 
         expect(await dao.getCollectionCovers(1), hasLength(1));
       });
@@ -166,7 +172,7 @@ void main() {
     group('getCanvasItems', () {
       test('should join the override of the matching collection item',
           () async {
-        await dao.setItemOverrideCoverUrl(1, override);
+        await itemsDao.setItemOverrideCoverUrl(1, override);
         await db.insert('canvas_items', <String, Object?>{
           'collection_id': 1,
           'item_type': 'game',

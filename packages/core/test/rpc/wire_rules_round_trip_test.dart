@@ -169,7 +169,13 @@ void main() {
 
       final Map<String, int> ids = await remote.resolveOrCreateAll(
         <String>['alpha', 'beta'].map(
-          (String name) => (name: name, color: null, textColor: null),
+          (String name) => (
+            name: name,
+            color: null,
+            textColor: null,
+            folder: null,
+            folderColor: null,
+          ),
         ),
       );
 

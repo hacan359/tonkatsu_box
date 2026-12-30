@@ -111,7 +111,6 @@ class _ReleaseBoardState extends State<ReleaseBoard> {
         child: SegmentedButton<ReleaseGrouping>(
           showSelectedIcon: false,
           style: const ButtonStyle(
-            visualDensity: VisualDensity.compact,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           segments: <ButtonSegment<ReleaseGrouping>>[

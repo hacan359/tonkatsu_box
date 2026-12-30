@@ -43,19 +43,29 @@ class _Metrics {
   static const _Metrics wide = _Metrics(
     asideWidth: 300,
     gap: 32,
-    padding: EdgeInsets.fromLTRB(24, 24, 24, 40),
+    padding: EdgeInsets.fromLTRB(
+      AppSpacing.lg,
+      AppSpacing.lg,
+      AppSpacing.lg,
+      40,
+    ),
     titleSize: 34,
   );
   static const _Metrics medium = _Metrics(
     asideWidth: 260,
     gap: 24,
-    padding: EdgeInsets.fromLTRB(20, 20, 20, 32),
+    padding: EdgeInsets.fromLTRB(
+      AppSpacing.md,
+      AppSpacing.md,
+      AppSpacing.md,
+      AppSpacing.xl,
+    ),
     titleSize: 28,
   );
   static const _Metrics narrow = _Metrics(
     asideWidth: 210,
     gap: 16,
-    padding: EdgeInsets.all(16),
+    padding: EdgeInsets.all(AppSpacing.md),
     titleSize: 24,
   );
 
@@ -178,7 +188,7 @@ class DesktopDetailLayout extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             s.badges,
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.ms),
             CopyableText(
               text: s.title,
               child: Text(
@@ -257,7 +267,7 @@ class _RatingBlock extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.xs),
         FractionalStarRating(
           value: value,
           onChanged: onChanged,
@@ -284,7 +294,7 @@ class _CreditsRow extends StatelessWidget {
       byRole.putIfAbsent(c.tooltip ?? '', () => <MediaDetailChip>[]).add(c);
     }
     return Wrap(
-      spacing: 28,
+      spacing: AppSpacing.lg,
       runSpacing: AppSpacing.sm,
       children: <Widget>[
         for (final MapEntry<String, List<MediaDetailChip>> role
@@ -301,7 +311,7 @@ class _CreditsRow extends StatelessWidget {
                     letterSpacing: 0.6,
                   ),
                 ),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpacing.xxs),
               Wrap(
                 children: <Widget>[
                   for (int i = 0; i < role.value.length; i++)

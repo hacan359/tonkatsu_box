@@ -1,13 +1,5 @@
-import 'package:core/database/dao/audio_dao.dart';
-import 'package:core/database/dao/anime_dao.dart';
-import 'package:core/database/dao/book_dao.dart';
 import 'package:core/database/dao/collection_dao.dart';
-import 'package:core/database/dao/custom_media_dao.dart';
-import 'package:core/database/dao/game_dao.dart';
-import 'package:core/database/dao/manga_dao.dart';
-import 'package:core/database/dao/movie_dao.dart';
-import 'package:core/database/dao/tv_show_dao.dart';
-import 'package:core/database/dao/visual_novel_dao.dart';
+import 'package:core/database/dao/collection_items_dao.dart';
 import 'package:core/database/migrations/migration.dart';
 import 'package:core/database/migrations/migration_registry.dart';
 import 'package:core/models/item_status.dart';
@@ -23,6 +15,7 @@ void main() {
 
   late Database db;
   late CollectionDao dao;
+  late CollectionItemsDao itemsDao;
 
   setUp(() async {
     db = await databaseFactory.openDatabase(
@@ -39,18 +32,8 @@ void main() {
       ),
     );
     Future<Database> getDb() async => db;
-    dao = CollectionDao(
-      getDb,
-      gameDao: GameDao(getDb),
-      movieDao: MovieDao(getDb),
-      tvShowDao: TvShowDao(getDb),
-      visualNovelDao: VisualNovelDao(getDb),
-      animeDao: AnimeDao(getDb),
-      mangaDao: MangaDao(getDb),
-      bookDao: BookDao(getDb),
-      audioDao: AudioDao(getDb),
-      customMediaDao: CustomMediaDao(getDb),
-    );
+    dao = CollectionDao(getDb);
+    itemsDao = CollectionItemsDao(getDb);
   });
 
   tearDown(() async {
@@ -60,7 +43,7 @@ void main() {
   Future<int> newItem({ItemStatus status = ItemStatus.notStarted}) async {
     final int collectionId =
         (await dao.createCollection(name: 'Films', author: 'me')).id;
-    final int? id = await dao.addItemToCollection(
+    final int? id = await itemsDao.addItemToCollection(
       collectionId: collectionId,
       mediaType: MediaType.movie,
       externalId: 100,
@@ -88,7 +71,7 @@ void main() {
         final int id = await newItem();
         final int before = toDbSeconds(DateTime.now());
 
-        await dao.updateItemStatus(id, ItemStatus.completed,
+        await itemsDao.updateItemStatus(id, ItemStatus.completed,
             mediaType: MediaType.movie);
 
         final Map<String, dynamic> row = await readItem(id);
@@ -101,9 +84,9 @@ void main() {
         // this call — the ordering the watched-date regression was about.
         final int id = await newItem();
         final DateTime past = DateTime(2023, 2, 14);
-        await dao.updateItemActivityDates(id, completedAt: past);
+        await itemsDao.updateItemActivityDates(id, completedAt: past);
 
-        await dao.updateItemStatus(id, ItemStatus.completed,
+        await itemsDao.updateItemStatus(id, ItemStatus.completed,
             mediaType: MediaType.movie);
 
         final Map<String, dynamic> row = await readItem(id);
@@ -116,9 +99,9 @@ void main() {
         final int id = await newItem();
         final DateTime past = DateTime(2023, 2, 14);
 
-        await dao.updateItemStatus(id, ItemStatus.completed,
+        await itemsDao.updateItemStatus(id, ItemStatus.completed,
             mediaType: MediaType.movie);
-        await dao.updateItemActivityDates(id, completedAt: past);
+        await itemsDao.updateItemActivityDates(id, completedAt: past);
 
         final Map<String, dynamic> row = await readItem(id);
         expect(row['completed_at'] as int, toDbSeconds(past));
@@ -130,10 +113,10 @@ void main() {
     group('updateItemActivityDates clear flags', () {
       test('should erase the date and leave the status untouched', () async {
         final int id = await newItem();
-        await dao.updateItemStatus(id, ItemStatus.completed,
+        await itemsDao.updateItemStatus(id, ItemStatus.completed,
             mediaType: MediaType.movie);
 
-        await dao.updateItemActivityDates(
+        await itemsDao.updateItemActivityDates(
           id,
           clearStartedAt: true,
           clearCompletedAt: true,
@@ -149,10 +132,10 @@ void main() {
       test('should clear one date while updating the other', () async {
         final int id = await newItem();
         final DateTime past = DateTime(2023, 2, 14);
-        await dao.updateItemStatus(id, ItemStatus.completed,
+        await itemsDao.updateItemStatus(id, ItemStatus.completed,
             mediaType: MediaType.movie);
 
-        await dao.updateItemActivityDates(
+        await itemsDao.updateItemActivityDates(
           id,
           completedAt: past,
           clearStartedAt: true,

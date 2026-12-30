@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/theme/app_spacing.dart';
+import '../../../shared/theme/app_typography.dart';
 
 /// Compact colored pill, tinted with [color] at low alpha.
 class WelcomeChip extends StatelessWidget {
@@ -18,7 +19,10 @@ class WelcomeChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
       decoration: BoxDecoration(
         color: color.withAlpha(22),
         border: Border.all(color: color.withAlpha(50)),
@@ -29,12 +33,12 @@ class WelcomeChip extends StatelessWidget {
         children: <Widget>[
           if (icon != null) ...<Widget>[
             Icon(icon, size: 12, color: color),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpacing.xs),
           ],
           Text(
             label,
             style: TextStyle(
-              fontSize: 11,
+              fontSize: AppTypography.captionSize,
               fontWeight: FontWeight.w600,
               color: color,
             ),

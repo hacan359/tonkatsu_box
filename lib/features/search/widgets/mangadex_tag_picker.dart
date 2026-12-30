@@ -191,8 +191,8 @@ class _MangaDexTagPickerState extends ConsumerState<_MangaDexTagPicker> {
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Wrap(
-        spacing: 6,
-        runSpacing: 4,
+        spacing: AppSpacing.xs,
+        runSpacing: AppSpacing.xs,
         children: <Widget>[
           for (final MangaDexTag t in tags)
             FilterChip(

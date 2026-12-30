@@ -16,6 +16,7 @@ import 'package:core/models/media_type.dart';
 import 'package:core/models/mood_grid.dart';
 import 'package:core/models/mood_grid_cell.dart';
 import 'package:core/models/tag.dart';
+import 'package:core/models/tag_folder.dart';
 import 'package:core/models/tracked_release.dart';
 import 'package:core/models/tracker_game_data.dart';
 import 'package:core/models/tracker_profile.dart';
@@ -340,9 +341,25 @@ class BackupService {
       // Global tags — full set including unused ones (per-collection
       // exports only carry the tags their items actually use).
       final List<Tag> allTags = await _database.globalTagDao.getAll();
+      final List<TagFolder> tagFolders =
+          await _database.globalTagDao.getFolders();
+      // Its own file: the list keeps the folder order and the empty folders,
+      // neither of which a tag entry can carry.
+      if (tagFolders.isNotEmpty) {
+        final List<int> foldersBytes = utf8.encode(
+          const JsonEncoder.withIndent('  ').convert(
+            tagFolders.map((TagFolder f) => f.toExport()).toList(),
+          ),
+        );
+        archive.addFile(ArchiveFile(
+          'tag_folders.json',
+          foldersBytes.length,
+          foldersBytes,
+        ));
+      }
       if (allTags.isNotEmpty) {
         final String tagsStr = const JsonEncoder.withIndent('  ')
-            .convert(allTags.map((Tag t) => t.toExport()).toList());
+            .convert(exportTagsWithFolders(allTags, tagFolders));
         final List<int> tagsBytes = utf8.encode(tagsStr);
         archive.addFile(ArchiveFile(
           'tags.json',
@@ -564,6 +581,7 @@ class BackupService {
       String? manifestContent;
       String? wishlistContent;
       String? tagsContent;
+      String? tagFoldersContent;
       String? configContent;
       String? trackerContent;
       String? moodGridsContent;
@@ -585,6 +603,8 @@ class BackupService {
           wishlistContent = content;
         } else if (file.name == 'tags.json') {
           tagsContent = content;
+        } else if (file.name == 'tag_folders.json') {
+          tagFoldersContent = content;
         } else if (file.name == 'config.json') {
           configContent = content;
         } else if (file.name == 'tracker_data.json') {
@@ -602,8 +622,11 @@ class BackupService {
         }
       }
 
-      // Restore the global tag set first so collection imports resolve to
-      // tags that already carry their exported colors.
+      // Tags before collections, so imports resolve to tags that already carry
+      // their colors; folders before tags, so each tag finds its folder.
+      if (tagFoldersContent != null) {
+        await _restoreTagFolders(tagFoldersContent);
+      }
       if (tagsContent != null) {
         await _restoreTags(tagsContent);
       }
@@ -793,15 +816,24 @@ class BackupService {
         final Map<String, dynamic> data = raw as Map<String, dynamic>;
         final String? name = data['name'] as String?;
         if (name == null || name.isEmpty) continue;
-        seeds.add((
-          name: name,
-          color: data['color'] as int?,
-          textColor: data['text_color'] as int?,
-        ));
+        seeds.add(tagSeedFromExport(data, name));
       }
       await _database.globalTagDao.resolveOrCreateAll(seeds);
     } catch (e) {
       _log.warning('Failed to restore tags.json', e);
+    }
+  }
+
+  Future<void> _restoreTagFolders(String jsonContent) async {
+    try {
+      final List<dynamic> folders = jsonDecode(jsonContent) as List<dynamic>;
+      await _database.globalTagDao.resolveOrCreateFolders(<TagFolderSeed>[
+        for (final dynamic raw in folders)
+          if (raw case {'name': final String name})
+            (name: name, color: raw['color'] as int?),
+      ]);
+    } catch (e) {
+      _log.warning('Failed to restore tag_folders.json', e);
     }
   }
 
@@ -942,7 +974,10 @@ class BackupService {
         rows: base.rows,
         cols: base.cols,
       );
-      // createMoodGrid only takes name/rows/cols; templates go separately.
+      // createMoodGrid only takes name/rows/cols; the rest goes separately.
+      if (base.cellWidth != kDefaultMoodGridCellWidth) {
+        await _moodGridDao.setCellWidth(created.id, base.cellWidth);
+      }
       if (base.captionTemplate != null) {
         await _moodGridDao.setCaptionTemplate(created.id, base.captionTemplate);
       }
@@ -1025,12 +1060,12 @@ class BackupService {
 
       final List<CollectionItem> items = itemsByShow[(source, showId)] ??=
           <CollectionItem>[
-        ...await _database.collectionDao.findAllCollectionItems(
+        ...await _database.collectionQueryDao.findAllCollectionItems(
           mediaType: MediaType.tvShow,
           externalId: showId,
           source: source,
         ),
-        ...await _database.collectionDao.findAllCollectionItems(
+        ...await _database.collectionQueryDao.findAllCollectionItems(
           mediaType: MediaType.animation,
           externalId: showId,
           source: source,
@@ -1074,7 +1109,7 @@ class BackupService {
         in tracksByAlbum.entries) {
       final (DataSource source, int audioId) = entry.key;
       final List<CollectionItem> items =
-          await _database.collectionDao.findAllCollectionItems(
+          await _database.collectionQueryDao.findAllCollectionItems(
         mediaType: MediaType.audio,
         externalId: audioId,
         source: source,

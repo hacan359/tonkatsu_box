@@ -178,7 +178,7 @@ class _VersusCard extends StatelessWidget {
                     color: accent,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.4,
-                    fontSize: 10,
+                    fontSize: AppTypography.microSize,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),

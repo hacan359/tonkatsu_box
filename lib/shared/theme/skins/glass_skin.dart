@@ -26,5 +26,5 @@ const AppSkin glassSkin = AppSkin(
   modalAlpha: 225,
   popupAlpha: 215,
   detailBackdrop: false,
-  barrierAlpha: SkinAlpha(dark: 80, light: 60),
+  barrierAlpha: SkinAlpha(dark: 80, light: 150),
 );

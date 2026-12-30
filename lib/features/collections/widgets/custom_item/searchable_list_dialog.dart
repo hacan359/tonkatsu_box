@@ -80,7 +80,10 @@ class _SearchableListDialogState extends State<SearchableListDialog> {
     final S l = S.of(context);
     return GlassDialogFrame(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 400, maxHeight: 500),
+        constraints: const BoxConstraints(
+          maxWidth: AppSpacing.dialogNarrowWidth,
+          maxHeight: AppSpacing.dialogListMaxHeight,
+        ),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
@@ -111,7 +114,6 @@ class _SearchableListDialogState extends State<SearchableListDialog> {
                     return ListTile(
                       title: Text(item, style: AppTypography.bodySmall),
                       dense: true,
-                      visualDensity: VisualDensity.compact,
                       onTap: () => Navigator.of(ctx).pop(item),
                     );
                   },

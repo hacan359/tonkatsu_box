@@ -46,7 +46,7 @@ void main() {
   late MockDatabaseService mockDb;
   late MockTrackedReleaseDao trackedDao;
   late MockTvShowDao tvDao;
-  late MockCollectionDao collDao;
+  late MockCollectionQueryDao collQueryDao;
   late MockCalendarEntryDao calendarDao;
 
   CalendarEntry calEntry(
@@ -87,11 +87,11 @@ void main() {
     mockDb = MockDatabaseService();
     trackedDao = MockTrackedReleaseDao();
     tvDao = MockTvShowDao();
-    collDao = MockCollectionDao();
+    collQueryDao = MockCollectionQueryDao();
     calendarDao = MockCalendarEntryDao();
     when(() => mockDb.trackedReleaseDao).thenReturn(trackedDao);
     when(() => mockDb.tvShowDao).thenReturn(tvDao);
-    when(() => mockDb.collectionDao).thenReturn(collDao);
+    when(() => mockDb.collectionQueryDao).thenReturn(collQueryDao);
     when(() => mockDb.calendarEntryDao).thenReturn(calendarDao);
     when(() => calendarDao.deletePastOnce(any())).thenAnswer((_) async {});
     when(() => calendarDao.getAll())
@@ -100,13 +100,13 @@ void main() {
         .thenAnswer((_) async => <TrackedRelease>[]);
 
     // By default every tracked show still lives in a collection.
-    when(() => collDao.findCollectionItem(
+    when(() => collQueryDao.findCollectionItem(
           collectionId: any(named: 'collectionId'),
           mediaType: any(named: 'mediaType'),
           externalId: any(named: 'externalId'),
           source: any(named: 'source'),
         )).thenAnswer((_) async => createTestCollectionItem());
-    when(() => collDao.findCollectionItemWithData(
+    when(() => collQueryDao.findCollectionItemWithData(
           collectionId: any(named: 'collectionId'),
           mediaType: any(named: 'mediaType'),
           externalId: any(named: 'externalId'),
@@ -180,7 +180,7 @@ void main() {
           <TrackedRelease>[tracked(1, DataSource.tmdb, MediaType.tvShow)]);
       when(() => tvDao.getEpisodesByShowId(DataSource.tmdb, 1))
           .thenAnswer((_) async => <TvEpisode>[episode(1, 1, 1, future)]);
-      when(() => collDao.findCollectionItem(
+      when(() => collQueryDao.findCollectionItem(
             collectionId: any(named: 'collectionId'),
             mediaType: any(named: 'mediaType'),
             externalId: any(named: 'externalId'),
@@ -282,7 +282,7 @@ void main() {
       when(() => calendarDao.getAll()).thenAnswer((_) async => <CalendarEntry>[
             calEntry(1, DateTime(2999, 1, 1), CalendarRecurrence.once),
           ]);
-      when(() => collDao.findCollectionItemWithData(
+      when(() => collQueryDao.findCollectionItemWithData(
             collectionId: any(named: 'collectionId'),
             mediaType: any(named: 'mediaType'),
             externalId: any(named: 'externalId'),

@@ -3,8 +3,8 @@
 
 import 'package:core/database/dao/game_dao.dart';
 import 'package:core/models/game.dart';
-import 'package:core/models/game_time_to_beat.dart';
 import 'package:core/models/platform.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -35,15 +35,7 @@ class RemoteGameDao implements GameDao {
       'getAllPlatforms',
       <String, Object?>{},
     );
-    return asList(result)
-        .map(
-          (Object? e) => Platform(
-            id: decodeInt(asObject(e)['id']),
-            name: asObject(e)['name'] as String,
-            abbreviation: asObject(e)['abbreviation'] as String?,
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodePlatform(e)).toList();
   }
 
   @override
@@ -53,50 +45,7 @@ class RemoteGameDao implements GameDao {
       'getGameById',
       <String, Object?>{'id': encodeInt(id)},
     );
-    return decodeNullable<Game>(
-      result,
-      (Object? v) => Game(
-        id: decodeInt(asObject(v)['id']),
-        name: asObject(v)['name'] as String,
-        summary: asObject(v)['summary'] as String?,
-        coverUrl: asObject(v)['coverUrl'] as String?,
-        releaseDate: decodeDateTimeOrNull(asObject(v)['releaseDate']),
-        rating: (asObject(v)['rating'] as num?)?.toDouble(),
-        ratingCount: decodeIntOrNull(asObject(v)['ratingCount']),
-        genres: asObject(v)['genres'] == null
-            ? null
-            : asList(
-                asObject(v)['genres'],
-              ).map((Object? e) => e as String).toList(),
-        platformIds: asObject(v)['platformIds'] == null
-            ? null
-            : asList(
-                asObject(v)['platformIds'],
-              ).map((Object? e) => decodeInt(e)).toList(),
-        externalUrl: asObject(v)['externalUrl'] as String?,
-        cachedAt: decodeIntOrNull(asObject(v)['cachedAt']),
-        artworkUrl: asObject(v)['artworkUrl'] as String?,
-        developers: asObject(v)['developers'] == null
-            ? null
-            : asList(
-                asObject(v)['developers'],
-              ).map((Object? e) => e as String).toList(),
-        publishers: asObject(v)['publishers'] == null
-            ? null
-            : asList(
-                asObject(v)['publishers'],
-              ).map((Object? e) => e as String).toList(),
-        timeToBeat: decodeNullable<GameTimeToBeat>(
-          asObject(v)['timeToBeat'],
-          (Object? v) => GameTimeToBeat(
-            hastily: decodeIntOrNull(asObject(v)['hastily']),
-            normally: decodeIntOrNull(asObject(v)['normally']),
-            completely: decodeIntOrNull(asObject(v)['completely']),
-            count: decodeInt(asObject(v)['count']),
-          ),
-        ),
-      ),
-    );
+    return decodeNullable<Game>(result, decodeGame);
   }
 
   @override
@@ -116,51 +65,7 @@ class RemoteGameDao implements GameDao {
       'getGamesByIds',
       <String, Object?>{'ids': ids.map((int e) => encodeInt(e)).toList()},
     );
-    return asList(result)
-        .map(
-          (Object? e) => Game(
-            id: decodeInt(asObject(e)['id']),
-            name: asObject(e)['name'] as String,
-            summary: asObject(e)['summary'] as String?,
-            coverUrl: asObject(e)['coverUrl'] as String?,
-            releaseDate: decodeDateTimeOrNull(asObject(e)['releaseDate']),
-            rating: (asObject(e)['rating'] as num?)?.toDouble(),
-            ratingCount: decodeIntOrNull(asObject(e)['ratingCount']),
-            genres: asObject(e)['genres'] == null
-                ? null
-                : asList(
-                    asObject(e)['genres'],
-                  ).map((Object? e) => e as String).toList(),
-            platformIds: asObject(e)['platformIds'] == null
-                ? null
-                : asList(
-                    asObject(e)['platformIds'],
-                  ).map((Object? e) => decodeInt(e)).toList(),
-            externalUrl: asObject(e)['externalUrl'] as String?,
-            cachedAt: decodeIntOrNull(asObject(e)['cachedAt']),
-            artworkUrl: asObject(e)['artworkUrl'] as String?,
-            developers: asObject(e)['developers'] == null
-                ? null
-                : asList(
-                    asObject(e)['developers'],
-                  ).map((Object? e) => e as String).toList(),
-            publishers: asObject(e)['publishers'] == null
-                ? null
-                : asList(
-                    asObject(e)['publishers'],
-                  ).map((Object? e) => e as String).toList(),
-            timeToBeat: decodeNullable<GameTimeToBeat>(
-              asObject(e)['timeToBeat'],
-              (Object? v) => GameTimeToBeat(
-                hastily: decodeIntOrNull(asObject(v)['hastily']),
-                normally: decodeIntOrNull(asObject(v)['normally']),
-                completely: decodeIntOrNull(asObject(v)['completely']),
-                count: decodeInt(asObject(v)['count']),
-              ),
-            ),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeGame(e)).toList();
   }
 
   @override
@@ -180,14 +85,7 @@ class RemoteGameDao implements GameDao {
       'getPlatformById',
       <String, Object?>{'id': encodeInt(id)},
     );
-    return decodeNullable<Platform>(
-      result,
-      (Object? v) => Platform(
-        id: decodeInt(asObject(v)['id']),
-        name: asObject(v)['name'] as String,
-        abbreviation: asObject(v)['abbreviation'] as String?,
-      ),
-    );
+    return decodeNullable<Platform>(result, decodePlatform);
   }
 
   @override
@@ -207,15 +105,7 @@ class RemoteGameDao implements GameDao {
       'getPlatformsByIds',
       <String, Object?>{'ids': ids.map((int e) => encodeInt(e)).toList()},
     );
-    return asList(result)
-        .map(
-          (Object? e) => Platform(
-            id: decodeInt(asObject(e)['id']),
-            name: asObject(e)['name'] as String,
-            abbreviation: asObject(e)['abbreviation'] as String?,
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodePlatform(e)).toList();
   }
 
   @override
@@ -225,81 +115,13 @@ class RemoteGameDao implements GameDao {
       'searchGamesInCache',
       <String, Object?>{'query': query, 'limit': encodeInt(limit)},
     );
-    return asList(result)
-        .map(
-          (Object? e) => Game(
-            id: decodeInt(asObject(e)['id']),
-            name: asObject(e)['name'] as String,
-            summary: asObject(e)['summary'] as String?,
-            coverUrl: asObject(e)['coverUrl'] as String?,
-            releaseDate: decodeDateTimeOrNull(asObject(e)['releaseDate']),
-            rating: (asObject(e)['rating'] as num?)?.toDouble(),
-            ratingCount: decodeIntOrNull(asObject(e)['ratingCount']),
-            genres: asObject(e)['genres'] == null
-                ? null
-                : asList(
-                    asObject(e)['genres'],
-                  ).map((Object? e) => e as String).toList(),
-            platformIds: asObject(e)['platformIds'] == null
-                ? null
-                : asList(
-                    asObject(e)['platformIds'],
-                  ).map((Object? e) => decodeInt(e)).toList(),
-            externalUrl: asObject(e)['externalUrl'] as String?,
-            cachedAt: decodeIntOrNull(asObject(e)['cachedAt']),
-            artworkUrl: asObject(e)['artworkUrl'] as String?,
-            developers: asObject(e)['developers'] == null
-                ? null
-                : asList(
-                    asObject(e)['developers'],
-                  ).map((Object? e) => e as String).toList(),
-            publishers: asObject(e)['publishers'] == null
-                ? null
-                : asList(
-                    asObject(e)['publishers'],
-                  ).map((Object? e) => e as String).toList(),
-            timeToBeat: decodeNullable<GameTimeToBeat>(
-              asObject(e)['timeToBeat'],
-              (Object? v) => GameTimeToBeat(
-                hastily: decodeIntOrNull(asObject(v)['hastily']),
-                normally: decodeIntOrNull(asObject(v)['normally']),
-                completely: decodeIntOrNull(asObject(v)['completely']),
-                count: decodeInt(asObject(v)['count']),
-              ),
-            ),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeGame(e)).toList();
   }
 
   @override
   Future<void> upsertGame(Game game) async {
     await _transport.call('GameDao', 'upsertGame', <String, Object?>{
-      'game': <String, Object?>{
-        'id': encodeInt(game.id),
-        'name': game.name,
-        'summary': game.summary,
-        'coverUrl': game.coverUrl,
-        'releaseDate': encodeDateTimeOrNull(game.releaseDate),
-        'rating': game.rating,
-        'ratingCount': encodeIntOrNull(game.ratingCount),
-        'genres': game.genres?.map((String e) => e).toList(),
-        'platformIds': game.platformIds?.map((int e) => encodeInt(e)).toList(),
-        'externalUrl': game.externalUrl,
-        'cachedAt': encodeIntOrNull(game.cachedAt),
-        'artworkUrl': game.artworkUrl,
-        'developers': game.developers?.map((String e) => e).toList(),
-        'publishers': game.publishers?.map((String e) => e).toList(),
-        'timeToBeat': encodeNullable<GameTimeToBeat>(
-          game.timeToBeat,
-          (GameTimeToBeat v) => <String, Object?>{
-            'hastily': encodeIntOrNull(v.hastily),
-            'normally': encodeIntOrNull(v.normally),
-            'completely': encodeIntOrNull(v.completely),
-            'count': encodeInt(v.count),
-          },
-        ),
-      },
+      'game': encodeGame(game),
     });
     return;
   }
@@ -307,37 +129,7 @@ class RemoteGameDao implements GameDao {
   @override
   Future<void> upsertGames(List<Game> games) async {
     await _transport.call('GameDao', 'upsertGames', <String, Object?>{
-      'games': games
-          .map(
-            (Game e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'name': e.name,
-              'summary': e.summary,
-              'coverUrl': e.coverUrl,
-              'releaseDate': encodeDateTimeOrNull(e.releaseDate),
-              'rating': e.rating,
-              'ratingCount': encodeIntOrNull(e.ratingCount),
-              'genres': e.genres?.map((String e) => e).toList(),
-              'platformIds': e.platformIds
-                  ?.map((int e) => encodeInt(e))
-                  .toList(),
-              'externalUrl': e.externalUrl,
-              'cachedAt': encodeIntOrNull(e.cachedAt),
-              'artworkUrl': e.artworkUrl,
-              'developers': e.developers?.map((String e) => e).toList(),
-              'publishers': e.publishers?.map((String e) => e).toList(),
-              'timeToBeat': encodeNullable<GameTimeToBeat>(
-                e.timeToBeat,
-                (GameTimeToBeat v) => <String, Object?>{
-                  'hastily': encodeIntOrNull(v.hastily),
-                  'normally': encodeIntOrNull(v.normally),
-                  'completely': encodeIntOrNull(v.completely),
-                  'count': encodeInt(v.count),
-                },
-              ),
-            },
-          )
-          .toList(),
+      'games': games.map((Game e) => encodeGame(e)).toList(),
     });
     return;
   }
@@ -345,11 +137,7 @@ class RemoteGameDao implements GameDao {
   @override
   Future<void> upsertPlatform(Platform platform) async {
     await _transport.call('GameDao', 'upsertPlatform', <String, Object?>{
-      'platform': <String, Object?>{
-        'id': encodeInt(platform.id),
-        'name': platform.name,
-        'abbreviation': platform.abbreviation,
-      },
+      'platform': encodePlatform(platform),
     });
     return;
   }
@@ -357,15 +145,7 @@ class RemoteGameDao implements GameDao {
   @override
   Future<void> upsertPlatforms(List<Platform> platforms) async {
     await _transport.call('GameDao', 'upsertPlatforms', <String, Object?>{
-      'platforms': platforms
-          .map(
-            (Platform e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'name': e.name,
-              'abbreviation': e.abbreviation,
-            },
-          )
-          .toList(),
+      'platforms': platforms.map((Platform e) => encodePlatform(e)).toList(),
     });
     return;
   }

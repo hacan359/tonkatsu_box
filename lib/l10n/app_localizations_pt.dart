@@ -1843,9 +1843,6 @@ class SPt extends S {
   }
 
   @override
-  String get importEmptyUsername => 'Informe um nome de usuário';
-
-  @override
   String importFailed(String error) {
     return 'Falha na importação: $error';
   }
@@ -1953,10 +1950,10 @@ class SPt extends S {
   String get customItemGenresHint => 'ex.: RPG, Ação, Puzzle';
 
   @override
-  String get customItemAuthors => 'Autores';
+  String get customItemAuthorsHint => 'ex.: Hideo Kojima, Yoji Shinkawa';
 
   @override
-  String get customItemAuthorsHint => 'ex.: Hideo Kojima, Yoji Shinkawa';
+  String get customItemStudiosHint => 'ex.: Madhouse, MAPPA';
 
   @override
   String get creatorDirector => 'Diretor';
@@ -2125,6 +2122,26 @@ class SPt extends S {
 
   @override
   String get tagTextColor => 'Cor do texto';
+
+  @override
+  String get tagFolderNew => 'Nova pasta';
+
+  @override
+  String get tagFolderRename => 'Renomear pasta';
+
+  @override
+  String get tagFolderDelete => 'Excluir pasta';
+
+  @override
+  String tagFolderDeleteConfirm(String name) {
+    return 'Excluir a pasta \"$name\"? As tags dela continuam, sem pasta.';
+  }
+
+  @override
+  String get tagFolderMove => 'Mover para pasta';
+
+  @override
+  String get tagFolderNone => 'Sem pasta';
 
   @override
   String get tagCreated => 'Tag criada';
@@ -5190,13 +5207,6 @@ class SPt extends S {
   String aniListImportPrivateProfile(String username) {
     return 'Perfil AniList \"$username\" é privado';
   }
-
-  @override
-  String get aniListImportEmptyUsername => 'Digite seu nome de usuário AniList';
-
-  @override
-  String get aniListImportSelectAtLeastOne =>
-      'Selecione anime ou manga para importar';
 
   @override
   String get settingsCustomCardsImport => 'Cards personalizados';

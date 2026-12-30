@@ -1,6 +1,11 @@
+import 'model_annotations.dart';
+
+part 'steamgriddb_image.model.g.dart';
+
 /// Covers grids, heroes, logos and icons alike — SteamGridDB returns the same
 /// shape from `/grids`, `/heroes`, `/logos` and `/icons`.
-class SteamGridDbImage {
+@generateCopyWith
+class SteamGridDbImage with _$SteamGridDbImageCopyWith {
   const SteamGridDbImage({
     required this.id,
     required this.score,
@@ -56,30 +61,6 @@ class SteamGridDbImage {
   final String? author;
 
   String get dimensions => '${width}x$height';
-
-  SteamGridDbImage copyWith({
-    int? id,
-    int? score,
-    String? style,
-    String? url,
-    String? thumb,
-    int? width,
-    int? height,
-    String? mime,
-    String? author,
-  }) {
-    return SteamGridDbImage(
-      id: id ?? this.id,
-      score: score ?? this.score,
-      style: style ?? this.style,
-      url: url ?? this.url,
-      thumb: thumb ?? this.thumb,
-      width: width ?? this.width,
-      height: height ?? this.height,
-      mime: mime ?? this.mime,
-      author: author ?? this.author,
-    );
-  }
 
   @override
   bool operator ==(Object other) {

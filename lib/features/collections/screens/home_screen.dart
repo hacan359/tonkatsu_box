@@ -27,6 +27,7 @@ import '../providers/collection_covers_provider.dart';
 import '../widgets/collection_screen/collection_error_state.dart';
 import '../providers/collections_provider.dart';
 import '../providers/global_tags_provider.dart';
+import '../providers/tag_folders_provider.dart';
 import '../providers/item_tags_provider.dart';
 import '../../settings/providers/settings_provider.dart';
 import '../widgets/collection_card.dart';
@@ -41,6 +42,7 @@ import '../../../shared/keyboard/shortcut_helper.dart';
 import '../../../shared/widgets/import_progress_dialog.dart';
 import '../../../shared/widgets/glass_dialog.dart';
 import '../../../shared/utils/menu_position.dart';
+import '../../../shared/widgets/context_menu_item.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -230,7 +232,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         (Collection c) => CollectionCard(
           collection: c,
           onTap: () => _navigateToCollection(context, c),
-          onLongPress: () => _showCollectionOptions(context, ref, c),
+          onLongPress: (Offset pos) =>
+              _showCollectionContextMenu(context, ref, c, pos),
           onSecondaryTap: (Offset pos) =>
               _showCollectionContextMenu(context, ref, c, pos),
           onFocusChanged: (bool hasFocus) {
@@ -256,8 +259,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   padding: const EdgeInsets.all(AppSpacing.md) + bars,
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                     maxCrossAxisExtent: 273,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 8,
+                    crossAxisSpacing: AppSpacing.sm,
+                    mainAxisSpacing: AppSpacing.sm,
                     childAspectRatio: 1,
                   ),
                   itemCount: gridItems.length,
@@ -305,7 +308,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               return CollectionListTile(
                 collection: c,
                 onTap: () => _navigateToCollection(context, c),
-                onLongPress: () => _showCollectionOptions(context, ref, c),
+                onLongPress: (Offset pos) =>
+                    _showCollectionContextMenu(context, ref, c, pos),
                 onSecondaryTap: (Offset pos) =>
                     _showCollectionContextMenu(context, ref, c, pos),
               );
@@ -403,42 +407,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   ) async {
     final S l = S.of(context);
     final bool isGridView = ref.read(collectionListViewModeProvider);
-    final RenderBox overlay =
-        Overlay.of(context).context.findRenderObject()! as RenderBox;
-
     final String? value = await showMenu<String>(
       context: context,
-      position: RelativeRect.fromRect(
-        toMenuSpace(context, position) & const Size(1, 1),
-        Offset.zero & overlay.size,
-      ),
+      position: menuRectAt(context, position),
       items: <PopupMenuEntry<String>>[
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'create',
-          child: ListTile(
-            leading: const Icon(Icons.add),
-            title: Text(l.createCollectionTitle),
-            contentPadding: EdgeInsets.zero,
-          ),
+          icon: Icons.add,
+          label: l.createCollectionTitle,
         ),
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'import',
-          child: ListTile(
-            leading: const Icon(Icons.file_download_outlined),
-            title: Text(l.collectionsImportCollection),
-            contentPadding: EdgeInsets.zero,
-          ),
+          icon: Icons.file_download_outlined,
+          label: l.collectionsImportCollection,
         ),
         const PopupMenuDivider(),
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'toggle_view',
-          child: ListTile(
-            leading: Icon(isGridView ? Icons.view_list : Icons.grid_view),
-            title: Text(
-              isGridView ? l.collectionListViewList : l.collectionListViewGrid,
-            ),
-            contentPadding: EdgeInsets.zero,
-          ),
+          icon: isGridView ? Icons.view_list : Icons.grid_view,
+          label: isGridView
+              ? l.collectionListViewList
+              : l.collectionListViewGrid,
         ),
       ],
     );
@@ -461,55 +450,34 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     Offset position,
   ) async {
     final S l = S.of(context);
-    final RenderBox overlay =
-        Overlay.of(context).context.findRenderObject()! as RenderBox;
-
     final String? value = await showMenu<String>(
       context: context,
-      position: RelativeRect.fromRect(
-        toMenuSpace(context, position) & const Size(1, 1),
-        Offset.zero & overlay.size,
-      ),
+      position: menuRectAt(context, position),
       items: <PopupMenuEntry<String>>[
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'open',
-          child: ListTile(
-            leading: const Icon(Icons.open_in_new),
-            title: Text(l.open),
-            contentPadding: EdgeInsets.zero,
-          ),
+          icon: Icons.open_in_new,
+          label: l.open,
         ),
         if (collection.isEditable)
-          PopupMenuItem<String>(
+          contextMenuItem<String>(
             value: 'rename',
-            child: ListTile(
-              leading: const Icon(Icons.edit),
-              title: Text(l.editCollection),
-              contentPadding: EdgeInsets.zero,
-            ),
+            icon: Icons.edit,
+            label: l.editCollection,
           ),
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'hide',
-          child: ListTile(
-            leading: Icon(
-              collection.isHidden
-                  ? Icons.visibility_outlined
-                  : Icons.visibility_off_outlined,
-            ),
-            title: Text(
-              collection.isHidden ? l.collectionUnhide : l.collectionHide,
-            ),
-            contentPadding: EdgeInsets.zero,
-          ),
+          icon: collection.isHidden
+              ? Icons.visibility_outlined
+              : Icons.visibility_off_outlined,
+          label: collection.isHidden ? l.collectionUnhide : l.collectionHide,
         ),
         const PopupMenuDivider(),
-        PopupMenuItem<String>(
+        contextMenuItem<String>(
           value: 'delete',
-          child: ListTile(
-            leading: Icon(Icons.delete, color: AppColors.error),
-            title: Text(l.delete, style: TextStyle(color: AppColors.error)),
-            contentPadding: EdgeInsets.zero,
-          ),
+          icon: Icons.delete,
+          label: l.delete,
+          color: AppColors.error,
         ),
       ],
     );
@@ -527,73 +495,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       case 'delete':
         await _deleteCollection(context, ref, collection);
     }
-  }
-
-  void _showCollectionOptions(
-    BuildContext context,
-    WidgetRef ref,
-    Collection collection,
-  ) {
-    showGlassSheet<void>(
-      context: context,
-      builder: (BuildContext context) {
-        final S l = S.of(context);
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              ListTile(
-                leading: const Icon(Icons.open_in_new),
-                title: Text(l.open),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  _navigateToCollection(context, collection);
-                },
-              ),
-              if (collection.isEditable)
-                ListTile(
-                  leading: const Icon(Icons.edit),
-                  title: Text(l.editCollection),
-                  onTap: () async {
-                    Navigator.of(context).pop();
-                    await _renameCollection(context, ref, collection);
-                  },
-                ),
-              ListTile(
-                leading: Icon(
-                  collection.isHidden
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                ),
-                title: Text(
-                  collection.isHidden ? l.collectionUnhide : l.collectionHide,
-                ),
-                onTap: () async {
-                  Navigator.of(context).pop();
-                  await ref
-                      .read(collectionsProvider.notifier)
-                      .setHidden(collection.id, isHidden: !collection.isHidden);
-                },
-              ),
-              ListTile(
-                leading: Icon(
-                  Icons.delete,
-                  color: Theme.of(context).colorScheme.error,
-                ),
-                title: Text(
-                  l.delete,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-                onTap: () async {
-                  Navigator.of(context).pop();
-                  await _deleteCollection(context, ref, collection);
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
   }
 
   Future<void> _showSortOptions(
@@ -762,6 +663,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       // Import writes tags straight through the DAO, so the in-memory tag
       // state must be rebuilt.
       ref.invalidate(globalTagsProvider);
+      ref.invalidate(tagFoldersProvider);
       ref.invalidate(itemTagsProvider);
 
       final StringBuffer message = StringBuffer(

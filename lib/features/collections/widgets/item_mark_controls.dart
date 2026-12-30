@@ -61,10 +61,10 @@ class MarkNoteText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(top: 2),
+      margin: const EdgeInsets.only(top: AppSpacing.xxs),
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.sm,
-        vertical: 6,
+        vertical: AppSpacing.xs,
       ),
       decoration: markNoteDecoration(accentColor),
       child: Text(
@@ -139,7 +139,6 @@ class ItemMarkControls extends ConsumerWidget {
               color: liked ? AppColors.favorite : AppColors.textTertiary,
             ),
             tooltip: l.itemMarkLike,
-            visualDensity: VisualDensity.compact,
             constraints: const BoxConstraints(),
             padding: const EdgeInsets.all(AppSpacing.xs),
             onPressed: () => ref
@@ -153,7 +152,6 @@ class ItemMarkControls extends ConsumerWidget {
             color: hasNote ? AppColors.brand : AppColors.textTertiary,
           ),
           tooltip: l.itemMarkNote,
-          visualDensity: VisualDensity.compact,
           constraints: const BoxConstraints(),
           padding: const EdgeInsets.all(AppSpacing.xs),
           onPressed: onNotePressed,
@@ -256,10 +254,10 @@ class _ItemMarkNoteEditorState extends ConsumerState<ItemMarkNoteEditor> {
       children: <Widget>[
         Expanded(
           child: Container(
-            margin: const EdgeInsets.only(top: 2),
+            margin: const EdgeInsets.only(top: AppSpacing.xxs),
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.sm,
-              vertical: 6,
+              vertical: AppSpacing.xs,
             ),
             decoration:
                 markNoteDecoration(widget.accentColor, emphasized: true),
@@ -284,7 +282,6 @@ class _ItemMarkNoteEditorState extends ConsumerState<ItemMarkNoteEditor> {
         IconButton(
           icon: const Icon(Icons.check, size: 18),
           tooltip: l.done,
-          visualDensity: VisualDensity.compact,
           onPressed: () {
             _save();
             widget.onDone();

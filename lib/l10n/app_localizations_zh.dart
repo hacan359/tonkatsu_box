@@ -1701,9 +1701,6 @@ class SZh extends S {
   }
 
   @override
-  String get importEmptyUsername => '请输入用户名';
-
-  @override
   String importFailed(String error) {
     return '导入失败：$error';
   }
@@ -1807,10 +1804,10 @@ class SZh extends S {
   String get customItemGenresHint => '例如：RPG、动作、益智';
 
   @override
-  String get customItemAuthors => '作者';
+  String get customItemAuthorsHint => '例如：小岛秀夫、新川洋司';
 
   @override
-  String get customItemAuthorsHint => '例如：小岛秀夫、新川洋司';
+  String get customItemStudiosHint => '例如：Madhouse、MAPPA';
 
   @override
   String get creatorDirector => '导演';
@@ -1976,6 +1973,26 @@ class SZh extends S {
 
   @override
   String get tagTextColor => '文字颜色';
+
+  @override
+  String get tagFolderNew => '新建文件夹';
+
+  @override
+  String get tagFolderRename => '重命名文件夹';
+
+  @override
+  String get tagFolderDelete => '删除文件夹';
+
+  @override
+  String tagFolderDeleteConfirm(String name) {
+    return '删除文件夹「$name」？其中的标签会保留，但不再属于任何文件夹。';
+  }
+
+  @override
+  String get tagFolderMove => '移到文件夹';
+
+  @override
+  String get tagFolderNone => '无文件夹';
 
   @override
   String get tagCreated => '标签已创建';
@@ -4881,12 +4898,6 @@ class SZh extends S {
   String aniListImportPrivateProfile(String username) {
     return 'AniList 个人资料「$username」为私密';
   }
-
-  @override
-  String get aniListImportEmptyUsername => '请输入您的 AniList 用户名';
-
-  @override
-  String get aniListImportSelectAtLeastOne => '请选择要导入的动漫或漫画';
 
   @override
   String get settingsCustomCardsImport => '自定义卡片';

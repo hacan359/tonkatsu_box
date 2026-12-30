@@ -120,7 +120,7 @@ class _TypeCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.xxs),
           Text(
             numberFormat.format(itemCount),
             style: AppTypography.h1.copyWith(fontSize: 30, height: 1.1),

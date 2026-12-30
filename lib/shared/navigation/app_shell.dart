@@ -179,6 +179,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           onNextTab: () => _stepSlot(forward: true),
           onPreviousTab: () => _stepSlot(forward: false),
           onBack: () => _handleBack(),
+          onFocusSearch: _onFocusSearchShortcut,
           onSearch: _onSearchShortcut,
           onRefresh: _onRefresh,
           onShowHelp: () => KeyboardShortcutsDialog.show(
@@ -311,17 +312,8 @@ class _AppShellState extends ConsumerState<AppShell> {
       return KeyEventResult.ignored;
     }
 
-    final SearchContext? ctx = activeSearchContext(
-      tab: NavTab.values[_selectedIndex],
-      personalizationOpen: _personalizationOpen,
-      likesSearchActive: ref.read(likesSearchActiveProvider),
-      context: context,
-    );
+    final SearchContext? ctx = _visibleSearchContext();
     if (ctx == null) return KeyEventResult.ignored;
-    // The field is gone on such a page: the text would land unseen.
-    if (!(_frameChrome.current?.showSearch ?? true)) {
-      return KeyEventResult.ignored;
-    }
 
     if (_isAnyEditableTextFocused()) return KeyEventResult.ignored;
 
@@ -336,6 +328,25 @@ class _AppShellState extends ConsumerState<AppShell> {
     final FocusNode searchFocus = ref.read(appTopBarFocusProvider);
     searchFocus.requestFocus();
     return KeyEventResult.handled;
+  }
+
+  /// Null when the screen in view has no top-bar field: either nothing to
+  /// search, or a page that hid the field, where text would land unseen.
+  SearchContext? _visibleSearchContext() {
+    final SearchContext? ctx = activeSearchContext(
+      tab: NavTab.values[_selectedIndex],
+      personalizationOpen: _personalizationOpen,
+      likesSearchActive: ref.read(likesSearchActiveProvider),
+      context: context,
+    );
+    if (!(_frameChrome.current?.showSearch ?? true)) return null;
+    return ctx;
+  }
+
+  /// Ctrl+F searches where the user is; the Search tab is F3.
+  void _onFocusSearchShortcut() {
+    if (_visibleSearchContext() == null) return;
+    ref.read(appTopBarSelectAllRequestProvider.notifier).state++;
   }
 
   /// Whether focus is inside some other [EditableText].
@@ -434,7 +445,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   void _resetSearchTab() => resetSearchTabState(ref);
 
-  /// Ctrl+F lands in the field: the usual hand-off to the tab's first card
+  /// F3 lands in the field: the usual hand-off to the tab's first card
   /// would take focus back from it.
   void _onSearchShortcut() {
     _onDestinationSelected(NavTab.search.index, focusContent: false);

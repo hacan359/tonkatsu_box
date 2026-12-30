@@ -16,6 +16,17 @@ abstract final class AppTypography {
   /// so every style gets +1px.
   static final double _bump = kIsMobile ? 1 : 0;
 
+  /// Sizes of the scale on their own, for Material's text roles and for a
+  /// style that differs from the named ones in more than the size.
+  static double get h2Size => 18 + _bump;
+  static double get h3Size => 14 + _bump;
+  static double get bodySize => 13 + _bump;
+  static double get bodySmallSize => 12 + _bump;
+  static double get captionSize => 11 + _bump;
+
+  /// Badges, counters and other text that sits on a poster or a chip.
+  static double get microSize => 10 + _bump;
+
   /// Large heading (app name, screen title).
   static TextStyle get h1 => TextStyle(
     fontFamily: fontFamily,
@@ -29,7 +40,7 @@ abstract final class AppTypography {
   /// Section heading.
   static TextStyle get h2 => TextStyle(
     fontFamily: fontFamily,
-    fontSize: 18 + _bump,
+    fontSize: h2Size,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
     height: 1.3,
@@ -39,7 +50,7 @@ abstract final class AppTypography {
   /// Subheading (card title, list item).
   static TextStyle get h3 => TextStyle(
     fontFamily: fontFamily,
-    fontSize: 14 + _bump,
+    fontSize: h3Size,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
     height: 1.3,
@@ -48,7 +59,7 @@ abstract final class AppTypography {
   /// Body text.
   static TextStyle get body => TextStyle(
     fontFamily: fontFamily,
-    fontSize: 13 + _bump,
+    fontSize: bodySize,
     fontWeight: FontWeight.normal,
     color: AppColors.textPrimary,
     height: 1.4,
@@ -57,7 +68,7 @@ abstract final class AppTypography {
   /// Small text (dates, meta information).
   static TextStyle get bodySmall => TextStyle(
     fontFamily: fontFamily,
-    fontSize: 12 + _bump,
+    fontSize: bodySmallSize,
     fontWeight: FontWeight.normal,
     color: AppColors.textSecondary,
     height: 1.4,
@@ -66,7 +77,7 @@ abstract final class AppTypography {
   /// Caption (badge, chip, label).
   static TextStyle get caption => TextStyle(
     fontFamily: fontFamily,
-    fontSize: 11 + _bump,
+    fontSize: captionSize,
     fontWeight: FontWeight.w500,
     color: AppColors.textTertiary,
     height: 1.2,

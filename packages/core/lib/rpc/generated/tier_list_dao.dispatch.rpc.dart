@@ -5,6 +5,7 @@ import 'package:core/database/dao/tier_list_dao.dart';
 import 'package:core/models/tier_definition.dart';
 import 'package:core/models/tier_list.dart';
 import 'package:core/models/tier_list_entry.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 
 /// Server-side entry point: runs [method] on a real [TierListDao].
@@ -23,12 +24,7 @@ Future<Object?> dispatchTierListDao(
         args['name'] as String,
         collectionId: decodeIntOrNull(args['collectionId']),
       );
-      return <String, Object?>{
-        'id': encodeInt(value.id),
-        'name': value.name,
-        'createdAt': encodeDateTime(value.createdAt),
-        'collectionId': encodeIntOrNull(value.collectionId),
-      };
+      return encodeTierList(value);
 
     case 'deleteTierList':
       await dao.deleteTierList(decodeInt(args['id']));
@@ -36,16 +32,7 @@ Future<Object?> dispatchTierListDao(
 
     case 'getAllTierLists':
       final List<TierList> value = await dao.getAllTierLists();
-      return value
-          .map(
-            (TierList e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'name': e.name,
-              'createdAt': encodeDateTime(e.createdAt),
-              'collectionId': encodeIntOrNull(e.collectionId),
-            },
-          )
-          .toList();
+      return value.map((TierList e) => encodeTierList(e)).toList();
 
     case 'getRankedCount':
       final int value = await dao.getRankedCount(decodeInt(args['tierListId']));
@@ -55,42 +42,17 @@ Future<Object?> dispatchTierListDao(
       final List<TierDefinition> value = await dao.getTierDefinitions(
         decodeInt(args['tierListId']),
       );
-      return value
-          .map(
-            (TierDefinition e) => <String, Object?>{
-              'tierKey': e.tierKey,
-              'label': e.label,
-              'colorValue': encodeInt(e.colorValue),
-              'sortOrder': encodeInt(e.sortOrder),
-            },
-          )
-          .toList();
+      return value.map((TierDefinition e) => encodeTierDefinition(e)).toList();
 
     case 'getTierListById':
       final TierList? value = await dao.getTierListById(decodeInt(args['id']));
-      return encodeNullable<TierList>(
-        value,
-        (TierList v) => <String, Object?>{
-          'id': encodeInt(v.id),
-          'name': v.name,
-          'createdAt': encodeDateTime(v.createdAt),
-          'collectionId': encodeIntOrNull(v.collectionId),
-        },
-      );
+      return encodeNullable<TierList>(value, encodeTierList);
 
     case 'getTierListEntries':
       final List<TierListEntry> value = await dao.getTierListEntries(
         decodeInt(args['tierListId']),
       );
-      return value
-          .map(
-            (TierListEntry e) => <String, Object?>{
-              'collectionItemId': encodeInt(e.collectionItemId),
-              'tierKey': e.tierKey,
-              'sortOrder': encodeInt(e.sortOrder),
-            },
-          )
-          .toList();
+      return value.map((TierListEntry e) => encodeTierListEntry(e)).toList();
 
     case 'getTierListIdsForItem':
       final List<int> value = await dao.getTierListIdsForItem(
@@ -102,16 +64,7 @@ Future<Object?> dispatchTierListDao(
       final List<TierList> value = await dao.getTierListsByCollection(
         decodeInt(args['collectionId']),
       );
-      return value
-          .map(
-            (TierList e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'name': e.name,
-              'createdAt': encodeDateTime(e.createdAt),
-              'collectionId': encodeIntOrNull(e.collectionId),
-            },
-          )
-          .toList();
+      return value.map((TierList e) => encodeTierList(e)).toList();
 
     case 'removeItemFromCollectionTierLists':
       await dao.removeItemFromCollectionTierLists(
@@ -142,16 +95,9 @@ Future<Object?> dispatchTierListDao(
     case 'saveTierDefinitions':
       await dao.saveTierDefinitions(
         decodeInt(args['tierListId']),
-        asList(args['definitions'])
-            .map(
-              (Object? e) => TierDefinition(
-                tierKey: asObject(e)['tierKey'] as String,
-                label: asObject(e)['label'] as String,
-                colorValue: decodeInt(asObject(e)['colorValue']),
-                sortOrder: decodeInt(asObject(e)['sortOrder']),
-              ),
-            )
-            .toList(),
+        asList(
+          args['definitions'],
+        ).map((Object? e) => decodeTierDefinition(e)).toList(),
       );
       return null;
 

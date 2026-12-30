@@ -157,14 +157,14 @@ class _EditCollectionDialogState extends ConsumerState<EditCollectionDialog> {
 
     return GlassAlertDialog(
       scrollable: true,
-      titlePadding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
+      titlePadding: EdgeInsets.fromLTRB(
+        dialogEdge(context),
         AppSpacing.md,
         AppSpacing.sm,
         0,
       ),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: dialogEdge(context),
         vertical: AppSpacing.md,
       ),
       title: Row(
@@ -177,7 +177,7 @@ class _EditCollectionDialogState extends ConsumerState<EditCollectionDialog> {
         ],
       ),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
+        constraints: const BoxConstraints(maxWidth: AppSpacing.dialogMaxWidth),
         child: Form(
           key: _formKey,
           child: Column(
@@ -303,7 +303,12 @@ class _HeroPreview extends StatelessWidget {
                     child: Align(
                       alignment: Alignment.bottomLeft,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.md,
+                          0,
+                          AppSpacing.md,
+                          AppSpacing.ms,
+                        ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -325,7 +330,7 @@ class _HeroPreview extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                             ),
                             if (description != null) ...<Widget>[
-                              const SizedBox(height: 2),
+                              const SizedBox(height: AppSpacing.xxs),
                               Text(
                                 description!,
                                 style: AppTypography.caption.copyWith(

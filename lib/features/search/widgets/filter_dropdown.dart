@@ -117,7 +117,7 @@ class _FilterDropdownState extends ConsumerState<FilterDropdown> {
         : AppColors.surface;
     final Color border = isActive ? AppColors.brand : AppColors.surfaceBorder;
     final Widget content = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       child: SizedBox(
         height: 32,
         child: Row(
@@ -130,7 +130,7 @@ class _FilterDropdownState extends ConsumerState<FilterDropdown> {
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
               ),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpacing.xs),
             Icon(
               Icons.keyboard_arrow_down,
               size: 16,
@@ -495,7 +495,7 @@ class SearchableFilterDialogState extends State<SearchableFilterDialog> {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.sm,
-          vertical: 2,
+          vertical: AppSpacing.xxs,
         ),
         child: Row(
           children: <Widget>[
@@ -507,7 +507,6 @@ class SearchableFilterDialogState extends State<SearchableFilterDialog> {
                 onChanged: (_) => onTap(),
                 activeColor: AppColors.brand,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                visualDensity: VisualDensity.compact,
               ),
             ),
             const SizedBox(width: AppSpacing.xs),
@@ -558,7 +557,7 @@ class SortDropdown extends StatelessWidget {
     }
 
     final Widget content = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       child: SizedBox(
         height: 32,
         child: Row(
@@ -571,7 +570,7 @@ class SortDropdown extends StatelessWidget {
                   ? AppColors.textTertiary
                   : AppColors.textTertiary.withValues(alpha: 0.4),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpacing.xs),
             Text(
               currentLabel,
               style: AppTypography.body.copyWith(
@@ -580,7 +579,7 @@ class SortDropdown extends StatelessWidget {
                     : AppColors.textTertiary.withValues(alpha: 0.4),
               ),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpacing.xs),
             Icon(
               Icons.keyboard_arrow_down,
               size: 16,

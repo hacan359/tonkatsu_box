@@ -269,7 +269,6 @@ class _HardcoverEditionsSectionState
       label: Text(label),
       selected: selected,
       onSelected: (_) => onTap(),
-      visualDensity: VisualDensity.compact,
     );
   }
 }
@@ -455,7 +454,7 @@ class _EditionCard extends StatelessWidget {
                       Align(
                         alignment: Alignment.topRight,
                         child: Padding(
-                          padding: const EdgeInsets.all(4),
+                          padding: const EdgeInsets.all(AppSpacing.xs),
                           child: Icon(
                             Icons.check_circle,
                             color: AppColors.brand,
@@ -467,7 +466,7 @@ class _EditionCard extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               _caption(),
               maxLines: 2,

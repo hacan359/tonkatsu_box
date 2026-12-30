@@ -1,6 +1,11 @@
+import 'model_annotations.dart';
+
+part 'tag.model.g.dart';
+
 /// Shared by all collections; items link through the `item_tags` junction, so
 /// an item carries any number of tags.
-class Tag {
+@generateCopyWith
+class Tag with _$TagCopyWith {
   const Tag({
     required this.id,
     required this.name,
@@ -8,6 +13,7 @@ class Tag {
     this.color,
     this.textColor,
     this.sortOrder = 0,
+    this.folderId,
   });
 
   factory Tag.fromDb(Map<String, dynamic> row) {
@@ -17,6 +23,7 @@ class Tag {
       color: row['color'] as int?,
       textColor: row['text_color'] as int?,
       sortOrder: row['sort_order'] as int? ?? 0,
+      folderId: row['folder_id'] as int?,
       createdAt: row['created_at'] as int,
     );
   }
@@ -39,13 +46,19 @@ class Tag {
   final String name;
 
   /// Background color (ARGB int, nullable).
+  @Clearable()
   final int? color;
 
   /// Explicit label text color (ARGB int); `null` means default/auto.
+  @Clearable()
   final int? textColor;
 
   /// Manual ordering in the tag manager.
   final int sortOrder;
+
+  /// `null` means the tag sits outside every folder.
+  @Clearable()
+  final int? folderId;
 
   /// Creation time (unix timestamp in seconds).
   final int createdAt;
@@ -58,6 +71,7 @@ class Tag {
       'color': color,
       'text_color': textColor,
       'sort_order': sortOrder,
+      'folder_id': folderId,
       'created_at': createdAt,
     };
   }
@@ -93,27 +107,6 @@ class Tag {
       if (seen.add(name.toLowerCase())) names.add(name);
     }
     return names;
-  }
-
-  /// [clearColor] / [clearTextColor] reset the nullable colors to `null`.
-  Tag copyWith({
-    int? id,
-    String? name,
-    int? color,
-    bool clearColor = false,
-    int? textColor,
-    bool clearTextColor = false,
-    int? sortOrder,
-    int? createdAt,
-  }) {
-    return Tag(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      color: clearColor ? null : (color ?? this.color),
-      textColor: clearTextColor ? null : (textColor ?? this.textColor),
-      sortOrder: sortOrder ?? this.sortOrder,
-      createdAt: createdAt ?? this.createdAt,
-    );
   }
 }
 

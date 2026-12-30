@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:core/database/dao/collection_dao.dart';
+import 'package:core/database/dao/collection_query_dao.dart';
 import 'package:core/database/dao/stats_dao.dart';
 import 'package:core/models/anime.dart';
 import 'package:core/models/collection_item.dart';
@@ -33,7 +33,7 @@ final AutoDisposeFutureProvider<LibraryStats> libraryStatsProvider =
     FutureProvider.autoDispose<LibraryStats>((Ref ref) async {
   final StatsPeriod period = ref.watch(statsPeriodProvider);
   final StatsDao stats = ref.watch(statsDaoProvider);
-  final CollectionDao items = ref.watch(collectionDaoProvider);
+  final CollectionQueryDao items = ref.watch(collectionQueryDaoProvider);
   final int? year = period.year;
 
   // Aggregates are independent of each other — fetch them in parallel and

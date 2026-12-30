@@ -13,6 +13,7 @@ import '../../settings/widgets/settings_tile.dart';
 import '../helpers/tag_name_filter.dart';
 import '../providers/collections_provider.dart';
 import '../../../shared/constants/collection_sort_mode_ui.dart';
+import '../../../shared/utils/readable_color.dart';
 import '../../../shared/widgets/glass_panel.dart';
 import '../../../shared/widgets/glass_dialog.dart';
 
@@ -214,7 +215,6 @@ class _CollectionFilterSheetState extends ConsumerState<CollectionFilterSheet> {
                                       ),
                                       tapTargetSize:
                                           MaterialTapTargetSize.shrinkWrap,
-                                      visualDensity: VisualDensity.compact,
                                     ),
                                     onPressed: () => _handleTagToggle(null),
                                     child: Text(
@@ -330,7 +330,6 @@ class _CollectionFilterSheetState extends ConsumerState<CollectionFilterSheet> {
                                 AppSpacing.buttonHeightDense,
                               ),
                               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              visualDensity: VisualDensity.compact,
                             ),
                             onPressed: () => ref
                                 .read(
@@ -366,9 +365,8 @@ class _CollectionFilterSheetState extends ConsumerState<CollectionFilterSheet> {
                         selected: mode == currentSort,
                         onTap: () => ref
                             .read(
-                              collectionSortProvider(
-                                widget.collectionId,
-                              ).notifier,
+                              collectionSortProvider(widget.collectionId)
+                                  .notifier,
                             )
                             .setSortMode(mode),
                       ),
@@ -413,7 +411,6 @@ class _TagSearchField extends StatelessWidget {
         suffixIcon: hasQuery
             ? IconButton(
                 icon: const Icon(Icons.clear, size: 16),
-                visualDensity: VisualDensity.compact,
                 onPressed: () {
                   controller.clear();
                   onChanged();
@@ -444,7 +441,7 @@ class _TagChip extends StatelessWidget {
         ? Color(tag.color!)
         : AppColors.textSecondary;
     final Color bg = selected ? color : glassChipColor();
-    final Color fg = selected ? AppColors.background : color;
+    final Color fg = readableOn(selected ? AppColors.background : color, bg);
     return Material(
       color: bg,
       shape: StadiumBorder(
@@ -463,7 +460,7 @@ class _TagChip extends StatelessWidget {
             children: <Widget>[
               if (selected) ...<Widget>[
                 Icon(Icons.check, size: 14, color: fg),
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpacing.xs),
               ],
               Text(
                 tag.name,

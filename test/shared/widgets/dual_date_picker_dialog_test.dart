@@ -295,7 +295,12 @@ void main() {
         await openResultAndGet(
           t,
           allowBoth: true,
-          interact: (WidgetTester t) async => t.tap(find.text('Cancel')),
+          // The dialog scrolls as a whole here: the actions start off screen.
+          interact: (WidgetTester t) async {
+            await t.ensureVisible(find.text('Cancel'));
+            await t.pumpAndSettle();
+            await t.tap(find.text('Cancel'));
+          },
         );
         expect(t.takeException(), isNull);
       });

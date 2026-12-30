@@ -1,6 +1,7 @@
 # AniList API
 
-GraphQL client for AniList. Public endpoint, no auth, rate-limited at ~90 req/min.
+GraphQL client for AniList. Public endpoint, no auth, rate-limited at 30 req/min
+(the `X-RateLimit-Limit` it answers with); `host_rate_limiter.dart` holds the app to 28.
 
 - Docs: https://anilist.gitbook.io/anilist-apiv2-docs
 - Endpoint: `https://graphql.anilist.co`

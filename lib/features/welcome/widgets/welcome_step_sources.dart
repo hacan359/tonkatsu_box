@@ -39,7 +39,10 @@ class WelcomeStepSources extends StatelessWidget {
           WelcomeReveal(
             index: 0,
             child: Padding(
-              padding: const EdgeInsets.only(top: 8, bottom: 4),
+              padding: const EdgeInsets.only(
+                top: AppSpacing.sm,
+                bottom: AppSpacing.xs,
+              ),
               child: WelcomeHero(
                 icon: Icons.hub_outlined,
                 title: l.welcomeSourcesTitle,
@@ -83,27 +86,27 @@ class _SourceCard extends ConsumerWidget {
           Row(
             children: <Widget>[
               SourceLogo(source: source, size: 30, showGlow: true),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   source.label,
-                  style: AppTypography.h3.copyWith(fontSize: 14),
+                  style: AppTypography.h3,
                 ),
               ),
               _KeyBadge(info: info, settings: settings),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             _description(l, source),
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textSecondary,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
             children: <Widget>[
               for (final MediaType mt in info.mediaTypes)
                 WelcomeChip(
@@ -114,7 +117,7 @@ class _SourceCard extends ConsumerWidget {
             ],
           ),
           if (info.keyRequirement != SourceKeyRequirement.none) ...<Widget>[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.ms),
             _KeyEditor(info: info),
           ],
         ],
@@ -224,7 +227,7 @@ class _KeyEditorState extends ConsumerState<_KeyEditor> {
             ),
             const SizedBox(height: AppSpacing.sm),
             _GetKeyLink(url: widget.info.url),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               l.welcomeSourcesKeyOptionalHint,
               style: AppTypography.bodySmall.copyWith(
@@ -257,7 +260,7 @@ class _KeyEditorState extends ConsumerState<_KeyEditor> {
             ),
             const SizedBox(height: AppSpacing.sm),
             _GetKeyLink(url: widget.info.url),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               l.welcomeSourcesKeyOptionalHint,
               style: AppTypography.bodySmall.copyWith(
@@ -290,7 +293,7 @@ class _KeyEditorState extends ConsumerState<_KeyEditor> {
             ),
             const SizedBox(height: AppSpacing.sm),
             _GetKeyLink(url: widget.info.url),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               l.welcomeSourcesTvdbKeyHint,
               style: AppTypography.bodySmall.copyWith(
@@ -321,7 +324,7 @@ class _KeyEditorState extends ConsumerState<_KeyEditor> {
             ),
             const SizedBox(height: AppSpacing.sm),
             _GetKeyLink(url: widget.info.url),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               l.welcomeSourcesKeyOptionalHint,
               style: AppTypography.bodySmall.copyWith(
@@ -349,7 +352,7 @@ class _KeyEditorState extends ConsumerState<_KeyEditor> {
             ),
             const SizedBox(height: AppSpacing.sm),
             _GetKeyLink(url: widget.info.url),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               l.welcomeSourcesKeyOptionalHint,
               style: AppTypography.bodySmall.copyWith(
@@ -377,7 +380,7 @@ class _KeyEditorState extends ConsumerState<_KeyEditor> {
             ),
             const SizedBox(height: AppSpacing.sm),
             _GetKeyLink(url: widget.info.url),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               l.welcomeSourcesHardcoverTokenHint,
               style: AppTypography.bodySmall.copyWith(
@@ -420,7 +423,7 @@ class _KeyEditorState extends ConsumerState<_KeyEditor> {
             ),
             const SizedBox(height: AppSpacing.sm),
             _GetKeyLink(url: widget.info.url),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               l.welcomeSourcesKeyOptionalHint,
               style: AppTypography.bodySmall.copyWith(
@@ -447,7 +450,10 @@ class _KeyBadge extends StatelessWidget {
     final S l = S.of(context);
     final (String label, Color color) = _resolve(l);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xxs,
+      ),
       decoration: BoxDecoration(
         color: color.withAlpha(28),
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
@@ -528,12 +534,12 @@ class _GetKeyLink extends StatelessWidget {
       ),
       borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Icon(Icons.open_in_new, size: 13, color: AppColors.brand),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpacing.xs),
             Text(
               l.welcomeSourcesGetKey,
               style: AppTypography.bodySmall.copyWith(

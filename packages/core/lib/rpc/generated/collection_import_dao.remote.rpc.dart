@@ -4,6 +4,7 @@
 import 'package:core/database/dao/collection_import_dao.dart';
 import 'package:core/models/collection_import.dart';
 import 'package:core/models/import_source_kind.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -32,19 +33,9 @@ class RemoteCollectionImportDao implements CollectionImportDao {
       'getForCollection',
       <String, Object?>{'collectionId': encodeInt(collectionId)},
     );
-    return asList(result)
-        .map(
-          (Object? e) => CollectionImport(
-            collectionId: decodeInt(asObject(e)['collectionId']),
-            source: decodeEnum<ImportSourceKind>(
-              asObject(e)['source'],
-              ImportSourceKind.values,
-            ),
-            lastRunAt: decodeDateTime(asObject(e)['lastRunAt']),
-            options: decodeRow(asObject(e)['options']),
-          ),
-        )
-        .toList();
+    return asList(
+      result,
+    ).map((Object? e) => decodeCollectionImport(e)).toList();
   }
 
   @override
@@ -54,29 +45,13 @@ class RemoteCollectionImportDao implements CollectionImportDao {
       'getLatestForSource',
       <String, Object?>{'source': encodeEnum(source)},
     );
-    return decodeNullable<CollectionImport>(
-      result,
-      (Object? v) => CollectionImport(
-        collectionId: decodeInt(asObject(v)['collectionId']),
-        source: decodeEnum<ImportSourceKind>(
-          asObject(v)['source'],
-          ImportSourceKind.values,
-        ),
-        lastRunAt: decodeDateTime(asObject(v)['lastRunAt']),
-        options: decodeRow(asObject(v)['options']),
-      ),
-    );
+    return decodeNullable<CollectionImport>(result, decodeCollectionImport);
   }
 
   @override
   Future<void> upsert(CollectionImport record) async {
     await _transport.call('CollectionImportDao', 'upsert', <String, Object?>{
-      'record': <String, Object?>{
-        'collectionId': encodeInt(record.collectionId),
-        'source': encodeEnum(record.source),
-        'lastRunAt': encodeDateTime(record.lastRunAt),
-        'options': encodeRow(record.options),
-      },
+      'record': encodeCollectionImport(record),
     });
     return;
   }

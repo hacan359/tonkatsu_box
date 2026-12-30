@@ -3,6 +3,7 @@
 
 import 'package:core/database/dao/anilist_tag_dao.dart';
 import 'package:core/models/anilist_tag.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 
 /// Server-side entry point: runs [method] on a real [AniListTagDao].
@@ -14,35 +15,11 @@ Future<Object?> dispatchAniListTagDao(
   switch (method) {
     case 'getAll':
       final List<AniListTag> value = await dao.getAll();
-      return value
-          .map(
-            (AniListTag e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'name': e.name,
-              'category': e.category,
-              'description': e.description,
-              'isAdult': e.isAdult,
-              'isGeneralSpoiler': e.isGeneralSpoiler,
-              'updatedAt': encodeIntOrNull(e.updatedAt),
-            },
-          )
-          .toList();
+      return value.map((AniListTag e) => encodeAniListTag(e)).toList();
 
     case 'replaceAll':
       await dao.replaceAll(
-        asList(args['tags'])
-            .map(
-              (Object? e) => AniListTag(
-                id: decodeInt(asObject(e)['id']),
-                name: asObject(e)['name'] as String,
-                category: asObject(e)['category'] as String?,
-                description: asObject(e)['description'] as String?,
-                isAdult: asObject(e)['isAdult'] as bool,
-                isGeneralSpoiler: asObject(e)['isGeneralSpoiler'] as bool,
-                updatedAt: decodeIntOrNull(asObject(e)['updatedAt']),
-              ),
-            )
-            .toList(),
+        asList(args['tags']).map((Object? e) => decodeAniListTag(e)).toList(),
       );
       return null;
 

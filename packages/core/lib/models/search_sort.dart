@@ -1,3 +1,7 @@
+import 'model_annotations.dart';
+
+part 'search_sort.model.g.dart';
+
 enum SearchSortField {
   /// Best match for the query.
   relevance,
@@ -15,7 +19,8 @@ enum SearchSortOrder {
 }
 
 /// Search result sort settings.
-class SearchSort {
+@generateCopyWith
+class SearchSort with _$SearchSortCopyWith {
   const SearchSort({
     this.field = SearchSortField.relevance,
     this.order = SearchSortOrder.descending,
@@ -29,16 +34,6 @@ class SearchSort {
   static const SearchSort defaultSort = SearchSort();
 
   bool get isDefault => field == SearchSortField.relevance;
-
-  SearchSort copyWith({
-    SearchSortField? field,
-    SearchSortOrder? order,
-  }) {
-    return SearchSort(
-      field: field ?? this.field,
-      order: order ?? this.order,
-    );
-  }
 
   SearchSort toggleOrder() {
     return copyWith(

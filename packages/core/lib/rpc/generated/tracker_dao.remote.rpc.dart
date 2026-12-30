@@ -5,6 +5,7 @@ import 'package:core/database/dao/tracker_dao.dart';
 import 'package:core/models/tracker_achievement.dart';
 import 'package:core/models/tracker_game_data.dart';
 import 'package:core/models/tracker_profile.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -51,27 +52,9 @@ class RemoteTrackerDao implements TrackerDao {
         'trackerGameId': trackerGameId,
       },
     );
-    return asList(result)
-        .map(
-          (Object? e) => TrackerAchievement(
-            id: decodeInt(asObject(e)['id']),
-            trackerType: decodeEnum<TrackerType>(
-              asObject(e)['trackerType'],
-              TrackerType.values,
-            ),
-            trackerGameId: asObject(e)['trackerGameId'] as String,
-            achievementId: asObject(e)['achievementId'] as String,
-            title: asObject(e)['title'] as String,
-            displayOrder: decodeInt(asObject(e)['displayOrder']),
-            earned: asObject(e)['earned'] as bool,
-            description: asObject(e)['description'] as String?,
-            points: decodeIntOrNull(asObject(e)['points']),
-            badgeName: asObject(e)['badgeName'] as String?,
-            type: asObject(e)['type'] as String?,
-            earnedAt: decodeIntOrNull(asObject(e)['earnedAt']),
-          ),
-        )
-        .toList();
+    return asList(
+      result,
+    ).map((Object? e) => decodeTrackerAchievement(e)).toList();
   }
 
   @override
@@ -81,38 +64,7 @@ class RemoteTrackerDao implements TrackerDao {
       'getAllGameData',
       <String, Object?>{'type': encodeEnum(type)},
     );
-    return asList(result)
-        .map(
-          (Object? e) => TrackerGameData(
-            id: decodeInt(asObject(e)['id']),
-            trackerType: decodeEnum<TrackerType>(
-              asObject(e)['trackerType'],
-              TrackerType.values,
-            ),
-            gameId: decodeInt(asObject(e)['gameId']),
-            trackerGameId: asObject(e)['trackerGameId'] as String,
-            lastSyncedAt: decodeInt(asObject(e)['lastSyncedAt']),
-            platformId: decodeIntOrNull(asObject(e)['platformId']),
-            trackerGameTitle: asObject(e)['trackerGameTitle'] as String?,
-            achievementsEarned: decodeIntOrNull(
-              asObject(e)['achievementsEarned'],
-            ),
-            achievementsTotal: decodeIntOrNull(
-              asObject(e)['achievementsTotal'],
-            ),
-            achievementsEarnedHardcore: decodeIntOrNull(
-              asObject(e)['achievementsEarnedHardcore'],
-            ),
-            awardKind: asObject(e)['awardKind'] as String?,
-            awardDate: decodeIntOrNull(asObject(e)['awardDate']),
-            playtimeMinutes: decodeIntOrNull(asObject(e)['playtimeMinutes']),
-            lastPlayedAt: decodeIntOrNull(asObject(e)['lastPlayedAt']),
-            trackerData: asObject(e)['trackerData'] == null
-                ? null
-                : decodeRow(asObject(e)['trackerData']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeTrackerGameData(e)).toList();
   }
 
   @override
@@ -122,35 +74,7 @@ class RemoteTrackerDao implements TrackerDao {
       'getAllProfiles',
       <String, Object?>{},
     );
-    return asList(result)
-        .map(
-          (Object? e) => TrackerProfile(
-            id: decodeInt(asObject(e)['id']),
-            trackerType: decodeEnum<TrackerType>(
-              asObject(e)['trackerType'],
-              TrackerType.values,
-            ),
-            userId: asObject(e)['userId'] as String,
-            displayName: asObject(e)['displayName'] as String,
-            createdAt: decodeInt(asObject(e)['createdAt']),
-            avatarUrl: asObject(e)['avatarUrl'] as String?,
-            profileUrl: asObject(e)['profileUrl'] as String?,
-            totalPoints: decodeIntOrNull(asObject(e)['totalPoints']),
-            totalGames: decodeIntOrNull(asObject(e)['totalGames']),
-            totalAchievements: decodeIntOrNull(
-              asObject(e)['totalAchievements'],
-            ),
-            memberSince: decodeIntOrNull(asObject(e)['memberSince']),
-            profileData: asObject(e)['profileData'] == null
-                ? null
-                : decodeRow(asObject(e)['profileData']),
-            linkedCollectionId: decodeIntOrNull(
-              asObject(e)['linkedCollectionId'],
-            ),
-            lastSyncedAt: decodeIntOrNull(asObject(e)['lastSyncedAt']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeTrackerProfile(e)).toList();
   }
 
   @override
@@ -165,33 +89,7 @@ class RemoteTrackerDao implements TrackerDao {
           'gameId': encodeInt(gameId),
           'platformId': encodeIntOrNull(platformId),
         });
-    return decodeNullable<TrackerGameData>(
-      result,
-      (Object? v) => TrackerGameData(
-        id: decodeInt(asObject(v)['id']),
-        trackerType: decodeEnum<TrackerType>(
-          asObject(v)['trackerType'],
-          TrackerType.values,
-        ),
-        gameId: decodeInt(asObject(v)['gameId']),
-        trackerGameId: asObject(v)['trackerGameId'] as String,
-        lastSyncedAt: decodeInt(asObject(v)['lastSyncedAt']),
-        platformId: decodeIntOrNull(asObject(v)['platformId']),
-        trackerGameTitle: asObject(v)['trackerGameTitle'] as String?,
-        achievementsEarned: decodeIntOrNull(asObject(v)['achievementsEarned']),
-        achievementsTotal: decodeIntOrNull(asObject(v)['achievementsTotal']),
-        achievementsEarnedHardcore: decodeIntOrNull(
-          asObject(v)['achievementsEarnedHardcore'],
-        ),
-        awardKind: asObject(v)['awardKind'] as String?,
-        awardDate: decodeIntOrNull(asObject(v)['awardDate']),
-        playtimeMinutes: decodeIntOrNull(asObject(v)['playtimeMinutes']),
-        lastPlayedAt: decodeIntOrNull(asObject(v)['lastPlayedAt']),
-        trackerData: asObject(v)['trackerData'] == null
-            ? null
-            : decodeRow(asObject(v)['trackerData']),
-      ),
-    );
+    return decodeNullable<TrackerGameData>(result, decodeTrackerGameData);
   }
 
   @override
@@ -204,38 +102,7 @@ class RemoteTrackerDao implements TrackerDao {
       'getGameDataForAnyPlatform',
       <String, Object?>{'type': encodeEnum(type), 'gameId': encodeInt(gameId)},
     );
-    return asList(result)
-        .map(
-          (Object? e) => TrackerGameData(
-            id: decodeInt(asObject(e)['id']),
-            trackerType: decodeEnum<TrackerType>(
-              asObject(e)['trackerType'],
-              TrackerType.values,
-            ),
-            gameId: decodeInt(asObject(e)['gameId']),
-            trackerGameId: asObject(e)['trackerGameId'] as String,
-            lastSyncedAt: decodeInt(asObject(e)['lastSyncedAt']),
-            platformId: decodeIntOrNull(asObject(e)['platformId']),
-            trackerGameTitle: asObject(e)['trackerGameTitle'] as String?,
-            achievementsEarned: decodeIntOrNull(
-              asObject(e)['achievementsEarned'],
-            ),
-            achievementsTotal: decodeIntOrNull(
-              asObject(e)['achievementsTotal'],
-            ),
-            achievementsEarnedHardcore: decodeIntOrNull(
-              asObject(e)['achievementsEarnedHardcore'],
-            ),
-            awardKind: asObject(e)['awardKind'] as String?,
-            awardDate: decodeIntOrNull(asObject(e)['awardDate']),
-            playtimeMinutes: decodeIntOrNull(asObject(e)['playtimeMinutes']),
-            lastPlayedAt: decodeIntOrNull(asObject(e)['lastPlayedAt']),
-            trackerData: asObject(e)['trackerData'] == null
-                ? null
-                : decodeRow(asObject(e)['trackerData']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeTrackerGameData(e)).toList();
   }
 
   @override
@@ -245,38 +112,7 @@ class RemoteTrackerDao implements TrackerDao {
       'getGameDataForGame',
       <String, Object?>{'gameId': encodeInt(gameId)},
     );
-    return asList(result)
-        .map(
-          (Object? e) => TrackerGameData(
-            id: decodeInt(asObject(e)['id']),
-            trackerType: decodeEnum<TrackerType>(
-              asObject(e)['trackerType'],
-              TrackerType.values,
-            ),
-            gameId: decodeInt(asObject(e)['gameId']),
-            trackerGameId: asObject(e)['trackerGameId'] as String,
-            lastSyncedAt: decodeInt(asObject(e)['lastSyncedAt']),
-            platformId: decodeIntOrNull(asObject(e)['platformId']),
-            trackerGameTitle: asObject(e)['trackerGameTitle'] as String?,
-            achievementsEarned: decodeIntOrNull(
-              asObject(e)['achievementsEarned'],
-            ),
-            achievementsTotal: decodeIntOrNull(
-              asObject(e)['achievementsTotal'],
-            ),
-            achievementsEarnedHardcore: decodeIntOrNull(
-              asObject(e)['achievementsEarnedHardcore'],
-            ),
-            awardKind: asObject(e)['awardKind'] as String?,
-            awardDate: decodeIntOrNull(asObject(e)['awardDate']),
-            playtimeMinutes: decodeIntOrNull(asObject(e)['playtimeMinutes']),
-            lastPlayedAt: decodeIntOrNull(asObject(e)['lastPlayedAt']),
-            trackerData: asObject(e)['trackerData'] == null
-                ? null
-                : decodeRow(asObject(e)['trackerData']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeTrackerGameData(e)).toList();
   }
 
   @override
@@ -288,38 +124,7 @@ class RemoteTrackerDao implements TrackerDao {
         'gameIds': gameIds.map((int e) => encodeInt(e)).toList(),
       },
     );
-    return asList(result)
-        .map(
-          (Object? e) => TrackerGameData(
-            id: decodeInt(asObject(e)['id']),
-            trackerType: decodeEnum<TrackerType>(
-              asObject(e)['trackerType'],
-              TrackerType.values,
-            ),
-            gameId: decodeInt(asObject(e)['gameId']),
-            trackerGameId: asObject(e)['trackerGameId'] as String,
-            lastSyncedAt: decodeInt(asObject(e)['lastSyncedAt']),
-            platformId: decodeIntOrNull(asObject(e)['platformId']),
-            trackerGameTitle: asObject(e)['trackerGameTitle'] as String?,
-            achievementsEarned: decodeIntOrNull(
-              asObject(e)['achievementsEarned'],
-            ),
-            achievementsTotal: decodeIntOrNull(
-              asObject(e)['achievementsTotal'],
-            ),
-            achievementsEarnedHardcore: decodeIntOrNull(
-              asObject(e)['achievementsEarnedHardcore'],
-            ),
-            awardKind: asObject(e)['awardKind'] as String?,
-            awardDate: decodeIntOrNull(asObject(e)['awardDate']),
-            playtimeMinutes: decodeIntOrNull(asObject(e)['playtimeMinutes']),
-            lastPlayedAt: decodeIntOrNull(asObject(e)['lastPlayedAt']),
-            trackerData: asObject(e)['trackerData'] == null
-                ? null
-                : decodeRow(asObject(e)['trackerData']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeTrackerGameData(e)).toList();
   }
 
   @override
@@ -329,30 +134,7 @@ class RemoteTrackerDao implements TrackerDao {
       'getProfile',
       <String, Object?>{'type': encodeEnum(type)},
     );
-    return decodeNullable<TrackerProfile>(
-      result,
-      (Object? v) => TrackerProfile(
-        id: decodeInt(asObject(v)['id']),
-        trackerType: decodeEnum<TrackerType>(
-          asObject(v)['trackerType'],
-          TrackerType.values,
-        ),
-        userId: asObject(v)['userId'] as String,
-        displayName: asObject(v)['displayName'] as String,
-        createdAt: decodeInt(asObject(v)['createdAt']),
-        avatarUrl: asObject(v)['avatarUrl'] as String?,
-        profileUrl: asObject(v)['profileUrl'] as String?,
-        totalPoints: decodeIntOrNull(asObject(v)['totalPoints']),
-        totalGames: decodeIntOrNull(asObject(v)['totalGames']),
-        totalAchievements: decodeIntOrNull(asObject(v)['totalAchievements']),
-        memberSince: decodeIntOrNull(asObject(v)['memberSince']),
-        profileData: asObject(v)['profileData'] == null
-            ? null
-            : decodeRow(asObject(v)['profileData']),
-        linkedCollectionId: decodeIntOrNull(asObject(v)['linkedCollectionId']),
-        lastSyncedAt: decodeIntOrNull(asObject(v)['lastSyncedAt']),
-      ),
-    );
+    return decodeNullable<TrackerProfile>(result, decodeTrackerProfile);
   }
 
   @override
@@ -374,60 +156,21 @@ class RemoteTrackerDao implements TrackerDao {
     String trackerGameId,
     List<TrackerAchievement> achievements,
   ) async {
-    await _transport.call(
-      'TrackerDao',
-      'replaceAchievements',
-      <String, Object?>{
-        'type': encodeEnum(type),
-        'trackerGameId': trackerGameId,
-        'achievements': achievements
-            .map(
-              (TrackerAchievement e) => <String, Object?>{
-                'id': encodeInt(e.id),
-                'trackerType': encodeEnum(e.trackerType),
-                'trackerGameId': e.trackerGameId,
-                'achievementId': e.achievementId,
-                'title': e.title,
-                'displayOrder': encodeInt(e.displayOrder),
-                'earned': e.earned,
-                'description': e.description,
-                'points': encodeIntOrNull(e.points),
-                'badgeName': e.badgeName,
-                'type': e.type,
-                'earnedAt': encodeIntOrNull(e.earnedAt),
-              },
-            )
-            .toList(),
-      },
-    );
+    await _transport
+        .call('TrackerDao', 'replaceAchievements', <String, Object?>{
+          'type': encodeEnum(type),
+          'trackerGameId': trackerGameId,
+          'achievements': achievements
+              .map((TrackerAchievement e) => encodeTrackerAchievement(e))
+              .toList(),
+        });
     return;
   }
 
   @override
   Future<void> upsertGameData(TrackerGameData data) async {
     await _transport.call('TrackerDao', 'upsertGameData', <String, Object?>{
-      'data': <String, Object?>{
-        'id': encodeInt(data.id),
-        'trackerType': encodeEnum(data.trackerType),
-        'gameId': encodeInt(data.gameId),
-        'trackerGameId': data.trackerGameId,
-        'lastSyncedAt': encodeInt(data.lastSyncedAt),
-        'platformId': encodeIntOrNull(data.platformId),
-        'trackerGameTitle': data.trackerGameTitle,
-        'achievementsEarned': encodeIntOrNull(data.achievementsEarned),
-        'achievementsTotal': encodeIntOrNull(data.achievementsTotal),
-        'achievementsEarnedHardcore': encodeIntOrNull(
-          data.achievementsEarnedHardcore,
-        ),
-        'awardKind': data.awardKind,
-        'awardDate': encodeIntOrNull(data.awardDate),
-        'playtimeMinutes': encodeIntOrNull(data.playtimeMinutes),
-        'lastPlayedAt': encodeIntOrNull(data.lastPlayedAt),
-        'trackerData': encodeNullable<Map<String, Object?>>(
-          data.trackerData,
-          (Map<String, Object?> v) => encodeRow(v),
-        ),
-      },
+      'data': encodeTrackerGameData(data),
     });
     return;
   }
@@ -439,30 +182,7 @@ class RemoteTrackerDao implements TrackerDao {
       'upsertGameDataBatch',
       <String, Object?>{
         'items': items
-            .map(
-              (TrackerGameData e) => <String, Object?>{
-                'id': encodeInt(e.id),
-                'trackerType': encodeEnum(e.trackerType),
-                'gameId': encodeInt(e.gameId),
-                'trackerGameId': e.trackerGameId,
-                'lastSyncedAt': encodeInt(e.lastSyncedAt),
-                'platformId': encodeIntOrNull(e.platformId),
-                'trackerGameTitle': e.trackerGameTitle,
-                'achievementsEarned': encodeIntOrNull(e.achievementsEarned),
-                'achievementsTotal': encodeIntOrNull(e.achievementsTotal),
-                'achievementsEarnedHardcore': encodeIntOrNull(
-                  e.achievementsEarnedHardcore,
-                ),
-                'awardKind': e.awardKind,
-                'awardDate': encodeIntOrNull(e.awardDate),
-                'playtimeMinutes': encodeIntOrNull(e.playtimeMinutes),
-                'lastPlayedAt': encodeIntOrNull(e.lastPlayedAt),
-                'trackerData': encodeNullable<Map<String, Object?>>(
-                  e.trackerData,
-                  (Map<String, Object?> v) => encodeRow(v),
-                ),
-              },
-            )
+            .map((TrackerGameData e) => encodeTrackerGameData(e))
             .toList(),
       },
     );
@@ -474,50 +194,8 @@ class RemoteTrackerDao implements TrackerDao {
     final Object? result = await _transport.call(
       'TrackerDao',
       'upsertProfile',
-      <String, Object?>{
-        'profile': <String, Object?>{
-          'id': encodeInt(profile.id),
-          'trackerType': encodeEnum(profile.trackerType),
-          'userId': profile.userId,
-          'displayName': profile.displayName,
-          'createdAt': encodeInt(profile.createdAt),
-          'avatarUrl': profile.avatarUrl,
-          'profileUrl': profile.profileUrl,
-          'totalPoints': encodeIntOrNull(profile.totalPoints),
-          'totalGames': encodeIntOrNull(profile.totalGames),
-          'totalAchievements': encodeIntOrNull(profile.totalAchievements),
-          'memberSince': encodeIntOrNull(profile.memberSince),
-          'profileData': encodeNullable<Map<String, Object?>>(
-            profile.profileData,
-            (Map<String, Object?> v) => encodeRow(v),
-          ),
-          'linkedCollectionId': encodeIntOrNull(profile.linkedCollectionId),
-          'lastSyncedAt': encodeIntOrNull(profile.lastSyncedAt),
-        },
-      },
+      <String, Object?>{'profile': encodeTrackerProfile(profile)},
     );
-    return TrackerProfile(
-      id: decodeInt(asObject(result)['id']),
-      trackerType: decodeEnum<TrackerType>(
-        asObject(result)['trackerType'],
-        TrackerType.values,
-      ),
-      userId: asObject(result)['userId'] as String,
-      displayName: asObject(result)['displayName'] as String,
-      createdAt: decodeInt(asObject(result)['createdAt']),
-      avatarUrl: asObject(result)['avatarUrl'] as String?,
-      profileUrl: asObject(result)['profileUrl'] as String?,
-      totalPoints: decodeIntOrNull(asObject(result)['totalPoints']),
-      totalGames: decodeIntOrNull(asObject(result)['totalGames']),
-      totalAchievements: decodeIntOrNull(asObject(result)['totalAchievements']),
-      memberSince: decodeIntOrNull(asObject(result)['memberSince']),
-      profileData: asObject(result)['profileData'] == null
-          ? null
-          : decodeRow(asObject(result)['profileData']),
-      linkedCollectionId: decodeIntOrNull(
-        asObject(result)['linkedCollectionId'],
-      ),
-      lastSyncedAt: decodeIntOrNull(asObject(result)['lastSyncedAt']),
-    );
+    return decodeTrackerProfile(result);
   }
 }

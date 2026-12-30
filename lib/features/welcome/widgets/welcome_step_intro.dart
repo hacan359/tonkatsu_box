@@ -28,7 +28,10 @@ class WelcomeStepIntro extends StatelessWidget {
           WelcomeReveal(
             index: 0,
             child: Padding(
-              padding: const EdgeInsets.only(top: 16, bottom: 4),
+              padding: const EdgeInsets.only(
+                top: AppSpacing.md,
+                bottom: AppSpacing.xs,
+              ),
               child: WelcomeHero(
                 asset: AppAssets.logo,
                 title: l.welcomeTitle,
@@ -44,10 +47,7 @@ class WelcomeStepIntro extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(
-                    l.welcomeWhatYouCanDo,
-                    style: AppTypography.h3.copyWith(fontSize: 14),
-                  ),
+                  Text(l.welcomeWhatYouCanDo, style: AppTypography.h3),
                   const SizedBox(height: AppSpacing.sm),
                   _FeatureRow(
                     icon: Icons.inventory_2_outlined,
@@ -83,8 +83,8 @@ class WelcomeStepIntro extends StatelessWidget {
           WelcomeReveal(
             index: 2,
             child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
               alignment: WrapAlignment.center,
               children: <Widget>[
                 WelcomeChip(
@@ -139,18 +139,18 @@ class _FeatureRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Icon(icon, size: 18, color: color),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               text,
               style: AppTypography.body.copyWith(
                 color: AppColors.textSecondary,
-                fontSize: 13,
+                fontSize: AppTypography.bodySize,
               ),
             ),
           ),

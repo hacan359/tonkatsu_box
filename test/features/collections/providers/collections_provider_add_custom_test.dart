@@ -22,7 +22,7 @@ void main() {
   late MockCollectionRepository repo;
   late MockDatabaseService db;
   late MockCustomMediaDao customMediaDao;
-  late MockCollectionDao collectionDao;
+  late MockCollectionItemsDao collectionItemsDao;
   late MockGlobalTagDao tagDao;
   late SharedPreferences prefs;
 
@@ -37,16 +37,16 @@ void main() {
     repo = MockCollectionRepository();
     db = MockDatabaseService();
     customMediaDao = MockCustomMediaDao();
-    collectionDao = MockCollectionDao();
+    collectionItemsDao = MockCollectionItemsDao();
     tagDao = MockGlobalTagDao();
 
     when(() => db.customMediaDao).thenReturn(customMediaDao);
-    when(() => db.collectionDao).thenReturn(collectionDao);
+    when(() => db.collectionItemsDao).thenReturn(collectionItemsDao);
     // gameRepositoryProvider (watched by the notifier) resolves gameDao
     // eagerly from the database service.
     when(() => db.gameDao).thenReturn(MockGameDao());
     when(() => customMediaDao.create(any())).thenAnswer((_) async => customId);
-    when(() => collectionDao.updateItemUserComment(any(), any()))
+    when(() => collectionItemsDao.updateItemUserComment(any(), any()))
         .thenAnswer((_) async {});
     when(() => tagDao.resolveOrCreateAll(any())).thenAnswer(
       (_) async => <String, int>{'backlog': 1, 'favorites': 2},
@@ -94,7 +94,7 @@ void main() {
           await n.addCustomItem(media(), userComment: 'loved it');
 
       expect(ok, isTrue);
-      verify(() => collectionDao.updateItemUserComment(itemId, 'loved it'))
+      verify(() => collectionItemsDao.updateItemUserComment(itemId, 'loved it'))
           .called(1);
     });
 
@@ -124,7 +124,7 @@ void main() {
       final bool ok = await n.addCustomItem(media());
 
       expect(ok, isTrue);
-      verifyNever(() => collectionDao.updateItemUserComment(any(), any()));
+      verifyNever(() => collectionItemsDao.updateItemUserComment(any(), any()));
       verifyNever(() => tagDao.resolveOrCreateAll(any()));
       verifyNever(() => tagDao.setItemTags(any(), any()));
     });

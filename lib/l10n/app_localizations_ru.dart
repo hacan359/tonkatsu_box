@@ -1857,9 +1857,6 @@ class SRu extends S {
   }
 
   @override
-  String get importEmptyUsername => 'Введите имя пользователя';
-
-  @override
   String importFailed(String error) {
     return 'Импорт не удался: $error';
   }
@@ -1967,10 +1964,10 @@ class SRu extends S {
   String get customItemGenresHint => 'напр. RPG, Экшен, Головоломка';
 
   @override
-  String get customItemAuthors => 'Авторы';
+  String get customItemAuthorsHint => 'напр. Хидэо Кодзима, Ёдзи Синкава';
 
   @override
-  String get customItemAuthorsHint => 'напр. Хидэо Кодзима, Ёдзи Синкава';
+  String get customItemStudiosHint => 'напр. Madhouse, MAPPA';
 
   @override
   String get creatorDirector => 'Режиссёр';
@@ -2137,6 +2134,26 @@ class SRu extends S {
 
   @override
   String get tagTextColor => 'Цвет текста';
+
+  @override
+  String get tagFolderNew => 'Новая папка';
+
+  @override
+  String get tagFolderRename => 'Переименовать папку';
+
+  @override
+  String get tagFolderDelete => 'Удалить папку';
+
+  @override
+  String tagFolderDeleteConfirm(String name) {
+    return 'Удалить папку «$name»? Теги останутся, но уже без папки.';
+  }
+
+  @override
+  String get tagFolderMove => 'В папку';
+
+  @override
+  String get tagFolderNone => 'Без папки';
 
   @override
   String get tagCreated => 'Тег создан';
@@ -5229,13 +5246,6 @@ class SRu extends S {
   String aniListImportPrivateProfile(String username) {
     return 'Профиль AniList «$username» приватный';
   }
-
-  @override
-  String get aniListImportEmptyUsername => 'Введите имя пользователя AniList';
-
-  @override
-  String get aniListImportSelectAtLeastOne =>
-      'Выберите хотя бы один тип: аниме или манга';
 
   @override
   String get settingsCustomCardsImport => 'Кастомные карточки';

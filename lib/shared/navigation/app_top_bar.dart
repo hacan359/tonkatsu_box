@@ -53,6 +53,7 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
   StateProvider<String>? _subscribedProvider;
   FocusNode? _watchedFocusNode;
   ValueNotifier<bool>? _busySink;
+  bool _selectAllOnFocus = false;
 
   @override
   void initState() {
@@ -121,15 +122,51 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
     if (!mounted) return;
     setState(() {});
     _reportBusy();
-    // On focus (type-to-search) the caret goes to the end so the next letter
-    // appends instead of replacing.
-    if (_watchedFocusNode?.hasFocus ?? false) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final int end = _controller.text.length;
-        _controller.selection = TextSelection.collapsed(offset: end);
-      });
+    if (!(_watchedFocusNode?.hasFocus ?? false)) {
+      _selectAllOnFocus = false;
+      return;
     }
+    // Type-to-search puts the caret at the end so the next letter appends;
+    // only Ctrl+F selects the text for replacing.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_selectAllOnFocus) {
+        _selectAllOnFocus = false;
+        _selectAll();
+        return;
+      }
+      final int end = _controller.text.length;
+      _controller.selection = TextSelection.collapsed(offset: end);
+    });
+  }
+
+  void _selectAll() {
+    _controller.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _controller.text.length,
+    );
+  }
+
+  void _focusAndSelectAll() {
+    final FrameTopSplit? fold = FrameTopSplit.maybeOf(context);
+    if (fold != null && fold.split) fold.onExpand();
+    final FocusNode node = ref.read(appTopBarFocusProvider);
+    if (node.hasFocus) {
+      _selectAll();
+      return;
+    }
+    _selectAllOnFocus = true;
+    // A folded bar mounts the field with the whole row, a frame later.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // No field to focus (the title took its room): drop the request, or
+      // the next type-to-search would select and overwrite the query.
+      if (node.context == null) {
+        _selectAllOnFocus = false;
+        return;
+      }
+      node.requestFocus();
+    });
   }
 
   @override
@@ -144,6 +181,10 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
 
     final FocusNode focusNode = ref.watch(appTopBarFocusProvider);
     _syncFocusListener(focusNode);
+    ref.listen<int>(
+      appTopBarSelectAllRequestProvider,
+      (int? previous, int next) => _focusAndSelectAll(),
+    );
 
     final bool enabled = ctx != null;
     final bool hasUpdate =
@@ -273,7 +314,7 @@ class _AppTopBarState extends ConsumerState<AppTopBar> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.body.copyWith(
-                            fontSize: 14,
+                            fontSize: AppTypography.h3Size,
                             fontWeight: FontWeight.w600,
                             color: AppColors.textSecondary,
                           ),
@@ -321,6 +362,7 @@ class _ZonePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GlassPanel(
+      premium: true,
       height: kAppTopBarHeight,
       fill: AppSurface.floatingFill(),
       blurSigma: kFrameFloatingBlurSigma,

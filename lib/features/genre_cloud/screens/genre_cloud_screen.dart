@@ -342,7 +342,10 @@ class _LegendChip extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.ms,
+          vertical: AppSpacing.xs,
+        ),
         decoration: BoxDecoration(
           color: glassTileColor(),
           borderRadius: BorderRadius.circular(20),
@@ -360,12 +363,12 @@ class _LegendChip extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.xs),
             ],
             Text(
               label,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: AppTypography.bodySmallSize,
                 fontWeight: FontWeight.w500,
                 color: hidden
                     ? AppColors.textTertiary

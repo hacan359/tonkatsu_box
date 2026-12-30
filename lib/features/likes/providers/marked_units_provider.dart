@@ -78,7 +78,7 @@ class MarkedUnitsNotifier extends AsyncNotifier<List<MarkedUnitGroup>> {
       byItem.putIfAbsent(u.mark.itemId, () => <MarkedUnit>[]).add(u);
     }
     final List<CollectionItem> items =
-        await db.collectionDao.getItemsWithDataByRowIds(byItem.keys.toList());
+        await db.collectionQueryDao.getItemsWithDataByRowIds(byItem.keys.toList());
 
     return _newestFirst(<MarkedUnitGroup>[
       for (final CollectionItem item in items)

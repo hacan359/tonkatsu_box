@@ -769,7 +769,6 @@
       "username": {"type": "String"}
     }
   },
-  "importEmptyUsername": "请输入用户名",
   "importFailed": "导入失败：{error}",
   "@importFailed": {
     "placeholders": {
@@ -813,8 +812,8 @@
   "year": "年份",
   "genres": "类型",
   "customItemGenresHint": "例如：RPG、动作、益智",
-  "customItemAuthors": "作者",
   "customItemAuthorsHint": "例如：小岛秀夫、新川洋司",
+  "customItemStudiosHint": "例如：Madhouse、MAPPA",
   "creatorDirector": "导演",
   "creatorCreator": "主创",
   "creatorDeveloper": "开发商",
@@ -883,6 +882,17 @@
   "tagAssign": "分配标签",
   "tagNone": "无标签",
   "tagTextColor": "文字颜色",
+  "tagFolderNew": "新建文件夹",
+  "tagFolderRename": "重命名文件夹",
+  "tagFolderDelete": "删除文件夹",
+  "tagFolderDeleteConfirm": "删除文件夹「{name}」？其中的标签会保留，但不再属于任何文件夹。",
+  "@tagFolderDeleteConfirm": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "tagFolderMove": "移到文件夹",
+  "tagFolderNone": "无文件夹",
   "tagCreated": "标签已创建",
   "tagRenamed": "标签已重命名",
   "tagDeleted": "标签已删除",
@@ -2251,8 +2261,6 @@
       "username": {"type": "String"}
     }
   },
-  "aniListImportEmptyUsername": "请输入您的 AniList 用户名",
-  "aniListImportSelectAtLeastOne": "请选择要导入的动漫或漫画",
   "settingsCustomCardsImport": "自定义卡片",
   "settingsCustomCardsImportSubtitle": "从 JSON 或 CSV 文件导入卡片",
   "customImportTitle": "导入自定义卡片",

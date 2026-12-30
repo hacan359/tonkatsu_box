@@ -1697,10 +1697,9 @@ class ImportService {
     final Map<String, int> tagNameToId =
         await _database.globalTagDao.resolveOrCreateAll(<TagSeed>[
       for (final Map<String, dynamic> tagData in tagsData)
-        (
-          name: tagData['name'] as String? ?? 'Imported Tag',
-          color: tagData['color'] as int?,
-          textColor: tagData['text_color'] as int?,
+        tagSeedFromExport(
+          tagData,
+          tagData['name'] as String? ?? 'Imported Tag',
         ),
     ]);
 

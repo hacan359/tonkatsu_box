@@ -296,7 +296,6 @@ class _SectionHeader extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                 minimumSize: const Size(0, AppSpacing.buttonHeightDense),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                visualDensity: VisualDensity.compact,
               ),
               onPressed: onShowAll,
               child: Text(

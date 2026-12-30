@@ -162,7 +162,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         shape: BoxShape.circle,
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: AppSpacing.sm),
                   ],
                   Expanded(
                     child: Column(

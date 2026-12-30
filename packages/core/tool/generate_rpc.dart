@@ -96,6 +96,7 @@ Future<RpcGeneration> generateRpcSources(String packageRoot) async {
   final Map<String, String> sources = <String, String>{};
   final List<String> failures = <String>[];
   final List<String> report = <String>[];
+  final _CodecRegistry registry = _CodecRegistry();
   final List<({String name, String file})> generated =
       <({String name, String file})>[];
   int methodCount = 0;
@@ -115,7 +116,7 @@ Future<RpcGeneration> generateRpcSources(String packageRoot) async {
     );
     final String daoName = dao.name ?? fileBase;
     final List<MethodElement> methods = _rpcMethods(dao);
-    final _Emitter emitter = _Emitter(daoName, fileBase);
+    final _Emitter emitter = _Emitter(daoName, fileBase, registry);
 
     try {
       sources['$fileBase.remote.rpc.dart'] =
@@ -127,6 +128,16 @@ Future<RpcGeneration> generateRpcSources(String packageRoot) async {
       report.add('  ok    $daoName (${methods.length})');
     } on UnsupportedWireType catch (e) {
       failures.add('  FAIL  $daoName — ${e.type} in ${e.where}');
+    }
+  }
+
+  if (failures.isEmpty) {
+    try {
+      sources[_codecsFile] = formatter.format(
+        _Emitter('ModelCodecs', 'model_codecs', registry).modelCodecs(),
+      );
+    } on UnsupportedWireType catch (e) {
+      failures.add('  FAIL  model codecs — ${e.type} in ${e.where}');
     }
   }
 
@@ -224,6 +235,30 @@ String _remoteDaoSet(List<({String name, String file})> daos) {
       '}\n';
 }
 
+const String _codecsFile = 'model_codecs.rpc.dart';
+const String _codecsUri = 'package:core/rpc/generated/$_codecsFile';
+
+/// Every model that crosses the wire, so its field list is emitted once
+/// instead of at each of the dozens of call sites that carry it.
+class _CodecRegistry {
+  final Map<String, InterfaceType> types = <String, InterfaceType>{};
+
+  String register(InterfaceType t, String where) {
+    final InterfaceElement element = t.element;
+    final String name = element.name ?? '';
+    // `encodeFoo` is keyed by bare class name, so neither case has one.
+    if (t.typeArguments.isNotEmpty) {
+      throw UnsupportedWireType('${t.getDisplayString()} (generic)', where);
+    }
+    final InterfaceType? known = types[name];
+    if (known != null && known.element != element) {
+      throw UnsupportedWireType('$name (declared in two libraries)', where);
+    }
+    types[name] = element.thisType;
+    return name;
+  }
+}
+
 String _lowerFirst(String s) => s[0].toLowerCase() + s.substring(1);
 
 /// Public instance methods returning a Future — the RPC surface.
@@ -240,10 +275,11 @@ List<MethodElement> _rpcMethods(ClassElement dao) {
 }
 
 class _Emitter {
-  _Emitter(this.daoName, this.fileBase);
+  _Emitter(this.daoName, this.fileBase, this._registry);
 
   final String daoName;
   final String fileBase;
+  final _CodecRegistry _registry;
   final Set<String> _imports = <String>{};
 
   String remote(List<MethodElement> methods) {
@@ -274,7 +310,6 @@ $body}
     _imports.clear();
     final StringBuffer body = StringBuffer();
     for (final MethodElement m in methods) {
-      _signatureImports(m);
       body.writeln(_dispatchCase(m));
     }
 
@@ -336,6 +371,7 @@ $body    default:
       final String? fallback = pe.defaultValueCode;
       if (fallback != null) {
         read = "args.containsKey('$pname') ? $read : $fallback";
+        _collectImports(pe.type);
       }
       callArgs.add(pe.isNamed ? '$pname: $read' : read);
     }
@@ -346,6 +382,7 @@ $body    default:
       out.writeln('      await $call;');
       out.writeln('      return null;');
     } else {
+      _collectImports(ret);
       out.writeln('      final ${_typeName(ret)} value = await $call;');
       out.writeln('      return ${_encode(ret, 'value', '$name result')};');
     }
@@ -393,6 +430,7 @@ $body    default:
     if (t is InterfaceType) {
       if (t.isDartCoreList || t.isDartCoreSet || t.isDartCoreIterable) {
         final DartType e = t.typeArguments.first;
+        _collectImports(e);
         // A call chain reads as `x?.map(...)`; the ternary form trips
         // prefer_null_aware_operators.
         return '$expr${nullable ? '?' : ''}'
@@ -401,6 +439,7 @@ $body    default:
       if (t.isDartCoreMap) {
         final DartType k = t.typeArguments[0];
         final DartType v = t.typeArguments[1];
+        if (!_isRowMap(t)) _collectImports(t);
         if (_isRowMap(t)) {
           return nullable
               ? 'encodeNullable<Map<String, Object?>>($expr, '
@@ -420,16 +459,10 @@ $body    default:
             'MapEntry<String, Object?>(${_keyToString(k, 'k')}, '
             '${_encode(v, 'v', where)}))';
       }
-      final List<InterfaceType> variants = _sealedVariants(t);
-      final String name = _typeName(t).replaceAll('?', '');
-      // Deliberately not `toDb()`: that is a storage codec and drops
-      // in-memory state (a hydrated CollectionItem loses its media).
-      String body(String v) => variants.isEmpty
-          ? _encodeValueClass(t, v, where)
-          : _encodeSealed(variants, v, where);
-      if (!nullable) return body(expr);
+      final String name = _useCodec(t, where);
+      if (!nullable) return 'encode$name($expr)';
       _addImport(t);
-      return 'encodeNullable<$name>($expr, ($name v) => ${body('v')})';
+      return 'encodeNullable<$name>($expr, encode$name)';
     }
     throw UnsupportedWireType(t.getDisplayString(), where);
   }
@@ -470,6 +503,7 @@ $body    default:
         final DartType k = t.typeArguments[0];
         final DartType v = t.typeArguments[1];
         if (_isRowMap(t)) return nullable ? '$expr == null ? null : decodeRow($expr)' : 'decodeRow($expr)';
+        _collectImports(t);
         final String mapped;
         if (_isStringableKey(k)) {
           mapped = 'asObject($expr).map((String k, Object? v) => '
@@ -484,16 +518,64 @@ $body    default:
         }
         return nullable ? '$expr == null ? null : $mapped' : mapped;
       }
-      final List<InterfaceType> variants = _sealedVariants(t);
-      final String name = _typeName(t).replaceAll('?', '');
-      String body(String v) => variants.isEmpty
-          ? _decodeValueClass(t, v, where)
-          : _decodeSealed(t, variants, v, where);
-      if (!nullable) return body(expr);
+      final String name = _useCodec(t, where);
+      if (!nullable) return 'decode$name($expr)';
       _addImport(t);
-      return 'decodeNullable<$name>($expr, (Object? v) => ${body('v')})';
+      return 'decodeNullable<$name>($expr, decode$name)';
     }
     throw UnsupportedWireType(t.getDisplayString(), where);
+  }
+
+  String _useCodec(InterfaceType t, String where) {
+    _imports.add(_codecsUri);
+    return _registry.register(t, where);
+  }
+
+  /// One `encodeFoo` / `decodeFoo` pair per registered model. Emitting a body
+  /// registers the models nested in it, so this runs until nothing is new.
+  String modelCodecs() {
+    _imports.clear();
+    final Map<String, String> pairs = <String, String>{};
+    while (pairs.length < _registry.types.length) {
+      final List<String> pending = _registry.types.keys
+          .where((String n) => !pairs.containsKey(n))
+          .toList();
+      for (final String name in pending) {
+        pairs[name] = _codecPair(name, _registry.types[name]!);
+      }
+    }
+    _imports.remove(_codecsUri);
+    // Sorted, or the output would follow DAO traversal order and churn.
+    final List<String> names = pairs.keys.toList()..sort();
+
+    return _file('''
+${_importBlock(<String>['package:core/rpc/rpc_codec.dart'])}
+
+${names.map((String n) => pairs[n]).join('\n')}''');
+  }
+
+  String _codecPair(String name, InterfaceType t) {
+    _addImport(t);
+    final List<InterfaceType> variants = _sealedVariants(t);
+    final String encode = variants.isEmpty
+        ? _encodeValueClass(t, 'v', name)
+        : _encodeSealed(variants, 'v', name);
+    final String head = 'Map<String, Object?> encode$name($name v) => $encode;';
+    if (variants.isNotEmpty) {
+      return '$head\n\n'
+          '$name decode$name(Object? raw) => '
+          '${_decodeSealed(name, variants, name)};\n';
+    }
+    final ConstructorElement ctor = _unnamedCtor(t, name);
+    if (ctor.formalParameters.isEmpty) {
+      return '$head\n\n'
+          '$name decode$name(Object? raw) => ${_decodeValueClass(t, name)};\n';
+    }
+    return '$head\n\n'
+        '$name decode$name(Object? raw) {\n'
+        '  final Map<String, Object?> o = asObject(raw);\n'
+        '  return ${_decodeValueClass(t, name)};\n'
+        '}\n';
   }
 
   /// A sealed hierarchy is a sum type: the wire carries which variant it was
@@ -511,26 +593,28 @@ $body    default:
       final bool empty = _unnamedCtor(v, where).formalParameters.isEmpty;
       final String pattern = empty ? '$name()' : 'final $name s';
       final String fields =
-          empty ? '' : ', ...${_encodeValueClass(v, 's', '$where as $name')}';
+          empty ? '' : ', ...encode${_useCodec(v, where)}(s)';
       cases.add("$pattern => <String, Object?>{'_': '$name'$fields},");
     }
     return 'switch ($expr) { ${cases.join(' ')} }';
   }
 
   String _decodeSealed(
-    InterfaceType t,
+    String type,
     List<InterfaceType> variants,
-    String expr,
     String where,
   ) {
     final List<String> cases = <String>[];
     for (final InterfaceType v in variants) {
       final String name = _typeName(v);
+      final ConstructorElement ctor = _unnamedCtor(v, where);
       _addImport(v);
-      cases.add("'$name' => ${_decodeValueClass(v, expr, where)},");
+      final String build = ctor.formalParameters.isEmpty
+          ? _decodeValueClass(v, where)
+          : 'decode${_useCodec(v, where)}(raw)';
+      cases.add("'$name' => $build,");
     }
-    final String type = _typeName(t).replaceAll('?', '');
-    return "switch (asObject($expr)['_']) { ${cases.join(' ')} "
+    return "switch (asObject(raw)['_']) { ${cases.join(' ')} "
         'final Object? tag => throw RpcCodecException('
         "'Unknown $type variant \$tag') }";
   }
@@ -564,11 +648,11 @@ $body    default:
     return '<String, Object?>{${parts.join(', ')}}';
   }
 
-  String _decodeValueClass(InterfaceType t, String expr, String where) {
+  String _decodeValueClass(InterfaceType t, String where) {
     final ConstructorElement ctor = _unnamedCtor(t, where);
     _addImport(t);
     final String name = _typeName(t).replaceAll('?', '');
-    final String obj = 'asObject($expr)';
+    const String obj = 'o';
     final List<String> parts = <String>[];
     for (final FormalParameterElement pe in ctor.formalParameters) {
       final String field = pe.name ?? '';

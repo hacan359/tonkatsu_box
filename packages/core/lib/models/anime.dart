@@ -3,9 +3,13 @@ import 'dart:convert';
 import 'data_source.dart';
 import '../utils/anime_manga_title_language.dart';
 import '../utils/kitsu_status.dart';
+import 'model_annotations.dart';
+
+part 'anime.model.g.dart';
 
 /// Anime metadata. Cache identity is the pair `(id, source)`.
-class Anime {
+@generateCopyWith
+class Anime with _$AnimeCopyWith {
   const Anime({
     required this.id,
     required this.title,
@@ -438,70 +442,6 @@ class Anime {
     final Map<String, dynamic> data = toDb();
     data.remove('updated_at');
     return data;
-  }
-
-  Anime copyWith({
-    int? id,
-    DataSource? source,
-    String? title,
-    String? titleEnglish,
-    String? titleNative,
-    String? description,
-    String? coverUrl,
-    String? coverUrlMedium,
-    int? averageScore,
-    int? meanScore,
-    int? popularity,
-    String? status,
-    String? season,
-    int? seasonYear,
-    int? startYear,
-    int? startMonth,
-    int? startDay,
-    int? episodes,
-    int? duration,
-    String? format,
-    String? sourceMaterial,
-    List<String>? genres,
-    List<String>? tags,
-    List<String>? studios,
-    String? bannerUrl,
-    int? nextAiringEpisode,
-    int? nextAiringAt,
-    String? externalUrl,
-    int? updatedAt,
-  }) {
-    return Anime(
-      id: id ?? this.id,
-      source: source ?? this.source,
-      title: title ?? this.title,
-      titleEnglish: titleEnglish ?? this.titleEnglish,
-      titleNative: titleNative ?? this.titleNative,
-      description: description ?? this.description,
-      coverUrl: coverUrl ?? this.coverUrl,
-      coverUrlMedium: coverUrlMedium ?? this.coverUrlMedium,
-      averageScore: averageScore ?? this.averageScore,
-      meanScore: meanScore ?? this.meanScore,
-      popularity: popularity ?? this.popularity,
-      status: status ?? this.status,
-      season: season ?? this.season,
-      seasonYear: seasonYear ?? this.seasonYear,
-      startYear: startYear ?? this.startYear,
-      startMonth: startMonth ?? this.startMonth,
-      startDay: startDay ?? this.startDay,
-      episodes: episodes ?? this.episodes,
-      duration: duration ?? this.duration,
-      format: format ?? this.format,
-      sourceMaterial: sourceMaterial ?? this.sourceMaterial,
-      genres: genres ?? this.genres,
-      tags: tags ?? this.tags,
-      studios: studios ?? this.studios,
-      bannerUrl: bannerUrl ?? this.bannerUrl,
-      nextAiringEpisode: nextAiringEpisode ?? this.nextAiringEpisode,
-      nextAiringAt: nextAiringAt ?? this.nextAiringAt,
-      externalUrl: externalUrl ?? this.externalUrl,
-      updatedAt: updatedAt ?? this.updatedAt,
-    );
   }
 
   static String? _nonEmpty(Object? value) =>

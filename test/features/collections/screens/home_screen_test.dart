@@ -494,5 +494,28 @@ void main() {
         expect(cards[1].collection.name, 'Alpha');
       });
     });
+
+    testWidgets('should open the collection menu on a long press',
+        (WidgetTester tester) async {
+      final List<Collection> collections = <Collection>[
+        Collection(
+          id: 1,
+          name: 'Test Collection',
+          author: 'User',
+          type: CollectionType.own,
+          createdAt: DateTime.now(),
+        ),
+      ];
+      await tester.pumpWidget(createWidget(collections: collections));
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+
+      await tester.longPress(find.byType(CollectionCard));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.byType(PopupMenuItem<String>), findsWidgets);
+    });
   });
 }

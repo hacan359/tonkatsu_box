@@ -13,6 +13,7 @@ import '../../../../core/services/image_cache_service.dart';
 import '../../../../features/search/helpers/studio_search.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/constants/media_type_theme.dart';
+import '../../../../shared/constants/media_type_ui.dart';
 import '../../../../shared/navigation/search_providers.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/widgets/media_detail_view.dart';
@@ -171,7 +172,12 @@ List<MediaDetailChip> _creatorChips(CollectionItem item, BuildContext context) {
         (Icons.business, l.creatorStudio, item.tvShow?.studios),
         (Icons.code, l.creatorDeveloper, item.game?.developers),
         (Icons.business, l.creatorPublisher, item.game?.publishers),
-        (Icons.person_outline, l.creatorAuthor, item.customMedia?.authors),
+        (
+          Icons.person_outline,
+          (item.customMedia?.displayType ?? MediaType.custom)
+              .localizedCreatorRole(l),
+          item.customMedia?.authors,
+        ),
       ];
   return <MediaDetailChip>[
     for (final (IconData icon, String role, List<String>? names) in roles)

@@ -24,6 +24,7 @@ import '../providers/releases_provider.dart';
 import '../widgets/releases_empty_state.dart';
 import '../../../shared/widgets/glass_dialog.dart';
 import '../../../shared/widgets/glass_panel.dart';
+import '../../../shared/theme/app_typography.dart';
 
 enum _CalendarView { month, week, day }
 
@@ -346,7 +347,7 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
           color: isToday ? AppColors.brand.withAlpha(20) : null,
           border: Border.all(color: AppColors.surfaceBorder, width: 0.5),
         ),
-        padding: const EdgeInsets.all(3),
+        padding: const EdgeInsets.all(AppSpacing.xxs),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -398,10 +399,13 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
 
   Widget _moreLabel(int count) {
     return Padding(
-      padding: const EdgeInsets.only(top: 2, left: 3),
+      padding: const EdgeInsets.only(top: AppSpacing.xxs, left: AppSpacing.xxs),
       child: Text(
         '+$count',
-        style: TextStyle(fontSize: 10, color: AppColors.textTertiary),
+        style: TextStyle(
+          fontSize: AppTypography.microSize,
+          color: AppColors.textTertiary,
+        ),
       ),
     );
   }
@@ -419,7 +423,7 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
         child: Text(
           '${date.day}',
           style: TextStyle(
-            fontSize: 10,
+            fontSize: AppTypography.microSize,
             fontWeight: FontWeight.w700,
             color: AppColors.onOverlay,
           ),
@@ -427,11 +431,14 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
       );
     }
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xxs,
+        vertical: 1,
+      ),
       child: Text(
         '${date.day}',
         style: TextStyle(
-          fontSize: 11,
+          fontSize: AppTypography.captionSize,
           color: isInMonth
               ? AppColors.textSecondary
               : AppColors.textTertiary.withAlpha(110),
@@ -454,9 +461,9 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
         message: '${data.title}\n${data.description ?? ''}',
         waitDuration: const Duration(milliseconds: 400),
         child: Container(
-          margin: const EdgeInsets.only(top: 3),
+          margin: const EdgeInsets.only(top: AppSpacing.xxs),
           height: 26,
-          padding: const EdgeInsets.only(right: 4),
+          padding: const EdgeInsets.only(right: AppSpacing.xs),
           decoration: BoxDecoration(
             color: accent.withAlpha(dim ? 20 : 44),
             borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
@@ -464,16 +471,16 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
           ),
           child: Row(
             children: <Widget>[
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpacing.xs),
               _thumb(e, width: 16, height: 22),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
                   data.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppTypography.bodySmallSize,
                     height: 1.1,
                     fontWeight: FontWeight.w500,
                     color: dim ? AppColors.textTertiary : AppColors.textPrimary,
@@ -639,7 +646,7 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
       child: Text(
         _fmtDate(day),
         style: TextStyle(
-          fontSize: 12,
+          fontSize: AppTypography.bodySmallSize,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.4,
           color: AppColors.textTertiary,
@@ -692,16 +699,16 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
                         ),
                       ),
                       if (e.season != null) ...<Widget>[
-                        const SizedBox(height: 3),
+                        const SizedBox(height: AppSpacing.xxs),
                         Text(
                           l.releasesEpisode(e.season!, e.episode!),
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: AppTypography.bodySize,
                             color: AppColors.textSecondary,
                           ),
                         ),
                       ],
-                      const SizedBox(height: 6),
+                      const SizedBox(height: AppSpacing.xs),
                       Row(
                         children: <Widget>[
                           Container(
@@ -712,11 +719,11 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
                               shape: BoxShape.circle,
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppSpacing.xs),
                           Text(
                             _fmtDate(e.airDate),
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: AppTypography.bodySmallSize,
                               color: AppColors.textTertiary,
                             ),
                           ),
@@ -881,7 +888,7 @@ class _ReleasesScreenState extends ConsumerState<ReleasesScreen> {
       child: Text(
         name,
         style: TextStyle(
-          fontSize: 11,
+          fontSize: AppTypography.captionSize,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.6,
           color: AppColors.textSecondary,

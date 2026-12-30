@@ -3,9 +3,9 @@
 
 import 'package:core/database/dao/audio_dao.dart';
 import 'package:core/models/audio_item.dart';
-import 'package:core/models/audio_kind.dart';
 import 'package:core/models/audio_track.dart';
 import 'package:core/models/data_source.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 
 /// Server-side entry point: runs [method] on a real [AudioDao].
@@ -28,99 +28,20 @@ Future<Object?> dispatchAudioDao(
         decodeInt(args['id']),
         source: decodeEnum<DataSource>(args['source'], DataSource.values),
       );
-      return encodeNullable<AudioItem>(
-        value,
-        (AudioItem v) => <String, Object?>{
-          'id': encodeInt(v.id),
-          'source': encodeEnum(v.source),
-          'nativeId': v.nativeId,
-          'title': v.title,
-          'kind': encodeEnum(v.kind),
-          'artists': v.artists.map((String e) => e).toList(),
-          'artistMbids': v.artistMbids.map((String e) => e).toList(),
-          'description': v.description,
-          'language': v.language,
-          'primaryType': v.primaryType,
-          'secondaryTypes': v.secondaryTypes.map((String e) => e).toList(),
-          'releaseYear': encodeIntOrNull(v.releaseYear),
-          'firstReleaseDate': v.firstReleaseDate,
-          'genres': v.genres.map((String e) => e).toList(),
-          'tags': v.tags.map((String e) => e).toList(),
-          'rating': v.rating,
-          'ratingCount': encodeIntOrNull(v.ratingCount),
-          'listenCount': encodeIntOrNull(v.listenCount),
-          'releaseMbid': v.releaseMbid,
-          'releaseTitle': v.releaseTitle,
-          'label': v.label,
-          'format': v.format,
-          'trackCount': encodeIntOrNull(v.trackCount),
-          'discCount': encodeIntOrNull(v.discCount),
-          'totalLengthMs': encodeIntOrNull(v.totalLengthMs),
-          'coverUrl': v.coverUrl,
-          'externalUrl': v.externalUrl,
-          'cachedAt': encodeIntOrNull(v.cachedAt),
-        },
-      );
+      return encodeNullable<AudioItem>(value, encodeAudioItem);
 
     case 'getAudioItemsByIds':
       final List<AudioItem> value = await dao.getAudioItemsByIds(
         asList(args['externalIds']).map((Object? e) => decodeInt(e)).toList(),
       );
-      return value
-          .map(
-            (AudioItem e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'source': encodeEnum(e.source),
-              'nativeId': e.nativeId,
-              'title': e.title,
-              'kind': encodeEnum(e.kind),
-              'artists': e.artists.map((String e) => e).toList(),
-              'artistMbids': e.artistMbids.map((String e) => e).toList(),
-              'description': e.description,
-              'language': e.language,
-              'primaryType': e.primaryType,
-              'secondaryTypes': e.secondaryTypes.map((String e) => e).toList(),
-              'releaseYear': encodeIntOrNull(e.releaseYear),
-              'firstReleaseDate': e.firstReleaseDate,
-              'genres': e.genres.map((String e) => e).toList(),
-              'tags': e.tags.map((String e) => e).toList(),
-              'rating': e.rating,
-              'ratingCount': encodeIntOrNull(e.ratingCount),
-              'listenCount': encodeIntOrNull(e.listenCount),
-              'releaseMbid': e.releaseMbid,
-              'releaseTitle': e.releaseTitle,
-              'label': e.label,
-              'format': e.format,
-              'trackCount': encodeIntOrNull(e.trackCount),
-              'discCount': encodeIntOrNull(e.discCount),
-              'totalLengthMs': encodeIntOrNull(e.totalLengthMs),
-              'coverUrl': e.coverUrl,
-              'externalUrl': e.externalUrl,
-              'cachedAt': encodeIntOrNull(e.cachedAt),
-            },
-          )
-          .toList();
+      return value.map((AudioItem e) => encodeAudioItem(e)).toList();
 
     case 'getAudioTracks':
       final List<AudioTrack> value = await dao.getAudioTracks(
         decodeInt(args['audioId']),
         source: decodeEnum<DataSource>(args['source'], DataSource.values),
       );
-      return value
-          .map(
-            (AudioTrack e) => <String, Object?>{
-              'audioId': encodeInt(e.audioId),
-              'discNumber': encodeInt(e.discNumber),
-              'position': encodeInt(e.position),
-              'title': e.title,
-              'nativeId': e.nativeId,
-              'lengthMs': encodeIntOrNull(e.lengthMs),
-              'artists': e.artists.map((String e) => e).toList(),
-              'datePublished': encodeIntOrNull(e.datePublished),
-              'source': encodeEnum(e.source),
-            },
-          )
-          .toList();
+      return value.map((AudioTrack e) => encodeAudioTrack(e)).toList();
 
     case 'getListenedTracks':
       final Map<(int, int), DateTime?> value = await dao.getListenedTracks(
@@ -197,160 +118,23 @@ Future<Object?> dispatchAudioDao(
       await dao.replaceAudioTracks(
         decodeInt(args['audioId']),
         decodeEnum<DataSource>(args['source'], DataSource.values),
-        asList(args['tracks'])
-            .map(
-              (Object? e) => AudioTrack(
-                audioId: decodeInt(asObject(e)['audioId']),
-                discNumber: decodeInt(asObject(e)['discNumber']),
-                position: decodeInt(asObject(e)['position']),
-                title: asObject(e)['title'] as String,
-                nativeId: asObject(e)['nativeId'] as String?,
-                lengthMs: decodeIntOrNull(asObject(e)['lengthMs']),
-                artists: asList(
-                  asObject(e)['artists'],
-                ).map((Object? e) => e as String).toList(),
-                datePublished: decodeIntOrNull(asObject(e)['datePublished']),
-                source: decodeEnum<DataSource>(
-                  asObject(e)['source'],
-                  DataSource.values,
-                ),
-              ),
-            )
-            .toList(),
+        asList(args['tracks']).map((Object? e) => decodeAudioTrack(e)).toList(),
       );
       return null;
 
     case 'upsertAudioItem':
-      await dao.upsertAudioItem(
-        AudioItem(
-          id: decodeInt(asObject(args['item'])['id']),
-          source: decodeEnum<DataSource>(
-            asObject(args['item'])['source'],
-            DataSource.values,
-          ),
-          nativeId: asObject(args['item'])['nativeId'] as String,
-          title: asObject(args['item'])['title'] as String,
-          kind: decodeEnum<AudioKind>(
-            asObject(args['item'])['kind'],
-            AudioKind.values,
-          ),
-          artists: asList(
-            asObject(args['item'])['artists'],
-          ).map((Object? e) => e as String).toList(),
-          artistMbids: asList(
-            asObject(args['item'])['artistMbids'],
-          ).map((Object? e) => e as String).toList(),
-          description: asObject(args['item'])['description'] as String?,
-          language: asObject(args['item'])['language'] as String?,
-          primaryType: asObject(args['item'])['primaryType'] as String?,
-          secondaryTypes: asList(
-            asObject(args['item'])['secondaryTypes'],
-          ).map((Object? e) => e as String).toList(),
-          releaseYear: decodeIntOrNull(asObject(args['item'])['releaseYear']),
-          firstReleaseDate:
-              asObject(args['item'])['firstReleaseDate'] as String?,
-          genres: asList(
-            asObject(args['item'])['genres'],
-          ).map((Object? e) => e as String).toList(),
-          tags: asList(
-            asObject(args['item'])['tags'],
-          ).map((Object? e) => e as String).toList(),
-          rating: (asObject(args['item'])['rating'] as num?)?.toDouble(),
-          ratingCount: decodeIntOrNull(asObject(args['item'])['ratingCount']),
-          listenCount: decodeIntOrNull(asObject(args['item'])['listenCount']),
-          releaseMbid: asObject(args['item'])['releaseMbid'] as String?,
-          releaseTitle: asObject(args['item'])['releaseTitle'] as String?,
-          label: asObject(args['item'])['label'] as String?,
-          format: asObject(args['item'])['format'] as String?,
-          trackCount: decodeIntOrNull(asObject(args['item'])['trackCount']),
-          discCount: decodeIntOrNull(asObject(args['item'])['discCount']),
-          totalLengthMs: decodeIntOrNull(
-            asObject(args['item'])['totalLengthMs'],
-          ),
-          coverUrl: asObject(args['item'])['coverUrl'] as String?,
-          externalUrl: asObject(args['item'])['externalUrl'] as String?,
-          cachedAt: decodeIntOrNull(asObject(args['item'])['cachedAt']),
-        ),
-      );
+      await dao.upsertAudioItem(decodeAudioItem(args['item']));
       return null;
 
     case 'upsertAudioItems':
       await dao.upsertAudioItems(
-        asList(args['items'])
-            .map(
-              (Object? e) => AudioItem(
-                id: decodeInt(asObject(e)['id']),
-                source: decodeEnum<DataSource>(
-                  asObject(e)['source'],
-                  DataSource.values,
-                ),
-                nativeId: asObject(e)['nativeId'] as String,
-                title: asObject(e)['title'] as String,
-                kind: decodeEnum<AudioKind>(
-                  asObject(e)['kind'],
-                  AudioKind.values,
-                ),
-                artists: asList(
-                  asObject(e)['artists'],
-                ).map((Object? e) => e as String).toList(),
-                artistMbids: asList(
-                  asObject(e)['artistMbids'],
-                ).map((Object? e) => e as String).toList(),
-                description: asObject(e)['description'] as String?,
-                language: asObject(e)['language'] as String?,
-                primaryType: asObject(e)['primaryType'] as String?,
-                secondaryTypes: asList(
-                  asObject(e)['secondaryTypes'],
-                ).map((Object? e) => e as String).toList(),
-                releaseYear: decodeIntOrNull(asObject(e)['releaseYear']),
-                firstReleaseDate: asObject(e)['firstReleaseDate'] as String?,
-                genres: asList(
-                  asObject(e)['genres'],
-                ).map((Object? e) => e as String).toList(),
-                tags: asList(
-                  asObject(e)['tags'],
-                ).map((Object? e) => e as String).toList(),
-                rating: (asObject(e)['rating'] as num?)?.toDouble(),
-                ratingCount: decodeIntOrNull(asObject(e)['ratingCount']),
-                listenCount: decodeIntOrNull(asObject(e)['listenCount']),
-                releaseMbid: asObject(e)['releaseMbid'] as String?,
-                releaseTitle: asObject(e)['releaseTitle'] as String?,
-                label: asObject(e)['label'] as String?,
-                format: asObject(e)['format'] as String?,
-                trackCount: decodeIntOrNull(asObject(e)['trackCount']),
-                discCount: decodeIntOrNull(asObject(e)['discCount']),
-                totalLengthMs: decodeIntOrNull(asObject(e)['totalLengthMs']),
-                coverUrl: asObject(e)['coverUrl'] as String?,
-                externalUrl: asObject(e)['externalUrl'] as String?,
-                cachedAt: decodeIntOrNull(asObject(e)['cachedAt']),
-              ),
-            )
-            .toList(),
+        asList(args['items']).map((Object? e) => decodeAudioItem(e)).toList(),
       );
       return null;
 
     case 'upsertTracks':
       await dao.upsertTracks(
-        asList(args['tracks'])
-            .map(
-              (Object? e) => AudioTrack(
-                audioId: decodeInt(asObject(e)['audioId']),
-                discNumber: decodeInt(asObject(e)['discNumber']),
-                position: decodeInt(asObject(e)['position']),
-                title: asObject(e)['title'] as String,
-                nativeId: asObject(e)['nativeId'] as String?,
-                lengthMs: decodeIntOrNull(asObject(e)['lengthMs']),
-                artists: asList(
-                  asObject(e)['artists'],
-                ).map((Object? e) => e as String).toList(),
-                datePublished: decodeIntOrNull(asObject(e)['datePublished']),
-                source: decodeEnum<DataSource>(
-                  asObject(e)['source'],
-                  DataSource.values,
-                ),
-              ),
-            )
-            .toList(),
+        asList(args['tracks']).map((Object? e) => decodeAudioTrack(e)).toList(),
       );
       return null;
 

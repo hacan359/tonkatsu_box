@@ -893,7 +893,6 @@
       }
     }
   },
-  "importEmptyUsername": "Informe um nome de usuário",
   "importFailed": "Falha na importação: {error}",
   "@importFailed": {
     "placeholders": {
@@ -941,8 +940,8 @@
   "year": "Ano",
   "genres": "Gêneros",
   "customItemGenresHint": "ex.: RPG, Ação, Puzzle",
-  "customItemAuthors": "Autores",
   "customItemAuthorsHint": "ex.: Hideo Kojima, Yoji Shinkawa",
+  "customItemStudiosHint": "ex.: Madhouse, MAPPA",
   "creatorDirector": "Diretor",
   "creatorCreator": "Criador",
   "creatorDeveloper": "Desenvolvedora",
@@ -1018,6 +1017,17 @@
   "tagNone": "Sem tags",
   "tagPickerTitle": "Selecionar tags",
   "tagTextColor": "Cor do texto",
+  "tagFolderNew": "Nova pasta",
+  "tagFolderRename": "Renomear pasta",
+  "tagFolderDelete": "Excluir pasta",
+  "tagFolderDeleteConfirm": "Excluir a pasta \"{name}\"? As tags dela continuam, sem pasta.",
+  "@tagFolderDeleteConfirm": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "tagFolderMove": "Mover para pasta",
+  "tagFolderNone": "Sem pasta",
   "tagCreated": "Tag criada",
   "tagRenamed": "Tag renomeada",
   "tagDeleted": "Tag excluída",
@@ -2642,8 +2652,6 @@
       }
     }
   },
-  "aniListImportEmptyUsername": "Digite seu nome de usuário AniList",
-  "aniListImportSelectAtLeastOne": "Selecione anime ou manga para importar",
   "settingsCustomCardsImport": "Cards personalizados",
   "settingsCustomCardsImportSubtitle": "Importar cards de um arquivo JSON ou CSV",
   "customImportTitle": "Importar cards personalizados",

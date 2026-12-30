@@ -3,7 +3,7 @@
 
 import 'package:core/database/dao/custom_media_dao.dart';
 import 'package:core/models/custom_media.dart';
-import 'package:core/models/media_type.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -18,26 +18,7 @@ class RemoteCustomMediaDao implements CustomMediaDao {
     final Object? result = await _transport.call(
       'CustomMediaDao',
       'create',
-      <String, Object?>{
-        'item': <String, Object?>{
-          'id': encodeInt(item.id),
-          'title': item.title,
-          'displayType': item.displayType?.name,
-          'altTitle': item.altTitle,
-          'description': item.description,
-          'coverUrl': item.coverUrl,
-          'year': encodeIntOrNull(item.year),
-          'genres': item.genres,
-          'authors': item.authors?.map((String e) => e).toList(),
-          'platformName': item.platformName,
-          'platformId': encodeIntOrNull(item.platformId),
-          'format': item.format,
-          'unitTotal': encodeIntOrNull(item.unitTotal),
-          'unitGroupTotal': encodeIntOrNull(item.unitGroupTotal),
-          'externalUrl': item.externalUrl,
-          'cachedAt': encodeIntOrNull(item.cachedAt),
-        },
-      },
+      <String, Object?>{'item': encodeCustomMedia(item)},
     );
     return decodeInt(result);
   }
@@ -48,28 +29,7 @@ class RemoteCustomMediaDao implements CustomMediaDao {
       'CustomMediaDao',
       'createAll',
       <String, Object?>{
-        'items': items
-            .map(
-              (CustomMedia e) => <String, Object?>{
-                'id': encodeInt(e.id),
-                'title': e.title,
-                'displayType': e.displayType?.name,
-                'altTitle': e.altTitle,
-                'description': e.description,
-                'coverUrl': e.coverUrl,
-                'year': encodeIntOrNull(e.year),
-                'genres': e.genres,
-                'authors': e.authors?.map((String e) => e).toList(),
-                'platformName': e.platformName,
-                'platformId': encodeIntOrNull(e.platformId),
-                'format': e.format,
-                'unitTotal': encodeIntOrNull(e.unitTotal),
-                'unitGroupTotal': encodeIntOrNull(e.unitGroupTotal),
-                'externalUrl': e.externalUrl,
-                'cachedAt': encodeIntOrNull(e.cachedAt),
-              },
-            )
-            .toList(),
+        'items': items.map((CustomMedia e) => encodeCustomMedia(e)).toList(),
       },
     );
     return asList(result).map((Object? e) => decodeInt(e)).toList();
@@ -90,35 +50,7 @@ class RemoteCustomMediaDao implements CustomMediaDao {
       'getAll',
       <String, Object?>{},
     );
-    return asList(result)
-        .map(
-          (Object? e) => CustomMedia(
-            id: decodeInt(asObject(e)['id']),
-            title: asObject(e)['title'] as String,
-            displayType: decodeEnumOrNull<MediaType>(
-              asObject(e)['displayType'],
-              MediaType.values,
-            ),
-            altTitle: asObject(e)['altTitle'] as String?,
-            description: asObject(e)['description'] as String?,
-            coverUrl: asObject(e)['coverUrl'] as String?,
-            year: decodeIntOrNull(asObject(e)['year']),
-            genres: asObject(e)['genres'] as String?,
-            authors: asObject(e)['authors'] == null
-                ? null
-                : asList(
-                    asObject(e)['authors'],
-                  ).map((Object? e) => e as String).toList(),
-            platformName: asObject(e)['platformName'] as String?,
-            platformId: decodeIntOrNull(asObject(e)['platformId']),
-            format: asObject(e)['format'] as String?,
-            unitTotal: decodeIntOrNull(asObject(e)['unitTotal']),
-            unitGroupTotal: decodeIntOrNull(asObject(e)['unitGroupTotal']),
-            externalUrl: asObject(e)['externalUrl'] as String?,
-            cachedAt: decodeIntOrNull(asObject(e)['cachedAt']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeCustomMedia(e)).toList();
   }
 
   @override
@@ -128,34 +60,7 @@ class RemoteCustomMediaDao implements CustomMediaDao {
       'getById',
       <String, Object?>{'id': encodeInt(id)},
     );
-    return decodeNullable<CustomMedia>(
-      result,
-      (Object? v) => CustomMedia(
-        id: decodeInt(asObject(v)['id']),
-        title: asObject(v)['title'] as String,
-        displayType: decodeEnumOrNull<MediaType>(
-          asObject(v)['displayType'],
-          MediaType.values,
-        ),
-        altTitle: asObject(v)['altTitle'] as String?,
-        description: asObject(v)['description'] as String?,
-        coverUrl: asObject(v)['coverUrl'] as String?,
-        year: decodeIntOrNull(asObject(v)['year']),
-        genres: asObject(v)['genres'] as String?,
-        authors: asObject(v)['authors'] == null
-            ? null
-            : asList(
-                asObject(v)['authors'],
-              ).map((Object? e) => e as String).toList(),
-        platformName: asObject(v)['platformName'] as String?,
-        platformId: decodeIntOrNull(asObject(v)['platformId']),
-        format: asObject(v)['format'] as String?,
-        unitTotal: decodeIntOrNull(asObject(v)['unitTotal']),
-        unitGroupTotal: decodeIntOrNull(asObject(v)['unitGroupTotal']),
-        externalUrl: asObject(v)['externalUrl'] as String?,
-        cachedAt: decodeIntOrNull(asObject(v)['cachedAt']),
-      ),
-    );
+    return decodeNullable<CustomMedia>(result, decodeCustomMedia);
   }
 
   @override
@@ -165,35 +70,7 @@ class RemoteCustomMediaDao implements CustomMediaDao {
       'getByIds',
       <String, Object?>{'ids': ids.map((int e) => encodeInt(e)).toList()},
     );
-    return asList(result)
-        .map(
-          (Object? e) => CustomMedia(
-            id: decodeInt(asObject(e)['id']),
-            title: asObject(e)['title'] as String,
-            displayType: decodeEnumOrNull<MediaType>(
-              asObject(e)['displayType'],
-              MediaType.values,
-            ),
-            altTitle: asObject(e)['altTitle'] as String?,
-            description: asObject(e)['description'] as String?,
-            coverUrl: asObject(e)['coverUrl'] as String?,
-            year: decodeIntOrNull(asObject(e)['year']),
-            genres: asObject(e)['genres'] as String?,
-            authors: asObject(e)['authors'] == null
-                ? null
-                : asList(
-                    asObject(e)['authors'],
-                  ).map((Object? e) => e as String).toList(),
-            platformName: asObject(e)['platformName'] as String?,
-            platformId: decodeIntOrNull(asObject(e)['platformId']),
-            format: asObject(e)['format'] as String?,
-            unitTotal: decodeIntOrNull(asObject(e)['unitTotal']),
-            unitGroupTotal: decodeIntOrNull(asObject(e)['unitGroupTotal']),
-            externalUrl: asObject(e)['externalUrl'] as String?,
-            cachedAt: decodeIntOrNull(asObject(e)['cachedAt']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeCustomMedia(e)).toList();
   }
 
   @override
@@ -202,28 +79,7 @@ class RemoteCustomMediaDao implements CustomMediaDao {
       'CustomMediaDao',
       'importAll',
       <String, Object?>{
-        'items': items
-            .map(
-              (CustomMedia e) => <String, Object?>{
-                'id': encodeInt(e.id),
-                'title': e.title,
-                'displayType': e.displayType?.name,
-                'altTitle': e.altTitle,
-                'description': e.description,
-                'coverUrl': e.coverUrl,
-                'year': encodeIntOrNull(e.year),
-                'genres': e.genres,
-                'authors': e.authors?.map((String e) => e).toList(),
-                'platformName': e.platformName,
-                'platformId': encodeIntOrNull(e.platformId),
-                'format': e.format,
-                'unitTotal': encodeIntOrNull(e.unitTotal),
-                'unitGroupTotal': encodeIntOrNull(e.unitGroupTotal),
-                'externalUrl': e.externalUrl,
-                'cachedAt': encodeIntOrNull(e.cachedAt),
-              },
-            )
-            .toList(),
+        'items': items.map((CustomMedia e) => encodeCustomMedia(e)).toList(),
       },
     );
     return asList(result).map((Object? e) => decodeInt(e)).toList();
@@ -232,24 +88,7 @@ class RemoteCustomMediaDao implements CustomMediaDao {
   @override
   Future<void> update(CustomMedia item) async {
     await _transport.call('CustomMediaDao', 'update', <String, Object?>{
-      'item': <String, Object?>{
-        'id': encodeInt(item.id),
-        'title': item.title,
-        'displayType': item.displayType?.name,
-        'altTitle': item.altTitle,
-        'description': item.description,
-        'coverUrl': item.coverUrl,
-        'year': encodeIntOrNull(item.year),
-        'genres': item.genres,
-        'authors': item.authors?.map((String e) => e).toList(),
-        'platformName': item.platformName,
-        'platformId': encodeIntOrNull(item.platformId),
-        'format': item.format,
-        'unitTotal': encodeIntOrNull(item.unitTotal),
-        'unitGroupTotal': encodeIntOrNull(item.unitGroupTotal),
-        'externalUrl': item.externalUrl,
-        'cachedAt': encodeIntOrNull(item.cachedAt),
-      },
+      'item': encodeCustomMedia(item),
     });
     return;
   }
@@ -257,24 +96,7 @@ class RemoteCustomMediaDao implements CustomMediaDao {
   @override
   Future<void> upsert(CustomMedia item) async {
     await _transport.call('CustomMediaDao', 'upsert', <String, Object?>{
-      'item': <String, Object?>{
-        'id': encodeInt(item.id),
-        'title': item.title,
-        'displayType': item.displayType?.name,
-        'altTitle': item.altTitle,
-        'description': item.description,
-        'coverUrl': item.coverUrl,
-        'year': encodeIntOrNull(item.year),
-        'genres': item.genres,
-        'authors': item.authors?.map((String e) => e).toList(),
-        'platformName': item.platformName,
-        'platformId': encodeIntOrNull(item.platformId),
-        'format': item.format,
-        'unitTotal': encodeIntOrNull(item.unitTotal),
-        'unitGroupTotal': encodeIntOrNull(item.unitGroupTotal),
-        'externalUrl': item.externalUrl,
-        'cachedAt': encodeIntOrNull(item.cachedAt),
-      },
+      'item': encodeCustomMedia(item),
     });
     return;
   }

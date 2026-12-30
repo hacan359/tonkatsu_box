@@ -52,7 +52,7 @@ class SettingsGroup extends StatelessWidget {
                         size: iconSize,
                         color: titleIconColor ?? AppColors.textSecondary,
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpacing.xs),
                     ],
                     Flexible(
                       child: Text(
@@ -68,7 +68,7 @@ class SettingsGroup extends StatelessWidget {
                   ],
                 ),
                 if (subtitle != null) ...<Widget>[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpacing.xxs),
                   Text(
                     subtitle!,
                     style: AppTypography.bodySmall.copyWith(

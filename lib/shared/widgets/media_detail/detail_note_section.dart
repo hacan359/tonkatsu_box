@@ -6,6 +6,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_typography.dart';
 import '../mini_markdown_text.dart';
 import 'comment_container.dart';
+import '../../theme/app_spacing.dart';
 
 /// A titled note block — the user's notes or the author review — that flips
 /// between rendered markdown and an editor.
@@ -26,6 +27,7 @@ class DetailNoteSection extends StatelessWidget {
     this.onTap,
     this.onInsertCardLink,
     this.onCardLink,
+    this.onTapOutside,
     super.key,
   });
 
@@ -48,6 +50,7 @@ class DetailNoteSection extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onInsertCardLink;
   final void Function(CardLinkRef ref)? onCardLink;
+  final VoidCallback? onTapOutside;
 
   @override
   Widget build(BuildContext context) {
@@ -62,16 +65,17 @@ class DetailNoteSection extends StatelessWidget {
           title: title,
           isEditing: isEditing,
           onToggleEdit: onToggleEdit,
+          tapRegionGroup: controller,
         ),
         if (subtitle != null) ...<Widget>[
-          const SizedBox(height: 2),
+          const SizedBox(height: AppSpacing.xxs),
           Text(
             subtitle,
             style:
                 AppTypography.caption.copyWith(color: AppColors.textTertiary),
           ),
         ],
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.xs),
         CommentContainer(
           accentColor: accentColor,
           isEditing: isEditing,
@@ -79,6 +83,8 @@ class DetailNoteSection extends StatelessWidget {
           hint: hint,
           onTap: onTap,
           onInsertCardLink: onInsertCardLink,
+          onTapOutside: onTapOutside,
+          tapRegionGroup: controller,
           displayWidget: text != null
               ? MiniMarkdownText(
                   text: text,

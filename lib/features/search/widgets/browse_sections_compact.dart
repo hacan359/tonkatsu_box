@@ -201,7 +201,6 @@ class _CompactRail extends StatelessWidget {
                       ),
                       minimumSize: const Size(0, 26),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      visualDensity: VisualDensity.compact,
                     ),
                     onPressed: onShowAll,
                     child: Text(

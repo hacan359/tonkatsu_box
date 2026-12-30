@@ -3233,12 +3233,6 @@ abstract class S {
   /// **'User \"{username}\" was not found'**
   String importUserNotFound(String username);
 
-  /// No description provided for @importEmptyUsername.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a username'**
-  String get importEmptyUsername;
-
   /// No description provided for @importFailed.
   ///
   /// In en, this message translates to:
@@ -3437,17 +3431,17 @@ abstract class S {
   /// **'e.g. RPG, Action, Puzzle'**
   String get customItemGenresHint;
 
-  /// No description provided for @customItemAuthors.
-  ///
-  /// In en, this message translates to:
-  /// **'Authors'**
-  String get customItemAuthors;
-
   /// No description provided for @customItemAuthorsHint.
   ///
   /// In en, this message translates to:
   /// **'e.g. Hideo Kojima, Yoji Shinkawa'**
   String get customItemAuthorsHint;
+
+  /// No description provided for @customItemStudiosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Madhouse, MAPPA'**
+  String get customItemStudiosHint;
 
   /// No description provided for @creatorDirector.
   ///
@@ -3766,6 +3760,42 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Text color'**
   String get tagTextColor;
+
+  /// No description provided for @tagFolderNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get tagFolderNew;
+
+  /// No description provided for @tagFolderRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename folder'**
+  String get tagFolderRename;
+
+  /// No description provided for @tagFolderDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder'**
+  String get tagFolderDelete;
+
+  /// No description provided for @tagFolderDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder \"{name}\"? Its tags stay, outside any folder.'**
+  String tagFolderDeleteConfirm(String name);
+
+  /// No description provided for @tagFolderMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to folder'**
+  String get tagFolderMove;
+
+  /// No description provided for @tagFolderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No folder'**
+  String get tagFolderNone;
 
   /// No description provided for @tagCreated.
   ///
@@ -9130,18 +9160,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'AniList profile \"{username}\" is private'**
   String aniListImportPrivateProfile(String username);
-
-  /// No description provided for @aniListImportEmptyUsername.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your AniList username'**
-  String get aniListImportEmptyUsername;
-
-  /// No description provided for @aniListImportSelectAtLeastOne.
-  ///
-  /// In en, this message translates to:
-  /// **'Select anime or manga to import'**
-  String get aniListImportSelectAtLeastOne;
 
   /// No description provided for @settingsCustomCardsImport.
   ///

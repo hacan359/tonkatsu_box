@@ -5,9 +5,13 @@ import '../utils/html_text.dart';
 import '../utils/json_list.dart';
 import '../utils/tvdb_json.dart';
 import '../utils/tvmaze_json.dart';
+import 'model_annotations.dart';
+
+part 'tv_show.model.g.dart';
 
 /// A TV show with catalog metadata.
-class TvShow {
+@generateCopyWith
+class TvShow with _$TvShowCopyWith {
   const TvShow({
     required this.tmdbId,
     required this.title,
@@ -303,46 +307,6 @@ class TvShow {
       'cached_at': cachedAt,
       'source': source.name,
     };
-  }
-
-  TvShow copyWith({
-    int? tmdbId,
-    String? title,
-    String? originalTitle,
-    String? posterUrl,
-    String? backdropUrl,
-    String? overview,
-    List<String>? genres,
-    int? firstAirYear,
-    int? totalSeasons,
-    int? totalEpisodes,
-    double? rating,
-    String? status,
-    List<String>? creators,
-    List<String>? studios,
-    String? externalUrl,
-    int? cachedAt,
-    DataSource? source,
-  }) {
-    return TvShow(
-      tmdbId: tmdbId ?? this.tmdbId,
-      title: title ?? this.title,
-      originalTitle: originalTitle ?? this.originalTitle,
-      posterUrl: posterUrl ?? this.posterUrl,
-      backdropUrl: backdropUrl ?? this.backdropUrl,
-      overview: overview ?? this.overview,
-      genres: genres ?? this.genres,
-      firstAirYear: firstAirYear ?? this.firstAirYear,
-      totalSeasons: totalSeasons ?? this.totalSeasons,
-      totalEpisodes: totalEpisodes ?? this.totalEpisodes,
-      rating: rating ?? this.rating,
-      status: status ?? this.status,
-      creators: creators ?? this.creators,
-      studios: studios ?? this.studios,
-      externalUrl: externalUrl ?? this.externalUrl,
-      cachedAt: cachedAt ?? this.cachedAt,
-      source: source ?? this.source,
-    );
   }
 
   @override

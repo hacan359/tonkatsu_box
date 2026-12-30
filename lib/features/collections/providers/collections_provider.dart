@@ -714,7 +714,7 @@ class CollectionItemsNotifier
       if (itemId == null) return false;
 
       if (userComment != null) {
-        await _db.collectionDao.updateItemUserComment(itemId, userComment);
+        await _db.collectionItemsDao.updateItemUserComment(itemId, userComment);
       }
       if (tags.isNotEmpty) {
         await _applyItemTags(itemId, tags);
@@ -738,7 +738,13 @@ class CollectionItemsNotifier
     final Map<String, int> tagIdByName =
         await tagDao.resolveOrCreateAll(<TagSeed>[
       for (final String name in tags)
-        (name: name, color: null, textColor: null),
+        (
+          name: name,
+          color: null,
+          textColor: null,
+          folder: null,
+          folderColor: null,
+        ),
     ]);
     await tagDao.setItemTags(itemId, <int>{
       for (final String name in tags)

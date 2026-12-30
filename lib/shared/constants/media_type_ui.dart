@@ -22,6 +22,34 @@ extension MediaTypeUi on MediaType {
     }
   }
 
+  /// Role of the people a custom card lists, by the type the card poses as:
+  /// one free list stands in for a game's developers or a movie's directors.
+  String localizedCreatorRole(S l) {
+    switch (this) {
+      case MediaType.game:
+      case MediaType.visualNovel:
+        return l.creatorDeveloper;
+      case MediaType.movie:
+      case MediaType.animation:
+        return l.creatorDirector;
+      case MediaType.tvShow:
+        return l.creatorCreator;
+      case MediaType.anime:
+        return l.creatorStudio;
+      case MediaType.manga:
+      case MediaType.book:
+      case MediaType.audio:
+      case MediaType.custom:
+        return l.creatorAuthor;
+    }
+  }
+
+  /// Example for the field [localizedCreatorRole] labels: studios are
+  /// companies, every other role is filled with people.
+  String localizedCreatorHint(S l) => this == MediaType.anime
+      ? l.customItemStudiosHint
+      : l.customItemAuthorsHint;
+
   String localizedLabel(S l) {
     switch (this) {
       case MediaType.game:

@@ -1,13 +1,5 @@
-import 'package:core/database/dao/audio_dao.dart';
-import 'package:core/database/dao/anime_dao.dart';
-import 'package:core/database/dao/book_dao.dart';
-import 'package:core/database/dao/collection_dao.dart';
-import 'package:core/database/dao/custom_media_dao.dart';
-import 'package:core/database/dao/game_dao.dart';
-import 'package:core/database/dao/manga_dao.dart';
-import 'package:core/database/dao/movie_dao.dart';
+import 'package:core/database/dao/collection_items_dao.dart';
 import 'package:core/database/dao/tv_show_dao.dart';
-import 'package:core/database/dao/visual_novel_dao.dart';
 import 'package:core/database/migrations/migration.dart';
 import 'package:core/database/migrations/migration_registry.dart';
 import 'package:core/models/data_source.dart';
@@ -22,7 +14,7 @@ void main() {
   });
 
   late Database db;
-  late CollectionDao dao;
+  late CollectionItemsDao itemsDao;
 
   setUp(() async {
     db = await databaseFactory.openDatabase(
@@ -37,18 +29,7 @@ void main() {
       ),
     );
     Future<Database> getDb() async => db;
-    dao = CollectionDao(
-      getDb,
-      gameDao: GameDao(getDb),
-      movieDao: MovieDao(getDb),
-      tvShowDao: TvShowDao(getDb),
-      visualNovelDao: VisualNovelDao(getDb),
-      animeDao: AnimeDao(getDb),
-      mangaDao: MangaDao(getDb),
-      bookDao: BookDao(getDb),
-      audioDao: AudioDao(getDb),
-      customMediaDao: CustomMediaDao(getDb),
-    );
+    itemsDao = CollectionItemsDao(getDb);
 
     for (final int id in <int>[1, 2]) {
       await db.insert('collections', <String, Object?>{
@@ -119,7 +100,7 @@ void main() {
       await insertWatched(collectionId: 1, showId: 500, episode: 1);
       await insertWatched(collectionId: 1, showId: 500, episode: 2);
 
-      await dao.removeItemFromCollection(10);
+      await itemsDao.removeItemFromCollection(10);
 
       expect(await watchedCount(1, 500), 2);
 
@@ -140,7 +121,7 @@ void main() {
       await insertWatched(collectionId: 1, showId: 500, episode: 1);
       await insertWatched(collectionId: 1, showId: 500, episode: 2);
 
-      final bool ok = await dao.updateItemCollectionId(10, 2);
+      final bool ok = await itemsDao.updateItemCollectionId(10, 2);
 
       expect(ok, isTrue);
       expect(await watchedCount(1, 500), 0);
@@ -152,7 +133,7 @@ void main() {
           id: 10, collectionId: 1, mediaType: 'tv_show', externalId: 500);
       await insertWatched(collectionId: 1, showId: 500);
 
-      await dao.updateItemCollectionId(10, 2);
+      await itemsDao.updateItemCollectionId(10, 2);
 
       final List<Map<String, Object?>> rows = await db.query(
         'watched_episodes',
@@ -169,11 +150,11 @@ void main() {
       await insertWatched(collectionId: 1, showId: 500, episode: 1);
       await insertWatched(collectionId: 1, showId: 500, episode: 2);
 
-      await dao.updateItemCollectionId(10, null);
+      await itemsDao.updateItemCollectionId(10, null);
 
       expect(await watchedCount(1, 500), 2);
 
-      await dao.updateItemCollectionId(10, 1);
+      await itemsDao.updateItemCollectionId(10, 1);
 
       final TvShowDao tvDao = TvShowDao(() async => db);
       final Map<(int, int), DateTime?> watched =
@@ -194,7 +175,7 @@ void main() {
       );
       await insertWatched(collectionId: 1, showId: 500);
 
-      await dao.updateItemCollectionId(10, 2);
+      await itemsDao.updateItemCollectionId(10, 2);
 
       expect(await watchedCount(1, 500), 1);
       expect(await watchedCount(2, 500), 1);
@@ -221,7 +202,7 @@ void main() {
       );
       await insertWatched(collectionId: 1, showId: 500);
 
-      await dao.updateItemCollectionId(10, 2);
+      await itemsDao.updateItemCollectionId(10, 2);
 
       expect(await watchedCount(1, 500), 0);
       expect(await watchedCount(2, 500), 1);
@@ -235,7 +216,7 @@ void main() {
       // episode.
       await insertWatched(collectionId: 2, showId: 500, episode: 1);
 
-      final bool ok = await dao.updateItemCollectionId(10, 2);
+      final bool ok = await itemsDao.updateItemCollectionId(10, 2);
 
       expect(ok, isTrue);
       expect(await watchedCount(2, 500), 1);
@@ -251,7 +232,7 @@ void main() {
       );
       await insertWatched(collectionId: 1, showId: 244, source: 'kitsu');
 
-      await dao.updateItemCollectionId(10, 2);
+      await itemsDao.updateItemCollectionId(10, 2);
 
       expect(await watchedCount(1, 244), 0);
       expect(await watchedCount(2, 244), 1);
@@ -267,7 +248,7 @@ void main() {
       );
       await insertWatched(collectionId: 1, showId: 600, source: 'anilist');
 
-      await dao.updateItemCollectionId(10, 2);
+      await itemsDao.updateItemCollectionId(10, 2);
 
       expect(await watchedCount(1, 600), 1);
       expect(await watchedCount(2, 600), 0);
@@ -292,8 +273,8 @@ void main() {
       await insertWatched(collectionId: 1, showId: 700);
       await insertWatched(collectionId: 1, showId: 800);
 
-      await dao.updateItemCollectionId(10, 2);
-      await dao.updateItemCollectionId(11, 3);
+      await itemsDao.updateItemCollectionId(10, 2);
+      await itemsDao.updateItemCollectionId(11, 3);
 
       expect(await watchedCount(2, 700), 1);
       expect(await watchedCount(1, 800), 1);
@@ -307,7 +288,7 @@ void main() {
           id: 11, collectionId: 1, mediaType: 'movie', externalId: 500);
       await insertWatched(collectionId: 1, showId: 500);
 
-      await dao.updateItemCollectionId(11, 2);
+      await itemsDao.updateItemCollectionId(11, 2);
 
       expect(await watchedCount(1, 500), 1);
       expect(await watchedCount(2, 500), 0);
@@ -321,7 +302,7 @@ void main() {
           id: 11, collectionId: 2, mediaType: 'tv_show', externalId: 500);
       await insertWatched(collectionId: 1, showId: 500);
 
-      final bool ok = await dao.updateItemCollectionId(10, 2);
+      final bool ok = await itemsDao.updateItemCollectionId(10, 2);
 
       expect(ok, isFalse);
       expect(await watchedCount(1, 500), 1);
@@ -366,7 +347,7 @@ void main() {
       await insertListened(collectionId: 1, audioId: 900, track: 1);
       await insertListened(collectionId: 1, audioId: 900, track: 2);
 
-      final bool ok = await dao.updateItemCollectionId(10, 2);
+      final bool ok = await itemsDao.updateItemCollectionId(10, 2);
 
       expect(ok, isTrue);
       expect(await listenedCount(1, 900), 0);
@@ -383,7 +364,7 @@ void main() {
       );
       await insertListened(collectionId: 1, audioId: 900);
 
-      await dao.updateItemCollectionId(10, 2);
+      await itemsDao.updateItemCollectionId(10, 2);
 
       final List<Map<String, Object?>> rows = await db.query(
         'listened_tracks',
@@ -402,7 +383,7 @@ void main() {
       );
       await insertListened(collectionId: 1, audioId: 900);
 
-      final bool ok = await dao.updateItemCollectionId(10, null);
+      final bool ok = await itemsDao.updateItemCollectionId(10, null);
 
       expect(ok, isTrue);
       expect(await listenedCount(1, 900), 1);
@@ -419,7 +400,7 @@ void main() {
       await insertListened(collectionId: 1, audioId: 900);
       await insertListened(collectionId: 1, audioId: 901);
 
-      await dao.updateItemCollectionId(10, 2);
+      await itemsDao.updateItemCollectionId(10, 2);
 
       expect(await listenedCount(1, 901), 1);
       expect(await listenedCount(2, 900), 1);

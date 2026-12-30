@@ -3,6 +3,7 @@
 
 import 'package:core/database/dao/anilist_tag_dao.dart';
 import 'package:core/models/anilist_tag.dart';
+import 'package:core/rpc/generated/model_codecs.rpc.dart';
 import 'package:core/rpc/rpc_codec.dart';
 import 'package:core/rpc/rpc_transport.dart';
 
@@ -19,37 +20,13 @@ class RemoteAniListTagDao implements AniListTagDao {
       'getAll',
       <String, Object?>{},
     );
-    return asList(result)
-        .map(
-          (Object? e) => AniListTag(
-            id: decodeInt(asObject(e)['id']),
-            name: asObject(e)['name'] as String,
-            category: asObject(e)['category'] as String?,
-            description: asObject(e)['description'] as String?,
-            isAdult: asObject(e)['isAdult'] as bool,
-            isGeneralSpoiler: asObject(e)['isGeneralSpoiler'] as bool,
-            updatedAt: decodeIntOrNull(asObject(e)['updatedAt']),
-          ),
-        )
-        .toList();
+    return asList(result).map((Object? e) => decodeAniListTag(e)).toList();
   }
 
   @override
   Future<void> replaceAll(List<AniListTag> tags) async {
     await _transport.call('AniListTagDao', 'replaceAll', <String, Object?>{
-      'tags': tags
-          .map(
-            (AniListTag e) => <String, Object?>{
-              'id': encodeInt(e.id),
-              'name': e.name,
-              'category': e.category,
-              'description': e.description,
-              'isAdult': e.isAdult,
-              'isGeneralSpoiler': e.isGeneralSpoiler,
-              'updatedAt': encodeIntOrNull(e.updatedAt),
-            },
-          )
-          .toList(),
+      'tags': tags.map((AniListTag e) => encodeAniListTag(e)).toList(),
     });
     return;
   }

@@ -44,7 +44,7 @@ import '../../collections/screens/collection_screen.dart';
 import '../../collections/screens/item_detail_screen.dart';
 import '../../collections/widgets/bulk_action_bar.dart';
 import '../../collections/widgets/selectable_poster_card.dart';
-import '../../collections/widgets/context_menu_item.dart';
+import '../../../shared/widgets/context_menu_item.dart';
 import '../../collections/widgets/status_chip_row.dart';
 import '../providers/all_items_provider.dart';
 import '../../collections/providers/item_tags_provider.dart';
@@ -661,7 +661,7 @@ class _AllItemsScreenState extends ConsumerState<AllItemsScreen> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Icon(icon, size: size, color: color),
-            const SizedBox(width: 3),
+            const SizedBox(width: AppSpacing.xxs),
             Text(
               text,
               style: AppTypography.caption.copyWith(
@@ -751,15 +751,9 @@ class _AllItemsScreenState extends ConsumerState<AllItemsScreen> {
   ) async {
     if (!_isItemEditable(item)) return;
     final S l = S.of(context);
-    final RenderBox overlay =
-        Overlay.of(context).context.findRenderObject()! as RenderBox;
-
     final String? value = await showMenu<String>(
       context: context,
-      position: RelativeRect.fromRect(
-        toMenuSpace(context, position) & const Size(1, 1),
-        Offset.zero & overlay.size,
-      ),
+      position: menuRectAt(context, position),
       items: <PopupMenuEntry<String>>[
         contextMenuItem<String>(
           value: 'favorite',
@@ -952,7 +946,7 @@ class _CollectionGroupTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Widget label = Container(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: accent, width: 3)),
       ),
