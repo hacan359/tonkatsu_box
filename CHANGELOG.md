@@ -260,6 +260,62 @@ Entries follow the [GNU Change Log style](https://www.gnu.org/prep/standards/htm
   * lib/core/services/platform_init_web.dart (initPlatform): Lock the
     viewport scale at startup.
 
+- **Tag labels stay readable on their chips**
+
+  A tag label too close in color to its chip shifts lighter or darker, hue
+  kept, until it reads. This covers tag chips on a card, in the table, the
+  tag bar, the tag filter and poster badges.
+
+  * lib/shared/utils/readable_color.dart (readableOn, kMinLabelContrast):
+    New.
+  * lib/features/collections/widgets/item_tags_section.dart
+    (ItemTagsSection._buildChip), collection_filter_sheet.dart (_TagChip),
+    collection_table/cells/tag_cell.dart (TagCell._buildTagChip),
+    lib/shared/widgets/media_poster_card.dart (_TagChip): Pass the label
+    color through `readableOn`.
+  * lib/features/collections/widgets/tag_top_bar.dart (_TagBarChip): Fill
+    from `glassChipColor`; pass the label color through `readableOn`.
+
+- **AniList requests stay under 30 per minute**
+
+  The app starts at most 28 AniList requests in any minute and keeps 0.7 s
+  between two of them.
+
+  * lib/core/api/host_rate_limiter.dart (HostPacing): New.
+  * lib/core/api/host_rate_limiter.dart (kHostPacing): Replaces
+    `kHostMinRequestGap`; AniList gets a quota of 28 per minute.
+  * lib/core/api/host_rate_limiter.dart (HostRateLimiter): Take a
+    `HostPacing`; hold a start past the quota until the window frees.
+  * lib/core/api/anilist/README.md,
+    lib/features/showcase/providers/showcase_rows_provider.dart: State the
+    limit as 30 per minute.
+
+- **Floating buttons keep their icons visible over posters**
+
+  In the Glass style the floating buttons sit on a near-solid disc. A
+  hovered menu pill keeps its solid fill under the brand tint.
+
+  * lib/shared/widgets/draggable_fab.dart (_DraggableFabState): Draw the
+    disc with `glassChipColor` on every skin.
+  * lib/shared/widgets/draggable_fab.dart (_PillButtonState): Blend the
+    hover tint into the surface fill.
+
+- **Glass tiles keep their fill clear of the drop shadow**
+
+  * lib/shared/widgets/glass_panel.dart (GlassTile, _OuterShadowPainter):
+    Paint the shadow outside the tile only.
+
+- **Glass style on a light theme lightens the page behind a dialog**
+
+  Behind a dialog, a sheet, the blocking loader or the floating menu the
+  page takes a pale veil of the theme's background color.
+
+  * lib/shared/theme/app_surface.dart (AppSurface.barrier): Use the palette
+    background as the scrim hue on liquid glass over a light palette.
+  * lib/shared/theme/skins/glass_skin.dart (glassSkin): Light
+    `barrierAlpha` 60 → 150.
+  * docs/THEMES.md: Describe the scrim hue and `readableOn`.
+
 ## [0.47.0] - 2026-12-07
 
 ### Added

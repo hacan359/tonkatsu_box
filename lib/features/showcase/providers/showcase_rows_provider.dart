@@ -28,7 +28,7 @@ import 'showcase_clock_provider.dart';
 import 'showcase_settings_provider.dart';
 
 /// Feeds change by the day at most; an hour also keeps the three AniList rows
-/// well under its shared 90 requests-per-minute budget.
+/// well under its shared 30 requests-per-minute budget.
 const Duration showcaseCacheTtl = Duration(hours: 1);
 
 /// Cards a board shows, and the page a sized feed asks for. 50 is AniList's

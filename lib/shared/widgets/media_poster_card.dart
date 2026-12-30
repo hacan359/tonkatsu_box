@@ -11,6 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../constants/media_type_theme.dart';
 import '../constants/platform_features.dart';
 import '../utils/item_card_progress.dart';
+import '../utils/readable_color.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_durations.dart';
 import '../theme/app_spacing.dart';
@@ -704,9 +705,8 @@ class _MediaPosterCardState extends State<MediaPosterCard>
                   SizedBox(width: m.of(3, 5)),
                   Text(
                     progress.label,
-                    style: AppTypography.posterSubtitleFor(
-                      compact: _isCompact,
-                    ).copyWith(fontWeight: FontWeight.w700),
+                    style: AppTypography.posterSubtitleFor(compact: _isCompact)
+                        .copyWith(fontWeight: FontWeight.w700),
                     maxLines: 1,
                   ),
                 ],
@@ -1326,9 +1326,8 @@ class _MediaPosterCardState extends State<MediaPosterCard>
     final Widget metaText = _buildMetaText(context, baseStyle);
 
     if (widget.source case final DataSource source) {
-      final double fontSize = MediaQuery.textScalerOf(
-        context,
-      ).scale(baseStyle.fontSize ?? 11);
+      final double fontSize = MediaQuery.textScalerOf(context)
+          .scale(baseStyle.fontSize ?? 11);
       return Row(
         children: <Widget>[
           _SourceLogoLink(
@@ -1866,20 +1865,27 @@ class _TagChip extends StatelessWidget {
   final Tag tag;
   final _BadgeMetrics metrics;
 
+  // Low on purpose: white on a saturated badge stays white, and only a label
+  // that vanishes into a pale badge gets moved.
+  static const double _minContrast = 2;
+
   @override
   Widget build(BuildContext context) {
     final int? color = tag.color;
     final int? textColor = tag.textColor;
+    final Color pill = color != null ? Color(color) : AppColors.textSecondary;
     return _TagPill(
-      color: (color != null ? Color(color) : AppColors.textSecondary).withAlpha(
-        200,
-      ),
+      color: pill.withAlpha(200),
       metrics: metrics,
       child: Text(
         tag.name,
         style: _tagLabelStyle(
           metrics: metrics,
-          color: textColor != null ? Color(textColor) : AppColors.onOverlay,
+          color: readableOn(
+            textColor != null ? Color(textColor) : AppColors.onOverlay,
+            pill,
+            minContrast: _minContrast,
+          ),
         ),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,

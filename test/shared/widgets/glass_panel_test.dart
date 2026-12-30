@@ -125,5 +125,16 @@ void main() {
         findsNothing,
       );
     });
+
+    testWidgets('should render on a skin without a tile shadow', (
+      WidgetTester tester,
+    ) async {
+      AppSurface.skin = AppSkin.classic;
+      addTearDown(() => AppSurface.skin = AppSkin.glass);
+      await tester.pumpApp(const GlassTile(child: Text('inside')));
+
+      expect(find.text('inside'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

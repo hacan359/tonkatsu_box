@@ -13,6 +13,7 @@ import '../../settings/widgets/settings_tile.dart';
 import '../helpers/tag_name_filter.dart';
 import '../providers/collections_provider.dart';
 import '../../../shared/constants/collection_sort_mode_ui.dart';
+import '../../../shared/utils/readable_color.dart';
 import '../../../shared/widgets/glass_panel.dart';
 import '../../../shared/widgets/glass_dialog.dart';
 
@@ -364,9 +365,8 @@ class _CollectionFilterSheetState extends ConsumerState<CollectionFilterSheet> {
                         selected: mode == currentSort,
                         onTap: () => ref
                             .read(
-                              collectionSortProvider(
-                                widget.collectionId,
-                              ).notifier,
+                              collectionSortProvider(widget.collectionId)
+                                  .notifier,
                             )
                             .setSortMode(mode),
                       ),
@@ -441,7 +441,7 @@ class _TagChip extends StatelessWidget {
         ? Color(tag.color!)
         : AppColors.textSecondary;
     final Color bg = selected ? color : glassChipColor();
-    final Color fg = selected ? AppColors.background : color;
+    final Color fg = readableOn(selected ? AppColors.background : color, bg);
     return Material(
       color: bg,
       shape: StadiumBorder(

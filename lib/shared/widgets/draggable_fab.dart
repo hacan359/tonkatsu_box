@@ -174,33 +174,26 @@ class _DraggableFabState extends State<DraggableFab> {
       color: iconColor ?? AppColors.brand,
       size: isSmall ? 20 : 24,
     );
-    // A floating glass disc with the accent in the icon, not the fill, so
-    // the buttons sit on the panel like the other tiles.
-    final Widget circle = AppSurface.liquidGlass
-        ? GlassPanel(
-            width: size,
-            height: size,
-            radius: size / 2,
-            child: Center(child: glyph),
-          )
-        : Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: glassTileColor(),
-              border: Border.all(color: glassTileBorderColor()),
-              boxShadow: <BoxShadow>[
-                BoxShadow(
-                  color: AppColors.shadow.withAlpha(70),
-                  blurRadius: 18,
-                  offset: const Offset(0, 6),
-                  spreadRadius: -4,
-                ),
-              ],
-            ),
-            child: glyph,
-          );
+    // Near-solid, not glass: the disc floats over posters, and a glyph on
+    // clear glass drowns in whatever artwork scrolls under it.
+    final Widget circle = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: glassChipColor(),
+        border: Border.all(color: glassTileBorderColor()),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: AppColors.shadow.withAlpha(70),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+            spreadRadius: -4,
+          ),
+        ],
+      ),
+      child: glyph,
+    );
 
     final Widget hosted = GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -496,6 +489,9 @@ class _PillButton extends StatefulWidget {
 }
 
 class _PillButtonState extends State<_PillButton> {
+  static const int _fillAlpha = 215;
+  static const int _hoverTintAlpha = 40;
+
   bool _hovered = false;
 
   @override
@@ -510,9 +506,16 @@ class _PillButtonState extends State<_PillButton> {
           height: widget.height,
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           decoration: BoxDecoration(
-            color: _hovered
-                ? AppColors.brand.withAlpha(40)
-                : AppColors.surface.withAlpha(215),
+            // The hover tints the surface: a bare tint would let the page
+            // and the pill's own shadow through under the label.
+            color:
+                (_hovered
+                        ? Color.alphaBlend(
+                            AppColors.brand.withAlpha(_hoverTintAlpha),
+                            AppColors.surface,
+                          )
+                        : AppColors.surface)
+                    .withAlpha(_fillAlpha),
             borderRadius: BorderRadius.circular(widget.height / 2),
             border: Border.all(
               color: _hovered

@@ -132,6 +132,26 @@ void main() {
       expect(glass.a, lessThan(classic.a));
     });
 
+    test('glass washes the page pale under dark text', () {
+      AppSurface.skin = AppSkin.glass;
+      AppColors.palette = AppPalette.sakura;
+
+      expect(
+        AppSurface.barrier(),
+        AppPalette.sakura.background.withAlpha(glassSkin.barrierAlpha.light),
+      );
+    });
+
+    test('an opaque skin keeps dimming the page on a light palette', () {
+      AppSurface.skin = AppSkin.classic;
+      AppColors.palette = AppPalette.sakura;
+
+      expect(
+        AppSurface.barrier(),
+        AppPalette.sakura.barrier.withAlpha(classicSkin.barrierAlpha.light),
+      );
+    });
+
     test('геттеры размеров читают активный скин', () {
       AppSurface.skin = AppSkin.classic;
       expect(AppSurface.frameGap, 0);

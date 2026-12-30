@@ -5,6 +5,8 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_spacing.dart';
 import '../../../shared/theme/app_typography.dart';
+import '../../../shared/utils/readable_color.dart';
+import '../../../shared/widgets/glass_panel.dart';
 import '../../../shared/widgets/scrollable_row_with_arrows.dart';
 import '../helpers/tag_name_filter.dart';
 
@@ -281,11 +283,18 @@ class _TagBarChip extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  static const int _selectedTintAlpha = 70;
+  static const int _idleTintAlpha = 20;
+
   @override
   Widget build(BuildContext context) {
+    final Color fill = glassChipColor(
+      tint: color,
+      tintAlpha: selected ? _selectedTintAlpha : _idleTintAlpha,
+    );
     final Color textColor = selected
         ? AppColors.textPrimary
-        : (labelColor ?? color);
+        : readableOn(labelColor ?? color, fill);
     return Padding(
       padding: const EdgeInsets.only(right: AppSpacing.xs),
       child: InkWell(
@@ -295,7 +304,7 @@ class _TagBarChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: color.withAlpha(selected ? 70 : 20),
+            color: fill,
             borderRadius: BorderRadius.circular(13),
             border: Border.all(
               color: color.withAlpha(selected ? 255 : 80),
